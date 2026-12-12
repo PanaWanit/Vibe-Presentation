@@ -287,14 +287,14 @@ demo('code-region', ({ root, views, controls, readouts }) => {
     const top = 58, pad = 30, cell = Math.min((w - 2 * pad) / COLS, (h - top - pad) / ROWS);   // top clears the view label
     const x0 = (w - cell * COLS) / 2, y0 = top + (h - top - pad - cell * ROWS) / 2;
     const cx = (c) => x0 + (c + 0.5) * cell, cy = (r) => y0 + (r + 0.5) * cell;
-    const finished = e.kind === 'done';
+    const flooding = ['found', 'off', 'skip', 'seen', 'back'].includes(e.kind) ? e.region : 0;   // island still being counted
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const v = e.id[r * COLS + c];
       let fill = css('--color-paper-2');                                   // water
       if (v === 0) fill = css('--color-muted', 0.55);                      // land not reached yet
-      else if (v > 0 && v === e.region && !finished && e.kind !== 'scan') fill = css('--color-accent');   // being flooded
-      else if (v > 0) fill = v === e.bestId ? css('--heat-2') : css('--color-ink-2', 0.7);               // counted: largest so far, others
+      else if (v > 0 && v === flooding) fill = css('--color-accent');      // being flooded
+      else if (v > 0) fill = css('--color-success', 0.8);                  // counted: visited
       ctx.fillStyle = fill;
       ctx.fillRect(x0 + c * cell + 1.5, y0 + r * cell + 1.5, cell - 3, cell - 3);
     }
@@ -303,6 +303,20 @@ demo('code-region', ({ root, views, controls, readouts }) => {
     for (let c = 0; c < COLS; c++) ctx.fillText(String(c), cx(c), y0 - 10);
     ctx.textAlign = 'right';
     for (let r = 0; r < ROWS; r++) ctx.fillText(String(r), x0 - 7, cy(r));
+    ctx.textAlign = 'center';
+
+    // counted islands: their number on the corner of the cell where the scan found them (largest so far in accent)
+    const fs = Math.max(11, cell * 0.2), th = fs + 8;
+    ctx.font = `600 ${fs}px ${mono()}`; ctx.textAlign = 'left';
+    for (let k = 1; k <= e.region; k++) {
+      const first = e.id.indexOf(k);
+      if (k === flooding || first < 0) continue;
+      const bx = x0 + (first % COLS) * cell + 5, by = y0 + Math.floor(first / COLS) * cell + 5, label = `#${k}`;
+      ctx.fillStyle = css(k === e.bestId ? '--color-accent' : '--color-ink');
+      ctx.fillRect(bx, by, label.length * fs * 0.62 + 10, th);
+      ctx.fillStyle = css(k === e.bestId ? '--color-accent-ink' : '--color-paper');
+      ctx.fillText(label, bx + 5, by + th / 2);
+    }
     ctx.textAlign = 'center';
 
     // the recursion path: one dot per open call, joined in call order
@@ -322,11 +336,11 @@ demo('code-region', ({ root, views, controls, readouts }) => {
       ctx.setLineDash([]);
     }
     if (e.kind === 'back' || e.kind === 'keep') {
-      ctx.fillStyle = css(e.kind === 'back' ? '--color-accent-ink' : e.grew ? '--color-ink' : '--color-paper');
+      ctx.fillStyle = css(e.kind === 'back' ? '--color-accent-ink' : '--color-ink');
       ctx.font = `600 ${cell * 0.36}px ${mono()}`;
       ctx.fillText(String(e.n), cx(e.c), cy(e.r));
     }
-  }, { label: 'The map: water, land, the island being flooded, the recursion path and the largest island' });
+  }, { label: 'The map: water, land, the island being flooded, the recursion path and each counted island by number' });
 
   function show(i) {
     at = i;
