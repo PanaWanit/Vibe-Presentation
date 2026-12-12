@@ -5,3 +5,7 @@
   .js .slide[id="3d-splats"] .views { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
 :root.is-locked.js .slide[id="3d-splats"] .views { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+
+/* 3d-splats: keep the three "Show" options on one row; the column is too narrow for the shared button padding */
+.slide[id="3d-splats"] .seg { flex-wrap: nowrap; }
+.slide[id="3d-splats"] .seg button { flex: 1 1 auto; padding-inline: 0.55rem; white-space: nowrap; }
