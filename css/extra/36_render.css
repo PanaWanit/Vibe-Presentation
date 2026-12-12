@@ -1,0 +1,7 @@
+/* 3d-pipe-vertex: the drawing of the space gets more room than the matrix beside it (desktop layout and locked stage
+   only; on a narrow unlocked screen the two views stack as usual). The ids start with a digit, so they are matched as
+   attributes; .js .slide lifts the rule above the shared two-view layout in slides.css. */
+@media (min-width: 60.01rem) {
+  .js .slide[id="3d-pipe-vertex"] .views { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+}
+:root.is-locked.js .slide[id="3d-pipe-vertex"] .views { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
