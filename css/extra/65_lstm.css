@@ -1,0 +1,8 @@
+/* ai-lstm slide: eight cells side by side need the width, so the words take a narrower column */
+#ai-lstm { grid-template-columns: minmax(0, 26fr) minmax(0, 74fr); }
+/* the last readout is a sentence, not a number: two tiles wide, in the mono face, smaller */
+#ai-lstm .readouts .stat:last-child { grid-column: span 2; }
+#ai-lstm .readouts .stat:last-child .stat__value { font-family: var(--font-outlier); font-size: 0.95rem; line-height: 1.3; letter-spacing: 0; }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #ai-lstm { grid-template-columns: minmax(0, 1fr); }
+}
