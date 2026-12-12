@@ -1,0 +1,5 @@
+/* sig-audio slide: waveform (short view) above the spectrogram, a hidden <audio> that only carries the clip, a credit line */
+#sig-audio .demo__panel > audio { display: none; }
+#sig-audio .demo__panel > .view--short { border-bottom: 0.0625rem solid var(--color-rule); }
+#sig-audio .view canvas.flat { touch-action: none; cursor: ew-resize; }
+#sig-audio .audio__credit { margin: 0; padding: 0 1.5rem 0.5rem; font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); text-align: right; max-width: none; }
