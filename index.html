@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=24">
-  <link rel="stylesheet" href="css/slides.css?v=24">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=24">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=24">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=24">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=24">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=24">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=24">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=24">
-  <link rel="stylesheet" href="css/extra/66_asr.css?v=24">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=24">
+  <link rel="stylesheet" href="css/site.css?v=27">
+  <link rel="stylesheet" href="css/slides.css?v=27">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=27">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=27">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=27">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=27">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=27">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=27">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=27">
+  <link rel="stylesheet" href="css/extra/66_asr.css?v=27">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=27">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -253,10 +253,10 @@
     <span class="slide__num">5.1</span>
     <h2>A filter is a small window, slid everywhere</h2>
     <div class="steps">
-      <div class="step" data-set='{"Filter": "Gaussian", "Kernel size": 5}'><ul><li>Drag the <b>divider</b>: original left, filtered right</li><li>Blur, denoise, sharpen or find edges</li><li>Bigger kernel: stronger effect, more compute</li></ul></div>
+      <div class="step" data-set='{"Filter": "Gaussian", "Kernel size": 5}'><ul><li>Drag the <b>divider</b>: original left, filtered right</li><li>Right: the window slides, one output pixel per stop</li><li>Bigger kernel: stronger effect, more compute</li></ul></div>
     </div>
   </div>
-  <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">23</span>
 </section>
 <section class="slide slide--scene" id="cv-features" data-title="Each kernel sees one pattern" data-where="Part 5: image and vision, 5.2" data-sec="5" data-sub="1">
@@ -399,7 +399,7 @@
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=24"></script>
-  <script type="module" src="js/scenes.js?v=24"></script>
+  <script type="module" src="js/deck.js?v=27"></script>
+  <script type="module" src="js/scenes.js?v=27"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Part 5 scenes on one photo (img/astronaut.jpg, 256 x 256, credit in img/NOTICE.md):
-//   cv-filter    before / after filter with a draggable divider
+//   cv-filter    before / after filter with a draggable divider, and a zoomed patch where the window slides step by step
 //   cv-features  what 3 x 3 convolution kernels respond to: input > convolve > ReLU > max-pool
 //   cv-boxes     hand-annotated boxes, one draggable prediction, live IoU
 //   cv-segment   k-means colour segmentation, iteration by iteration
@@ -223,6 +223,16 @@ function player(controls, { label, min, max, pace, format, show }) {
 /* ---- 5.1 before / after filter ---- */
 const SOBEL_X = [-1, 0, 1, -2, 0, 2, -1, 0, 1], SOBEL_Y = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
 const FILTERS = ['Box blur', 'Gaussian', 'Median', 'Sharpen', 'Edges'];
+const PATCH = { x: 104, y: 72, n: 10 };   // the zoomed patch of the right view: n x n output pixels with top-left (x, y), on the smile
+/** The k x k weights the right view shows (row by row); Median has none, so it gets equal placeholders. */
+function kernelWeights(name, k) {
+  if (name === 'Edges') return SOBEL_X;
+  if (name === 'Median') return new Array(k * k).fill(1);
+  const g = name === 'Box blur' ? boxKernel(k) : gaussKernel(k), out = [];
+  for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) out.push(g[j] * g[i]);
+  if (name === 'Sharpen') return out.map((v, i) => (i === (k * k) >> 1 ? 2.5 : 0) - 1.5 * v);   // unsharp mask: 2.5 x pixel - 1.5 x blur
+  return out;
+}
 
 demo('cv-filter', ({ root, views, controls, readouts }) => {
   let data = null, planes = null, split = 0.5, filter = 'Gaussian', size = 5;
@@ -250,7 +260,7 @@ demo('cv-filter', ({ root, views, controls, readouts }) => {
       const t0 = performance.now(), rgba = compute(filter, k), ms = performance.now() - t0;
       let err = 0;
       for (let i = 0; i < NN * 4; i++) if (i % 4 !== 3) { const d = rgba[i] - data.rgba[i]; err += d * d; }
-      cache.set(key, { canvas: toCanvas(rgba), ms, psnr: psnr(err / (NN * 3), 255) });
+      cache.set(key, { rgba, canvas: toCanvas(rgba), ms, psnr: psnr(err / (NN * 3), 255) });
     }
     return cache.get(key);
   }
@@ -274,9 +284,73 @@ demo('cv-filter', ({ root, views, controls, readouts }) => {
     ctx.fillStyle = css('--color-accent-ink');   // two arrow heads on the handle
     ctx.beginPath(); ctx.moveTo(x - 9, cy); ctx.lineTo(x - 3, cy - 5); ctx.lineTo(x - 3, cy + 5); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x + 9, cy); ctx.lineTo(x + 3, cy - 5); ctx.lineTo(x + 3, cy + 5); ctx.closePath(); ctx.fill();
+    const ps = f.side / N, k = window_(), r0 = k >> 1;   // the zoomed patch (right view), window border included
+    outline(ctx, f.x + (PATCH.x - r0) * ps, f.y + (PATCH.y - r0) * ps, (PATCH.n + 2 * r0) * ps, (PATCH.n + 2 * r0) * ps, css('--color-accent'), 1.5);
     tag(ctx, 'Original', f.x + 8, f.y + f.side - 26, css('--color-ink'));
     tag(ctx, filter, f.x + f.side - 8, f.y + f.side - 26, css('--color-ink'), { right: true });
   }, { label: 'Original on the left, filtered on the right; drag the divider' });
+
+  // right view: the boxed patch, enlarged. The k x k window visits each output pixel in reading order.
+  const slide = view2D(views[1], (ctx, w, h) => {
+    if (!data) { waiting(ctx, w, h); return; }
+    const k = window_(), r0 = k >> 1, m = PATCH.n + 2 * r0, out = result().rgba, done = pos;
+    const cur = done > 0 ? done - 1 : -1, cx = cur % PATCH.n, cy = Math.floor(cur / PATCH.n);
+    const gap = 26, top = 62, side = Math.min((w - 48 - gap) * 0.62, (h - top - gap - 18 - 12) / (1 + PATCH.n / m));   // patch + output fit the height
+    const cell = side / m, left = 24, kw = Math.min(w - left - side - gap - 24, side * 0.75), kc = kw / k;
+    const inX = left, inY = top, kX = left + side + gap, kY = top + (side - kw) / 2;
+    const oc = cell, oX = inX + r0 * cell, oY = inY + side + gap + 18;
+    const px = (rgba, i) => `rgb(${rgba[i * 4]},${rgba[i * 4 + 1]},${rgba[i * 4 + 2]})`;
+    const heading = (text, x, y) => { setFont(ctx, 12, 500); ctx.fillStyle = css('--color-muted'); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(text, x, y); };
+
+    heading('Original, zoomed', inX, inY - 8);
+    for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+      ctx.fillStyle = px(data.rgba, (PATCH.y - r0 + j) * N + PATCH.x - r0 + i);
+      ctx.fillRect(inX + i * cell, inY + j * cell, cell + 0.5, cell + 0.5);
+    }
+    if (cur >= 0) {   // the window, over the k x k neighbours of the current pixel
+      ctx.fillStyle = css('--color-paper', 0.25); ctx.fillRect(inX + cx * cell, inY + cy * cell, k * cell, k * cell);
+      outline(ctx, inX + cx * cell, inY + cy * cell, k * cell, k * cell, css('--color-accent'), 2.5);
+      outline(ctx, inX + (cx + r0) * cell, inY + (cy + r0) * cell, cell, cell, css('--color-ink'), 1.5);
+    }
+
+    // the kernel: weights for the linear filters, a note for the others
+    heading(filter === 'Edges' ? 'Kernel (Sobel x)' : 'Kernel', kX, kY - 8);
+    const wts = kernelWeights(filter, k), big = Math.max(...wts.map(Math.abs)) || 1;
+    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) {
+      const v = wts[j * k + i];
+      ctx.fillStyle = filter === 'Median' ? css('--color-accent', 0.2) : v >= 0 ? css('--color-accent', 0.12 + 0.75 * v / big) : css('--color-muted', 0.15 + 0.6 * -v / big);
+      ctx.fillRect(kX + i * kc + 1, kY + j * kc + 1, kc - 2, kc - 2);
+      if (kc >= 26) {
+        setFont(ctx, kc >= 40 ? 12 : 10); ctx.fillStyle = css('--color-ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(filter === 'Median' ? '·' : fmt(v, Math.abs(v) >= 1 || v === 0 ? 0 : 2), kX + (i + 0.5) * kc, kY + (j + 0.5) * kc);
+      }
+    }
+    setFont(ctx, 12); ctx.fillStyle = css('--color-ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const note = { 'Box blur': ['every pixel counts the same'], Gaussian: ['near pixels count more'], Median: ['sort the window,', 'take the middle value'],
+      Sharpen: ['centre up, neighbours down'], Edges: ['x and y gradients,', 'output = their length'] }[filter];
+    note.forEach((t, i) => ctx.fillText(t, kX, kY + kw + 8 + i * 16));
+
+    heading(`Filtered, ${fmtInt(done)} of ${fmtInt(PATCH.n * PATCH.n)} pixels`, oX, oY - 8);
+    ctx.strokeStyle = css('--color-rule'); ctx.lineWidth = 1;
+    ctx.strokeRect(oX, oY, PATCH.n * oc, PATCH.n * oc);
+    for (let q = 0; q < done; q++) {
+      const i = q % PATCH.n, j = Math.floor(q / PATCH.n);
+      ctx.fillStyle = px(out, (PATCH.y + j) * N + PATCH.x + i);
+      ctx.fillRect(oX + i * oc, oY + j * oc, oc + 0.5, oc + 0.5);
+    }
+    if (cur >= 0) {   // the pixel just written, joined to its window centre
+      const ax = inX + (cx + r0 + 0.5) * cell, ay = inY + (cy + r0 + 1) * cell, bx = oX + (cx + 0.5) * oc, by = oY + cy * oc;
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = css('--color-accent'); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+      outline(ctx, oX + cx * oc, oY + cy * oc, oc, oc, css('--color-accent'), 2.5);
+      const sw = 34, sx0 = oX + PATCH.n * oc + gap, sy0 = oY;   // the value written, as a big swatch
+      ctx.fillStyle = px(out, (PATCH.y + cy) * N + PATCH.x + cx); ctx.fillRect(sx0, sy0, sw, sw);
+      ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1; ctx.strokeRect(sx0, sy0, sw, sw);
+      setFont(ctx, 12); ctx.fillStyle = css('--color-ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('this pixel =', sx0, sy0 + sw + 8);
+      ctx.fillText(filter === 'Median' ? 'window median' : filter === 'Edges' ? '√(gx² + gy²)' : 'Σ weight × pixel', sx0, sy0 + sw + 24);
+    }
+  }, { label: 'The window slides over the boxed patch; each stop writes one filtered pixel' });
 
   function update() {
     kernel.input.disabled = filter === 'Edges';
@@ -287,6 +361,7 @@ demo('cv-filter', ({ root, views, controls, readouts }) => {
       sPsnr.set(fmt(r.psnr, 1), ' dB');
     }
     view.redraw();
+    slide.redraw();
   }
   view.onPointer(({ x, type, down }) => {
     if (type === 'leave' || type === 'up' || !down) return;
@@ -299,6 +374,9 @@ demo('cv-filter', ({ root, views, controls, readouts }) => {
 
   segmented(controls, { label: 'Filter', options: FILTERS, value: filter, onChange: (v) => { filter = v; update(); } });
   const kernel = slider(controls, { label: 'Kernel size', min: 3, max: 9, step: 2, value: size, format: (v) => `${fmt(v, 0)} × ${fmt(v, 0)}`, onInput: (v) => { size = v; update(); } });
+  let pos = PATCH.n * PATCH.n;   // output pixels written so far in the zoomed patch
+  player(controls, { label: 'Window step', min: 0, max: PATCH.n * PATCH.n, pace: 90,
+    format: (v) => `${fmtInt(v)} of ${fmtInt(PATCH.n * PATCH.n)}`, show: (v) => { pos = v; slide.redraw(); } });
   update();
   loadPhoto(root).then((p) => {
     data = p;

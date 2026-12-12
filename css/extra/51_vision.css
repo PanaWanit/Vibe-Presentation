@@ -1,3 +1,7 @@
 /* cv-features slide: the caption that follows the Stage slider (js/extra/51_vision.js shows one .cv-cap at a time) */
 #cv-features .cv-cap { display: grid; gap: 0.75rem; }
 #cv-features .cv-cap[hidden] { display: none; }
+
+/* cv-filter slide: the five filter names on one row, above the sliders and Play all */
+#cv-filter .controls > .field:first-child { grid-column: 1 / -1; }
+#cv-filter .seg { flex-wrap: nowrap; }

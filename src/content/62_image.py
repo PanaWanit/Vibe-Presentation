@@ -12,8 +12,8 @@ PHOTO = '<img class="cv-src" src="img/astronaut.jpg" alt="" hidden>'
 subsection('Filter')
 
 scene('cv-filter', '5.1', 'A filter is a small window, slid everywhere',
-      step('', ul('Drag the <b>divider</b>: original left, filtered right', 'Blur, denoise, sharpen or find edges', 'Bigger kernel: stronger effect, more compute'), set={'Filter': 'Gaussian', 'Kernel size': 5}),
-      panel=PHOTO + PANEL_1)
+      step('', ul('Drag the <b>divider</b>: original left, filtered right', 'Right: the window slides, one output pixel per stop', 'Bigger kernel: stronger effect, more compute'), set={'Filter': 'Gaussian', 'Kernel size': 5}),
+      panel=PHOTO + PANEL_2)
 
 subsection('Features')
 
