@@ -1,18 +1,26 @@
 # vibe-presentation
 
-A simple presentation website that does what normal slides can't: 3D objects the audience can turn, plots that
-react to a slider, and code that runs line by line as you step through it. Slides are generated from Python
+A simple presentation website that does what normal slides can't: code that runs line by line, signals you can
+filter and hear, images you can poke, models you can push around, and 3D the audience can turn. Slides are generated from Python
 content files, with live Three.js / canvas scenes.
 Light and dark themes, locked 16:9 stage that scales to any screen, step-by-step reveals, section navigation along
 the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 
-| Title slide | Diagram slide |
+| Title slide | Code: step through code, the lit line drives the scene |
 |---|---|
-| ![Title slide](docs/start.png) | ![Slide with an SVG diagram](docs/pipeline.png) |
-| **Live scene: 2D plot with a slider** | **Live scene: 3D mesh you can orbit** |
-| ![Live scene with a quantization plot](docs/x-example-2.png) | ![Live scene with a 3D mesh](docs/orbit.png) |
-| **Code walk: highlighted lines run in the scene; a slider picks the step, Play runs all** | **Zoom: click or drag the red box on a random pattern** |
-| ![Code walk with step slider and play button](docs/code-walk.png) | ![Zoom scene: pattern on the left, enlarged box on the right](docs/zoom.png) |
+| ![Title slide](docs/start.png) | ![Code walk with step slider and play button](docs/code-walk.png) |
+| **Code: N-Queens backtracking traced line by line** | **Signal: real voice as waveform + spectrogram, pick the FFT window** |
+| ![N-Queens board with call stack beside the listing](docs/code-queens.png) | ![Waveform and spectrogram with playhead](docs/sig-audio.png) |
+| **Signal: Fourier epicycles redraw a shape from N vectors** | **Vision: drag a predicted box, live IoU** |
+| ![Star outline drawn by rotating vectors](docs/sig-fourier.png) | ![Annotated boxes on a portrait with a draggable prediction](docs/cv-boxes.png) |
+| **Vision: k-means segmentation of a photo** | **ML: SVM with a kernel you can swap** |
+| ![Photo with cluster overlay and label mask](docs/cv-segment.png) | ![RBF decision boundary on circles data](docs/ml-kernel.png) |
+| **AI: LSTM predicts the next word and reads it back** | **AI: word timestamps light up as the voice plays** |
+| ![Unrolled LSTM cells with odds charts](docs/ai-lstm.png) | ![Karaoke transcript over a waveform](docs/ai-asr.png) |
+| **3D: Gaussian splats with a mock training curve** | **3D: toy radiance field rendered ray by ray** |
+| ![Knot made of soft splats beside a loss curve](docs/3d-splats.png) | ![Camera rays through blobs and the rendered image](docs/3d-nerf.png) |
+
+Image: NASA portrait of Eileen Collins (public domain). Voice: LibriVox recording (public domain). See `img/NOTICE.md` and `audio/NOTICE.md`.
 
 ## Controls
 

@@ -21,10 +21,10 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 ## Layout
 
 - `src/deck.py`: talk title, speaker, affiliations, logos, corner mark. Edit first for a new talk.
-- `src/content/*.py`: slide text, read in file-name order (`00_intro`, `10_part1`, ..., `90_close`). Use the helpers in `src/api.py`; its docstring is the reference.
+- `src/content/*.py`: slide text, read in file-name order (`00_intro`, `30_code`, `40_signal`, ..., `90_close`). Use the helpers in `src/api.py`; its docstring is the reference.
 - `src/build.py`: generator. Do not hand-edit `index.html`, `js/scenes.js`, `preview-*.html` or `dist/`; they are overwritten.
 - `src/bundle.py`: single-file packer (run via `build.py --single`). `src/dev.py`: live-reload dev server.
-- `js/extra/*.js`: one file per live scene, `demo('<slide id>', ({ views, controls, readouts }) => {...})`. Imported automatically. `js/extra/20_example.js` is the pattern to copy.
+- `js/extra/*.js`: one file per live scene, `demo('<slide id>', ({ views, controls, readouts }) => {...})`. Imported automatically. Short patterns to copy: `js/extra/70_orbit.js` (3D), `js/extra/50_zoom.js` (2D canvas with pointer), `js/extra/30_code.js` (Step slider + Play all).
 - `js/core.js`: scene library (view3D, view2D, plot, slider, segmented, checkbox, button, stat, legend, theme colours, sample meshes).
 - `js/deck.js`: navigation, steps, timer, theme switch.
 - `css/tokens.css`: every colour and font (dark values); `css/slides.css` top: light-theme overrides. `css/site.css` + `css/base.css`: layout and controls. Per-slide styles go in `css/extra/*.css` (linked automatically), never in the shared files.
@@ -58,7 +58,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 - One idea per slide or per step. If a slide needs more words, split it into steps or slides, or move the detail to speaker notes / the talk itself.
 - Headings say the point ("Fewer levels, more error"), not the topic ("Quantization").
 - Numbers on screen should be measured or computed (in the build script or the scene), not typed in by hand.
-- Diagrams: inline SVG built in the content file (see `pipeline_fig()` in `src/content/10_part1.py`), coloured only with CSS tokens (`var(--heat-4)`, `var(--color-ink)`, ...) so they work in both themes. No hard-coded hex colours. Every SVG gets `role="img"` and an `aria-label`.
+- Diagrams: inline SVG built in the content file (a Python function in the content file that returns the `<svg>` markup), coloured only with CSS tokens (`var(--heat-4)`, `var(--color-ink)`, ...) so they work in both themes. No hard-coded hex colours. Every SVG gets `role="img"` and an `aria-label`.
 - Scenes: one or two views, few controls. Use steps to reveal one control at a time (`controls=[...]`, `show=[...]`) instead of explaining everything at once.
 - Use `<b>` to mark the single key phrase on a slide, not whole sentences.
 
