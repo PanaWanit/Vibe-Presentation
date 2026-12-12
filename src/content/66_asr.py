@@ -23,7 +23,7 @@ ASR_PANEL = (f'<p class="asr__text" lang="en">{transcript}</p>'
              '<div class="controls"></div><div class="readouts"></div>'
              '<p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p>')
 
-scene('ai-asr', '6.6', 'Every word gets a start and an end',
+scene('ai-asr', '4.5', 'Every word gets a start and an end',
       step('Text, pinned to time',
            ul('Press Play: words light up as spoken', 'One band per word: <b>start to end</b>', 'Click a word to jump there'),
            controls=['Play'], set={'Speed': '1x'}),

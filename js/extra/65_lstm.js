@@ -44,10 +44,10 @@ demo('ai-lstm', ({ views, controls, readouts }) => {
     const ink = css('--color-ink'), muted = css('--color-muted'), hot = css('--heat-4'), hotInk = css('--heat-5');
     const L = 48, Rm = 10, colW = (w - L - Rm) / N, cx = (t) => L + colW * (t + 0.5);
     // vertical bands, bottom up: input word, cell, small odds chart, chosen word, then the large chart on top
-    const rest = Math.max(60, h - 132);
+    const rest = Math.max(60, h - 166);   // 34 px more at the top keeps clear of the view label
     const cellH = clamp(rest * 0.38, 30, 88), miniH = clamp(rest * 0.2, 16, 60), bigH = Math.max(20, rest - cellH - miniH);
     const inH = 22, inY = h - 8 - inH, cellY = inY - 14 - cellH, miniY = cellY - 14 - miniH, wordY = miniY - 13;
-    const bigTop = 24, bigBase = bigTop + bigH;
+    const bigTop = 58, bigBase = bigTop + bigH;
     const boxW = Math.min(colW - 20, 66), rowH = (cellH - 8) / ROWS.length, sq = clamp((colW - 30) / WEIGHTS.H, 3, rowH), cellW = sq * WEIGHTS.H + 8;
     const now = step - 1, cur = run[now];
 
@@ -126,7 +126,7 @@ demo('ai-lstm', ({ views, controls, readouts }) => {
     // large chart: the odds the current cell gives for the next word, every word named
     const bx0 = L, bW = w - L - Rm, slot = bW / WEIGHTS.V;
     ctx.font = `11px ${font}`; ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText(`Cell ${step}: odds for word ${step + 1}${cur.free ? '' : ' (prompt goes on, guess unused)'}`, bx0, 4);
+    ctx.fillText(`Cell ${step}: odds for word ${step + 1}${cur.free ? '' : ' (prompt goes on, guess unused)'}`, bx0, 38);
     ctx.fillStyle = css('--color-ink', 0.3); ctx.fillRect(bx0, bigBase, bW, 1);
     cur.p.forEach((p, v) => {
       const x = bx0 + slot * (v + 0.5), chosen = cur.free && v === cur.token, bw = Math.min(slot * 0.6, 44);

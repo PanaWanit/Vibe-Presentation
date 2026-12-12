@@ -6,7 +6,7 @@ from api import *
 # the key-press steps below only park the slider on the cell they talk about and reveal one control at a time.
 subsection('Predict')
 
-scene('ai-lstm', '6.4', 'It writes a word, then reads it back',
+scene('ai-lstm', '4.4', 'It writes a word, then reads it back',
       step('One word in, odds out', 'Each bar: the chance of one <b>next word</b>.',
            controls=['Step', 'Play all'], set={'Prompt': 'the', 'Temperature': 0, 'Step': 1}),
       step('The pick feeds back', 'The chosen word becomes the <b>next input</b>.',
