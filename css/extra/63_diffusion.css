@@ -1,0 +1,3 @@
+/* cv-diff-one slide: the three sampler names on one row, above the Step slider, Play all and New sample */
+#cv-diff-one .controls > .field:first-child { grid-column: 1 / -1; }
+#cv-diff-one .seg { flex-wrap: nowrap; }
