@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=19">
-  <link rel="stylesheet" href="css/slides.css?v=19">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=19">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=19">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=19">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=19">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=19">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=19">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=19">
-  <link rel="stylesheet" href="css/extra/66_asr.css?v=19">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=19">
+  <link rel="stylesheet" href="css/site.css?v=20">
+  <link rel="stylesheet" href="css/slides.css?v=20">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=20">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=20">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=20">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=20">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=20">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=20">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=20">
+  <link rel="stylesheet" href="css/extra/66_asr.css?v=20">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=20">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -212,8 +212,8 @@
   <div class="slide__big" aria-hidden="true">4</div>
   <div>
     <h2>Machine learning</h2>
-    <p class="slide__meta">Classical models you can push around</p>
-    <ul><li>Move a point, watch the margin</li><li>Swap the kernel, bend the boundary</li></ul>
+    <p class="slide__meta">Models you can push around</p>
+    <ul><li>Move a point, watch the margin</li><li>Swap the kernel, bend the boundary</li><li>Follow one number through a network</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">19</span>
 </section>
@@ -239,29 +239,29 @@
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">21</span>
 </section>
-<section class="slide slide--divider" id="p5" data-title="Deep learning" data-where="Part 5: deep learning" data-sec="5" data-sub="">
-  <div class="slide__big" aria-hidden="true">5</div>
-  <div>
-    <h2>Deep learning</h2>
-    <p class="slide__meta">Layers you can look inside</p>
-    <ul><li>Follow one number through a network</li><li>Predict the next word</li><li>Align speech to text</li></ul>
-  </div>
-  <span class="slide__page" aria-hidden="true">22</span>
-</section>
-<section class="slide slide--scene" id="ml-network" data-title="A network is sums and bends" data-where="Part 5: deep learning, 5.1" data-sec="5" data-sub="0">
+<section class="slide slide--scene" id="ml-network" data-title="A network is sums and bends" data-where="Part 4: machine learning, 4.3" data-sec="4" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">5.1</span>
+    <span class="slide__num">4.3</span>
     <h2>A network is sums and bends</h2>
     <div class="steps">
       <div class="step"><div class="ml-cap"><h3>Inputs</h3><p>Two numbers go in.</p></div><div class="ml-cap" hidden><h3>Hidden unit 1</h3><p>Weigh, add the bias, <b>clip at zero</b>.</p></div><div class="ml-cap" hidden><h3>Hidden unit 2</h3><p>Same recipe, other weights.</p></div><div class="ml-cap" hidden><h3>Hidden unit 3</h3><p>Below zero? The unit outputs <b>zero</b>.</p></div><div class="ml-cap" hidden><h3>Output</h3><p>One more sum, <b>squashed</b> into 0..1.</p></div></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">22</span>
+</section>
+<section class="slide slide--divider" id="p5" data-title="Natural language" data-where="Part 5: natural language processing" data-sec="5" data-sub="">
+  <div class="slide__big" aria-hidden="true">5</div>
+  <div>
+    <h2>Natural language</h2>
+    <p class="slide__meta">Words in, words out</p>
+    <ul><li>Predict the next word</li><li>Feed the pick back in</li></ul>
+  </div>
   <span class="slide__page" aria-hidden="true">23</span>
 </section>
-<section class="slide slide--scene" id="ai-lstm" data-title="It writes a word, then reads it back" data-where="Part 5: deep learning, 5.2" data-sec="5" data-sub="1">
+<section class="slide slide--scene" id="ai-lstm" data-title="It writes a word, then reads it back" data-where="Part 5: natural language processing, 5.1" data-sec="5" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">5.2</span>
+    <span class="slide__num">5.1</span>
     <h2>It writes a word, then reads it back</h2>
     <div class="steps">
       <div class="step" data-set='{"Prompt": "the cat sat", "Temperature": 0}'><ul><li>Bars: the odds of each <b>next word</b></li><li>The pick feeds back as the next input</li><li>Temperature 0 takes the top bar; higher rolls dice</li></ul></div>
@@ -270,66 +270,75 @@
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">24</span>
 </section>
-<section class="slide slide--scene" id="ai-asr" data-title="Every word gets a start and an end" data-where="Part 5: deep learning, 5.3" data-sec="5" data-sub="2">
+<section class="slide slide--divider" id="p6" data-title="Speech processing" data-where="Part 6: speech processing" data-sec="6" data-sub="">
+  <div class="slide__big" aria-hidden="true">6</div>
+  <div>
+    <h2>Speech processing</h2>
+    <p class="slide__meta">Sound in, text out</p>
+    <ul><li>Align speech to text</li><li>Every word gets a time</li></ul>
+  </div>
+  <span class="slide__page" aria-hidden="true">25</span>
+</section>
+<section class="slide slide--scene" id="ai-asr" data-title="Every word gets a start and an end" data-where="Part 6: speech processing, 6.1" data-sec="6" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">5.3</span>
+    <span class="slide__num">6.1</span>
     <h2>Every word gets a start and an end</h2>
     <div class="steps">
       <div class="step" data-set='{"Speed": "1x"}'><ul><li>Press Play: words light up as spoken</li><li>One band per word: <b>start to end</b></li><li>Click a word to jump; 0.5x to check edges</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><p class="asr__text" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">25</span>
+  <span class="slide__page" aria-hidden="true">26</span>
 </section>
-<section class="slide slide--divider" id="p6" data-title="3D" data-where="Part 6: 3D" data-sec="6" data-sub="">
-  <div class="slide__big" aria-hidden="true">6</div>
+<section class="slide slide--divider" id="p7" data-title="3D" data-where="Part 7: 3D" data-sec="7" data-sub="">
+  <div class="slide__big" aria-hidden="true">7</div>
   <div>
     <h2>3D</h2>
     <p class="slide__meta">Turn it, look inside</p>
     <ul><li>A mesh you can grab</li><li>Gaussian splats, one blob at a time</li><li>A radiance field, ray by ray</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">26</span>
+  <span class="slide__page" aria-hidden="true">27</span>
 </section>
-<section class="slide slide--scene" id="orbit" data-title="Grab it and turn it" data-where="Part 6: 3D, 6.1" data-sec="6" data-sub="0">
+<section class="slide slide--scene" id="orbit" data-title="Grab it and turn it" data-where="Part 7: 3D, 7.1" data-sec="7" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">6.1</span>
+    <span class="slide__num">7.1</span>
     <h2>Grab it and turn it</h2>
     <div class="steps">
       <div class="step" data-set='{"Shape": "torus", "Detail": 2}'><ul><li>A real mesh, not a picture: <b>drag to orbit</b></li><li>Pick a shape, add detail, count triangles</li><li>Wireframe shows the inside</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">27</span>
+  <span class="slide__page" aria-hidden="true">28</span>
 </section>
-<section class="slide slide--scene" id="3d-splats" data-title="A shape made of soft blobs" data-where="Part 6: 3D, 6.2" data-sec="6" data-sub="1">
+<section class="slide slide--scene" id="3d-splats" data-title="A shape made of soft blobs" data-where="Part 7: 3D, 7.2" data-sec="7" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">6.2</span>
+    <span class="slide__num">7.2</span>
     <h2>A shape made of soft blobs</h2>
     <div class="steps">
       <div class="step" data-set='{"Iteration": 200, "Show": "Splats"}'><ul><li>Each splat is a <b>3D Gaussian</b>: place, size, tilt, colour</li><li>Fewer splats need bigger discs</li><li>Train: random blobs slide onto the shape (mock)</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">28</span>
+  <span class="slide__page" aria-hidden="true">29</span>
 </section>
-<section class="slide slide--scene" id="3d-nerf" data-title="A pixel is a sum along a ray" data-where="Part 6: 3D, 6.3" data-sec="6" data-sub="2">
+<section class="slide slide--scene" id="3d-nerf" data-title="A pixel is a sum along a ray" data-where="Part 7: 3D, 7.3" data-sec="7" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">6.3</span>
+    <span class="slide__num">7.3</span>
     <h2>A pixel is a sum along a ray</h2>
     <div class="steps">
       <div class="step" data-set='{"Samples per ray": 24}'><ul><li>A toy field stands in for the network</li><li>Click a pixel: samples <b>add up</b> along its ray</li><li>Fewer samples: noisier picture, fewer evaluations</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">29</span>
+  <span class="slide__page" aria-hidden="true">30</span>
 </section>
-<section class="slide slide--title" id="thanks" data-title="Thank you" data-where="Part 6: 3D" data-sec="6" data-sub="">
+<section class="slide slide--title" id="thanks" data-title="Thank you" data-where="Part 7: 3D" data-sec="7" data-sub="">
   <h1>Thank you</h1>
   <p class="lead">Questions?</p>
   <div class="slide__by"><p class="slide__speaker">Your Name</p><p>Your Organization</p></div>
-  <span class="slide__page" aria-hidden="true">30</span>
+  <span class="slide__page" aria-hidden="true">31</span>
 </section>
-  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">Signal</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Vision</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">ML</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">Deep learning</a></li><li class="topnav__tab" data-sec="6"><a href="#p6">3D</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="1"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="2"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="3"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#zoom">Zoom</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-segment">Segments</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-kernel">Kernel</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#ml-network">Network</a></li><li class="topnav__tab" data-sub="1"><a href="#ai-lstm">Predict</a></li><li class="topnav__tab" data-sub="2"><a href="#ai-asr">Align</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-nerf">NeRF</a></li></ol></div></nav>
+  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">Signal</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Vision</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">ML</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">NLP</a></li><li class="topnav__tab" data-sec="6"><a href="#p6">Speech</a></li><li class="topnav__tab" data-sec="7"><a href="#p7">3D</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="1"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="2"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="3"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#zoom">Zoom</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-segment">Segments</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-network">Network</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#ai-lstm">Predict</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#ai-asr">Align</a></li></ol><ol class="topnav__subs" data-sec="7"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-nerf">NeRF</a></li></ol></div></nav>
   </main>
 
   
@@ -377,19 +386,20 @@
 <li class="menu__head"><a href="#p4"><span>4</span><span>Machine learning</span></a></li>
 <li><a href="#ml-margin"><span>4.1</span><span>The widest gap wins</span></a></li>
 <li><a href="#ml-kernel"><span>4.2</span><span>A kernel bends the boundary</span></a></li>
-<li class="menu__head"><a href="#p5"><span>5</span><span>Deep learning</span></a></li>
-<li><a href="#ml-network"><span>5.1</span><span>A network is sums and bends</span></a></li>
-<li><a href="#ai-lstm"><span>5.2</span><span>It writes a word, then reads it back</span></a></li>
-<li><a href="#ai-asr"><span>5.3</span><span>Every word gets a start and an end</span></a></li>
-<li class="menu__head"><a href="#p6"><span>6</span><span>3D</span></a></li>
-<li><a href="#orbit"><span>6.1</span><span>Grab it and turn it</span></a></li>
-<li><a href="#3d-splats"><span>6.2</span><span>A shape made of soft blobs</span></a></li>
-<li><a href="#3d-nerf"><span>6.3</span><span>A pixel is a sum along a ray</span></a></li>
+<li><a href="#ml-network"><span>4.3</span><span>A network is sums and bends</span></a></li>
+<li class="menu__head"><a href="#p5"><span>5</span><span>Natural language</span></a></li>
+<li><a href="#ai-lstm"><span>5.1</span><span>It writes a word, then reads it back</span></a></li>
+<li class="menu__head"><a href="#p6"><span>6</span><span>Speech processing</span></a></li>
+<li><a href="#ai-asr"><span>6.1</span><span>Every word gets a start and an end</span></a></li>
+<li class="menu__head"><a href="#p7"><span>7</span><span>3D</span></a></li>
+<li><a href="#orbit"><span>7.1</span><span>Grab it and turn it</span></a></li>
+<li><a href="#3d-splats"><span>7.2</span><span>A shape made of soft blobs</span></a></li>
+<li><a href="#3d-nerf"><span>7.3</span><span>A pixel is a sum along a ray</span></a></li>
 <li><a href="#thanks"><span></span><span>Thank you</span></a></li>
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=19"></script>
-  <script type="module" src="js/scenes.js?v=19"></script>
+  <script type="module" src="js/deck.js?v=20"></script>
+  <script type="module" src="js/scenes.js?v=20"></script>
 </body>
 </html>

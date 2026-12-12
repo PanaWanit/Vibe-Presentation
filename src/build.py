@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 import deck  # noqa: E402
 
-VERSION = 19  # bump to defeat browser caches after a change
+VERSION = 20  # bump to defeat browser caches after a change
 
 # ---------------------------------------------------------------- content
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
