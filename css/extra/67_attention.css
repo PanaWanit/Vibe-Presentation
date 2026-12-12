@@ -1,0 +1,7 @@
+/* nlp-attn-matrix slide: seven matrices side by side need the width, so the words take a narrower column */
+#nlp-attn-matrix { grid-template-columns: minmax(0, 24fr) minmax(0, 76fr); }
+/* the token names stay on one row */
+#nlp-attn-idea .seg, #nlp-attn-matrix .seg { flex-wrap: nowrap; }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #nlp-attn-matrix { grid-template-columns: minmax(0, 1fr); }
+}
