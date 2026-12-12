@@ -1,7 +1,7 @@
 # vibe-presentation
 
-A simple presentation website that does what normal slides can't: code that runs line by line, signals you can
-filter and hear, images you can poke, models you can push around, and 3D the audience can turn. Slides are generated from Python
+A simple presentation website that does what normal slides can't: code that runs line by line, 3D the audience
+can turn, signals you can filter and hear, models you can push around, images you can poke, and words and speech. Slides are generated from Python
 content files, with live Three.js / canvas scenes.
 Light and dark themes, locked 16:9 stage that scales to any screen, step-by-step reveals, section navigation along
 the top, page numbers, slide list, full screen, vector PDF export, talk timer.
