@@ -1,14 +1,17 @@
-/* ai-asr slide: the transcript above the waveform; the word being spoken grows, turns bold and takes the accent colour */
-#ai-asr .demo__panel > audio { display: none; }
-#ai-asr .asr__text { margin: 0; max-width: none; padding: 1.25rem 1.5rem 1rem; font-size: 1.9rem; line-height: 1.6; text-align: center; color: var(--color-muted); border-bottom: 0.0625rem solid var(--color-rule); }
+/* ai-asr / ai-asr-zoom slides: the transcript above the waveform and spectrogram; the word being spoken grows, turns bold and takes the accent colour */
+:is(#ai-asr, #ai-asr-zoom) .demo__panel > audio { display: none; }
+:is(#ai-asr, #ai-asr-zoom) .asr__text { margin: 0; max-width: none; padding: 0.7rem 1rem 0.6rem; font-size: 1.5rem; line-height: 1.5; text-align: center; color: var(--color-muted); border-bottom: 0.0625rem solid var(--color-rule); }
 /* each word is a small grid: its text, then a hidden zero-height bold copy that reserves the bold width, so turning bold never moves its neighbours */
-#ai-asr .asr__w { display: inline-grid; justify-items: center; cursor: pointer; border-radius: 0.3rem; padding: 0 0.12em; color: var(--color-muted); transform-origin: 50% 70%; transition: color 0.18s ease, transform 0.18s ease; }
-#ai-asr .asr__w::after { content: attr(data-w); font-weight: 700; visibility: hidden; height: 0; overflow: hidden; }
-#ai-asr .asr__w:hover { background: var(--color-paper-2); }
+:is(#ai-asr, #ai-asr-zoom) .asr__w { display: inline-grid; justify-items: center; cursor: pointer; border-radius: 0.3rem; padding: 0 0.12em; color: var(--color-muted); transform-origin: 50% 70%; transition: color 0.18s ease, transform 0.18s ease; }
+:is(#ai-asr, #ai-asr-zoom) .asr__w::after { content: attr(data-w); font-weight: 700; visibility: hidden; height: 0; overflow: hidden; }
+:is(#ai-asr, #ai-asr-zoom) .asr__w:hover { background: var(--color-paper-2); }
 #ai-asr .asr__w.is-past { color: var(--color-ink); }
-#ai-asr .asr__w.is-now { color: var(--heat-4); font-weight: 700; transform: scale(1.15); }
-#ai-asr .view canvas.flat { touch-action: none; cursor: pointer; }
-#ai-asr .asr__credit { margin: 0; padding: 0 1.5rem 0.5rem; font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); text-align: right; max-width: none; }
+:is(#ai-asr, #ai-asr-zoom) .asr__w.is-now { color: var(--heat-4); font-weight: 700; transform: scale(1.12); }
+/* the zoom slide's transcript is a word picker */
+#ai-asr-zoom .asr__text--pick { font-size: 1.25rem; }
+#ai-asr-zoom .asr__w { color: var(--color-ink-2); }
+:is(#ai-asr, #ai-asr-zoom) .view canvas.flat { touch-action: none; cursor: pointer; }
+:is(#ai-asr, #ai-asr-zoom) .asr__credit { margin: 0; padding: 0 1.5rem 0.5rem; font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); text-align: right; max-width: none; }
 @media (prefers-reduced-motion: reduce) {
-  #ai-asr .asr__w { transition: none; }
+  :is(#ai-asr, #ai-asr-zoom) .asr__w { transition: none; }
 }
