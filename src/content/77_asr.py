@@ -5,15 +5,10 @@ from pathlib import Path
 from api import *
 
 # Part 7: speech. One slide: a transcript that lights up word by word while the clip
-# plays, over the waveform with one band per word. The scene is js/extra/66_asr.js.
+# plays, over the waveform with one band per word. The scene is js/extra/77_asr.js.
 # The word timings are read here, at build time, and written into the transcript markup (data-s / data-e / data-p on
 # each word), so the page never fetches the JSON; the clip is inlined by the single-file build because it is named
 # in the panel markup.
-divider('p7', '7', 'Speech processing', 'Sound in, text out',
-        'Align speech to text',
-        'Every word gets a time',
-        where='Part 7: speech processing', nav='Speech')
-
 subsection('Align')
 
 WORDS = json.loads((Path(__file__).resolve().parents[2] / 'audio' / 'voice.words.json').read_text(encoding='utf-8'))['words']

@@ -4,11 +4,6 @@ from api import *
 # unrolled one cell per word. The scene is js/extra/65_lstm.js; the model and its trained weights are
 # js/extra/65_lstm_model.js and js/extra/65_lstm_weights.js. The "Step" slider and "Play all" walk the cells;
 # the key-press steps below only park the slider on the cell they talk about and reveal one control at a time.
-divider('p6', '6', 'Natural language', 'Words in, words out',
-        'Predict the next word',
-        'Feed the pick back in',
-        where='Part 6: natural language processing', nav='NLP')
-
 subsection('Predict')
 
 scene('ai-lstm', '6.1', 'It writes a word, then reads it back',

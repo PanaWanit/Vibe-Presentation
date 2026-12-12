@@ -1,5 +1,5 @@
 // Scene "ai-asr": word timestamps from a speech recogniser, shown karaoke style.
-// The transcript is written by src/content/66_asr.py with each word's start / end / confidence on its <span>.
+// The transcript is written by src/content/77_asr.py with each word's start / end / confidence on its <span>.
 // The hidden <audio> element plays the clip; while it plays, a requestAnimationFrame loop reads audio.currentTime,
 // marks the word being spoken (.is-now) and the ones already said (.is-past), and moves the playhead on the waveform.
 // The waveform is decoded once from the element's own URL (http in the dev build, a data: URI in the single-file
