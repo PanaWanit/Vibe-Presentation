@@ -1,0 +1,5 @@
+/* sp-voice-time slide: its five controls (two sliders, vowel, Play all, Listen) sit on one row on a wide stage */
+#sp-voice-time .controls { grid-template-columns: 1.15fr 1.25fr 1.15fr 0.7fr 0.7fr; align-items: end; }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #sp-voice-time .controls { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+}
