@@ -1,0 +1,145 @@
+"""Slide-authoring helpers. Content files do `from api import *` and call these in order.
+
+title(id, heading, lead, by='')                    title slide; by=byline() for speaker + logos
+divider(id, big, heading, meta, *bullets, where=None, nav=None)
+                                                   section opener; big is a short mark ('1', 'A');
+                                                   where is the bottom-bar label for this section
+                                                   (default "Part <big>: <heading>")
+                                                   nav: short name in the top navigation (default: heading)
+subsection(label)                                  start a subsection: a tab on the right of the top navigation
+                                                   (without any, each slide is its own tab, named by nav= or its title)
+section(label)                                     start a section without a divider slide: bottom-bar label and
+                                                   a top-navigation entry for the slides that follow
+text(id, heading, body_html, num='', fig=None, fig_wide=False)
+                                                   words only; fig is optional HTML/SVG shown beside
+                                                   the words; fig_wide gives the figure more room
+scene(id, num, heading, *steps, panel=None, use=None, extra=None)
+                                                   a live scene; id must match demo('<id>', ...) in js/extra
+step(head, body_html, show=None, controls=None, readouts=None, set=None, press=None, wide=False)
+hold(name) / hold()                                slides after hold('x') are kept aside as group x; hold() ends it
+place(name)                                        puts group x here, in the running order
+
+Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), c_code(src), by_theme(dark, light).
+
+A scene slide keeps its panel on screen while the words on the left advance one step per key press.
+Each step may narrow what is visible so that it explains one thing:
+  show      list of view indexes to keep (order of `.view` elements in the panel); None keeps all
+  controls  list of label substrings to keep; [] hides all controls; None keeps all
+  readouts  the same for the readout tiles
+  set       {control label: value} applied when the step is entered. Slider: number. Segmented: the
+            button text. Checkbox: True/False.
+  press     list of button labels to click when the step is entered
+  wide      True hides the panel for this step so the words take the whole slide
+
+panel is the inner markup of the scene panel. PANEL_1 and PANEL_2 below cover most scenes; the
+scene code itself lives in js/extra/<name>.js (every file there is imported automatically, and
+every css/extra/*.css is linked).
+"""
+import html as _html
+import json
+import re as _re
+
+import deck
+
+S = []
+HELD = {}       # group name -> slides kept aside until a later content file places them
+_into = [S]
+
+# common panel layouts: one view, or two views side by side; controls and readout tiles below
+PANEL_1 = '<div class="view"></div><div class="controls"></div><div class="readouts"></div>'
+PANEL_2 = '<div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div>'
+
+
+def hold(name=None):
+    """Background slides can live in their own file but appear inside the part that first needs them."""
+    _into[0] = S if name is None else HELD.setdefault(name, [])
+
+
+def place(name):
+    S.extend(HELD.pop(name))
+
+
+def c_code(src):
+    """A highlighted C fragment for a step: comments, keywords, numbers and called functions get a class."""
+    out = []
+    for m in _re.finditer(r'(?P<com>//[^\n]*)|(?P<kw>\b(?:int|float|void|return|for|if|else|const)\b)|(?P<fn>\b[A-Za-z_]\w*(?=\())|(?P<num>\b\d+\b)|(?P<other>[\s\S])', src):
+        kind, text_ = m.lastgroup, _html.escape(m.group(0))
+        out.append(text_ if kind == 'other' else f'<span class="c-{kind}">{text_}</span>')
+    return '<pre class="step__code step__code--c">' + ''.join(out) + '</pre>'
+
+
+def by_theme(dark, light):
+    """A word that depends on the theme, such as "brighter" on the dark page and "darker" on the light one."""
+    return f'<span class="on-dark">{dark}</span><span class="on-light">{light}</span>'
+
+
+def ul(*items):
+    return '<ul>' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
+
+
+def recipe(*cells):
+    return '<div class="recipe">' + ''.join(f'<div><h3>{h}</h3><p>{p}</p></div>' for h, p in cells) + '</div>'
+
+
+def logos():
+    if not deck.LOGOS:
+        return ''
+    imgs = []
+    for src, alt, theme in deck.LOGOS:
+        cls = f' class="on-{theme}"' if theme else ''
+        imgs.append(f'<img{cls} src="{src}" alt="{alt}">')
+    return '<p class="slide__logos">' + ''.join(imgs) + '</p>'
+
+
+def byline(speaker=None, lines=None, with_logos=True):
+    """Speaker, affiliation lines and logos, from deck.py unless given."""
+    speaker = deck.SPEAKER if speaker is None else speaker
+    lines = deck.AFFILIATIONS if lines is None else lines
+    body = ''.join(f'<p>{x}</p>' for x in lines)
+    return f'<div class="slide__by"><p class="slide__speaker">{speaker}</p>{body}{logos() if with_logos else ""}</div>'
+
+
+def step(head, body, show=None, controls=None, readouts=None, set=None, press=None, wide=False):
+    return dict(head=head, body=body if body.lstrip().startswith('<') else f'<p>{body}</p>', show=show, controls=controls, readouts=readouts, set=set, press=press, wide=wide)
+
+
+def title(sid, h, lead, by=''):
+    _into[0].append(dict(kind='title', id=sid, title=h, lead=lead, by=by))
+
+
+def divider(sid, big, h, meta, *items, where=None, nav=None):
+    _into[0].append(dict(kind='divider', id=sid, big=big, title=h, meta=meta, body=ul(*items) if items else '', where=where, nav=nav))
+
+
+def subsection(label):
+    """Start a subsection of the current section: a tab on the right of the top navigation for the slides that follow."""
+    _into[0].append(dict(kind='subsection', label=label))
+
+
+def section(label):
+    """Bottom-bar label for the slides that follow (e.g. 'Wrap-up'), without a divider slide."""
+    _into[0].append(dict(kind='section', label=label))
+
+
+def text(sid, h, body, num='', fig=None, fig_wide=False, nav=None):
+    _into[0].append(dict(kind='text', id=sid, title=h, body=body, num=num, fig=fig, fig_wide=fig_wide, nav=nav))
+
+
+def scene(sid, num, h, *steps, panel=None, use=None, extra=None, nav=None):
+    """use: id of another scene slide whose panel markup (and scene code) this slide shares.
+    extra: one more view for this slide only, placed before the controls."""
+    if steps and isinstance(steps[0], str):  # short form: bullets, one step
+        steps = [step('', ul(*steps))]
+    _into[0].append(dict(kind='scene', id=sid, num=num, title=h, steps=list(steps), panel=panel, use=use, extra=extra, nav=nav))
+
+
+def step_attrs(st):
+    a = ''
+    if st['show'] is not None:
+        a += f' data-show="{",".join(str(i) for i in st["show"])}"'
+    if st.get('wide'):
+        a += ' data-wide="1"'
+    for key in ('controls', 'readouts', 'set', 'press'):
+        if st[key] is not None:
+            a += f" data-{key}='{json.dumps(st[key]).replace(chr(39), '&#39;')}'"
+    return a

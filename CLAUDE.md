@@ -1,0 +1,72 @@
+# Presentation template
+
+Interactive HTML slide deck, no build tools beyond Python 3, run through uv (`pyproject.toml`, `.python-version`). Three.js is vendored in `vendor/`, so live scenes work offline (only web fonts need a connection).
+
+## Run
+
+```sh
+uv run src/dev.py              # dev server + live reload: http://localhost:8000
+uv run src/dev.py 20           # live preview of content/20_*.py alone
+uv run src/build.py            # one-off build of index.html and js/scenes.js
+uv run src/build.py --single   # also pack everything into dist/<SLUG>.html (one file, opens from file://)
+uv run src/pdf.py               # vector PDF, one page per step -> dist/<SLUG>.pdf (headless Chrome)
+```
+
+- `src/dev.py` watches `src/ css/ js/ img/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
+- `index.html` must be served over http (ES modules are blocked on `file://`); the `--single` file is the exception: `src/bundle.py` inlines CSS (resolving `@import`), images as data URIs, and every JS module as a data: URL in the import map, rewriting relative imports to `@deck/<path>` names. Any new module reached by `import` is picked up automatically. Keep imports static strings so the bundler can see them.
+- Always run scripts with `uv run` (never bare `python3`). Standard library only; if a dependency is ever needed, add it with `uv add` so `pyproject.toml` and `uv.lock` stay the source of truth.
+
+Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list, F full screen, A aspect lock, H bar pin/auto-hide, P export PDF, T theme (full table in README.md; keep it in sync with the keydown handler in js/deck.js). Light theme by default; switch it in the ☰ menu or with T (reloads the page).
+
+## Layout
+
+- `src/deck.py`: talk title, speaker, affiliations, logos, corner mark. Edit first for a new talk.
+- `src/content/*.py`: slide text, read in file-name order (`00_intro`, `10_part1`, ..., `90_close`). Use the helpers in `src/api.py`; its docstring is the reference.
+- `src/build.py`: generator. Do not hand-edit `index.html`, `js/scenes.js`, `preview-*.html` or `dist/`; they are overwritten.
+- `src/bundle.py`: single-file packer (run via `build.py --single`). `src/dev.py`: live-reload dev server.
+- `js/extra/*.js`: one file per live scene, `demo('<slide id>', ({ views, controls, readouts }) => {...})`. Imported automatically. `js/extra/20_example.js` is the pattern to copy.
+- `js/core.js`: scene library (view3D, view2D, plot, slider, segmented, checkbox, button, stat, legend, theme colours, sample meshes).
+- `js/deck.js`: navigation, steps, timer, theme switch.
+- `css/tokens.css`: every colour and font (dark values); `css/slides.css` top: light-theme overrides. `css/site.css` + `css/base.css`: layout and controls. Per-slide styles go in `css/extra/*.css` (linked automatically), never in the shared files.
+- `img/`: logos.
+
+## Locked aspect ratio (scaling rules)
+
+`html.is-locked` (A key / ☰ menu; default from `LOCK_ASPECT` in `src/deck.py`, shape from `ASPECT`) turns the deck into a letterboxed stage. The root font size becomes 1% of the stage width, so **anything sized in rem scales with the stage**; the locked block at the end of `css/slides.css` re-states every px / vw / dvh token in rem (values equal at a 1600 px wide stage). Keep new work scalable:
+
+- In `css/extra/*.css` size text, spacing and images in `rem` or `%`, never px / vw / vh. If something must use the viewport, add an `.is-locked` override (use `var(--stage-w)` / `var(--stage-h)`).
+- Narrow-screen rules in `slides.css` are scoped with `:root:not(.is-locked)` so the locked stage keeps the desktop layout; follow that for new media queries.
+- 2D canvas scenes: `view2D` already draws in scaled units (`uiScale()` in `js/core.js`), so write `draw(ctx, w, h)` in plain px at normal size. Use the `w`, `h`, `size()` and `onPointer` values it gives, not `canvas.width` or the mount's pixel size.
+- 3D scenes scale on their own (they fill their view).
+- Page numbers (`.slide__page`) are added by the build; hidden on the first slide.
+- PDF export (P key / ☰ menu, or `src/pdf.py`): `exportPdf()` in `js/deck.js` lays the deck out on a fixed 1600 px stage, shows every slide step, clones it into `.print-deck` and prints. Keep it vector: draw diagrams as inline SVG, and in 2D scenes use only plain canvas calls (paths, rects, arcs, text, transforms, dashes, alpha) so `SvgContext` in `js/core.js` can replay `draw()` as SVG. Images, gradients or pixel access make that view fall back to a raster image (a console warning says so). 3D views are always images.
+- Bottom bar: `html.bar-auto` (H key / ☰ menu; default `BAR_AUTOHIDE` in `src/deck.py`) hides the bar and sets `--bar-space: 0px`. Anything that must clear the bar uses `var(--bar-space)`, not `var(--bar-h)`.
+
+## Slide kinds (src/api.py)
+
+- `title`, `divider` (section opener, sets the bottom-bar label), `section` (label only)
+- `text(..., fig=svg)`: few words left, figure right; `fig_wide=True` gives the figure more room
+- `scene(...)`: live panel on the right, words on the left advance one `step` per key press; each step can narrow views/controls/readouts, preset values, press buttons, or go `wide`
+
+## Content rules (follow these when writing slides)
+
+**Show, don't write.** A slide is something the audience looks at while the speaker talks, not a document to read.
+
+- Prefer a diagram, chart, live scene, or annotated figure over words whenever an idea has structure (a flow, a comparison, a trend, a shape, a before/after). If a slide is mostly text, first ask what picture would replace it.
+- Text budget per slide: a heading plus at most ~3 short bullets or one sentence. Bullets are phrases, not paragraphs. No bullet over ~10 words.
+- One idea per slide or per step. If a slide needs more words, split it into steps or slides, or move the detail to speaker notes / the talk itself.
+- Headings say the point ("Fewer levels, more error"), not the topic ("Quantization").
+- Numbers on screen should be measured or computed (in the build script or the scene), not typed in by hand.
+- Diagrams: inline SVG built in the content file (see `pipeline_fig()` in `src/content/10_part1.py`), coloured only with CSS tokens (`var(--heat-4)`, `var(--color-ink)`, ...) so they work in both themes. No hard-coded hex colours. Every SVG gets `role="img"` and an `aria-label`.
+- Scenes: one or two views, few controls. Use steps to reveal one control at a time (`controls=[...]`, `show=[...]`) instead of explaining everything at once.
+- Use `<b>` to mark the single key phrase on a slide, not whole sentences.
+
+## Conventions
+
+- Styling uses tokens only; colours come from `tokens.css` / the light block in `slides.css`. Scene JS reads colours with `css('--token')` / `heatCss(t)`; 3D materials via `surfaceMaterial({ token })`.
+- Slide ids are unique (build fails otherwise); a scene slide's id must match its `demo('<id>')`.
+- Bump `VERSION` in `src/build.py` after changing JS/CSS so browsers reload them.
+- After editing content, rebuild and check the slide count line the build prints.
+- Bar commands live in the ☰ popover menu (`#deck-tools` in `src/build.py`, `paintTools()` in `js/deck.js`). A new command: add a `.tools__item` button there, an `item(...)` line in `paintTools()`, its click handler and its key in the keydown switch, and a row in the README controls table.
+- Top navigation (`TOP_NAV` in `src/deck.py`): sections on the left (each `divider` or `section()`; `divider(..., nav='Short')` sets the tab name), the current section's subsections on the right (each `subsection('Name')`; without any, one tab per slide named by `nav=` or the title). Built in `src/build.py`, highlighted in `show()` in `js/deck.js`. It takes `--topnav-h` of top margin on every non-title slide. Keep tab names to a word or two so the row fits; group slides with `subsection()` rather than letting long sections fall back to one tab per slide.
+- Slide margins: `--slide-pad` (top), `--slide-pad-x` (left/right), `--slide-pad-b` (bottom) at the top of `css/slides.css`, and again in rem in the `:root.is-locked` block. The top navigation and page number follow them; change them there, not per slide.

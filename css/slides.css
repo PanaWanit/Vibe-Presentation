@@ -1,0 +1,292 @@
+/* Slide deck. Tokens only; builds on site.css (layout, controls) and tokens.css (every colour and font). */
+:root { --bar-h: 48px; --bar-space: var(--bar-h); --topnav-h: 3.75rem; --slide-pad: clamp(16px, 2.6vw, 48px); --slide-pad-x: clamp(20px, 4.5vw, 80px); --slide-pad-b: clamp(20px, 4vw, 72px); --slide-h2: clamp(1.6rem, 1.4vw + 1.1rem, 2.75rem); --slide-body: clamp(1.05rem, 0.55vw + 0.85rem, 1.45rem); }
+/* light theme: the default. The heat ramp runs the other way, so "more" is the darker end on a pale page. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: oklch(98.5% 0.008 75); --color-paper-2: oklch(95.5% 0.014 75); --color-paper-3: oklch(91.5% 0.02 72);
+  --color-ink: oklch(22% 0.02 45); --color-ink-2: oklch(34% 0.025 50); --color-muted: oklch(48% 0.03 55);
+  --color-rule: oklch(22% 0.02 45 / 0.16);
+  --color-accent: oklch(64% 0.2 45); --color-accent-ink: oklch(14% 0.02 40); --color-focus: oklch(56% 0.19 50);
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.13 150);
+  --heat-0: oklch(98.5% 0.008 75); --heat-1: oklch(93% 0.05 92); --heat-2: oklch(86% 0.11 86); --heat-3: oklch(76% 0.16 72);
+  --heat-4: oklch(65% 0.19 54); --heat-5: oklch(53% 0.17 46); --heat-6: oklch(33% 0.09 42);
+  --shadow-card: 0 50px 90px -30px oklch(30% 0.02 40 / 0.25);
+}
+.on-light { display: none; }
+:root[data-theme="light"] .on-light { display: inline; }
+:root[data-theme="light"] .on-dark { display: none; }
+.js body { height: 100dvh; overflow: hidden; }
+.deck { display: block; }
+.js .deck { position: fixed; inset: 0 0 var(--bar-space) 0; }
+.slide { padding: var(--slide-pad) var(--slide-pad-x) var(--slide-pad-b); box-sizing: border-box; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.js .slide { position: absolute; inset: 0; border: 0; display: none; }
+.js .slide.is-current { display: grid; }
+
+/* slide kinds */
+.slide--title, .slide--divider { align-content: center; gap: var(--space-lg); }
+.slide--title h1 { font-size: var(--text-display); max-width: 16ch; }
+.slide--title .lead { font-size: var(--slide-body); color: var(--color-ink-2); max-width: 44ch; }
+.slide__by { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); max-width: 60ch; color: var(--color-muted); font-size: var(--text-sm); line-height: 1.6; }
+.slide__by p { margin: 0; }
+.slide__by .slide__speaker { color: var(--color-ink); font-size: var(--slide-body); font-weight: 600; margin-bottom: var(--space-xs); }
+.slide__by .slide__logos { display: flex; align-items: center; gap: var(--space-lg); margin-top: var(--space-md); }
+.slide__logos img { height: clamp(64px, 11dvh, 104px); width: auto; }
+.slide__logos img.on-light { display: none; }
+:root[data-theme="light"] .slide__logos img.on-light { display: block; }
+.slide__keys { color: var(--color-muted); font-size: var(--text-sm); }
+.slide__keys kbd { font-family: var(--font-outlier); font-size: var(--text-xs); padding: 2px 6px; border-radius: 6px; background: var(--color-paper-3); color: var(--color-ink); }
+.slide--divider { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2xl); align-items: center; }
+.slide__big { font-family: var(--font-display); font-size: clamp(6rem, 22vw, 20rem); line-height: 0.8; color: var(--heat-4); font-variant-numeric: lining-nums; }
+.slide--divider h2 { font-size: var(--text-display-s); max-width: 18ch; }
+.slide--divider ul, .slide--text ul, .slide__text ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-sm); font-size: var(--slide-body); color: var(--color-ink-2); line-height: 1.35; }
+.slide--divider ul { margin-top: var(--space-lg); max-width: 46ch; }
+.slide__meta { color: var(--color-muted); font-size: var(--slide-body); margin-top: var(--space-sm); }
+
+.slide--text { align-content: center; gap: var(--space-xl); }
+.slide--text h2 { font-size: var(--text-display-s); max-width: 22ch; }
+.slide--text ul { max-width: 60ch; }
+.slide--text .recipe h3 { font-size: var(--text-xl); }
+.slide--text .recipe p { font-size: var(--text-lg); line-height: 1.35; }
+.slide--text .recipe > div { padding: var(--space-xl) var(--space-lg); }
+.slide--text table { font-size: var(--text-lg); }
+.slide--text td, .slide--text th { padding-block: var(--space-sm); }
+.slide__formula { font-family: var(--font-outlier); font-size: var(--slide-body); color: var(--heat-5); background: var(--color-paper-2); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-well); max-width: max-content; overflow-x: auto; }
+.slide__note { color: var(--color-muted); font-size: var(--text-lg); max-width: 60ch; }
+
+.slide--scene { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); gap: var(--gap-columns); align-items: stretch; }
+.slide__text { display: grid; gap: var(--space-md); align-content: center; min-width: 0; }
+.slide__text h2 { font-size: var(--slide-h2); max-width: 18ch; }
+.slide__num { font-family: var(--font-display); font-size: var(--text-xl); color: var(--heat-4); font-variant-numeric: tabular-nums; }
+.slide__text .demo__try { font-size: var(--text-sm); margin: 0; }
+.slide__text ul b, .slide--text ul b, .slide--divider ul b { color: var(--color-ink); font-weight: 500; }
+
+/* steps: one explanation on screen at a time */
+.steps { display: grid; gap: var(--space-lg); }
+.step { display: grid; gap: var(--space-sm); font-size: var(--slide-body); color: var(--color-ink-2); line-height: 1.4; }
+.js .step { display: none; }
+.js .step.is-current { display: grid; }
+.step h3 { font-size: var(--text-xl); color: var(--heat-5); max-width: 24ch; }
+.step p { margin: 0; max-width: 34ch; }
+.step b { color: var(--color-ink); font-weight: 500; }
+.step__table { border-collapse: collapse; font-size: var(--slide-body); max-width: max-content; background: var(--color-paper-2); border-radius: var(--radius-well); }
+.step__table th { text-align: left; font-weight: 400; color: var(--color-muted); padding: var(--space-xs, 4px) var(--space-md); white-space: nowrap; }
+.step__table td { text-align: right; padding: var(--space-xs, 4px) var(--space-sm); min-width: 2.2em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.step__table td:last-child { padding-right: var(--space-lg); }
+.step__table .is-head td { font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-muted); padding-bottom: 0; white-space: nowrap; }
+.step__table .is-head td:last-child { color: var(--color-accent); }
+.step__table tr:not(.is-head) td:last-child { box-shadow: inset 2px 0 0 var(--color-accent); }
+.step__table .is-guess td { color: var(--color-muted); }
+.step__table .is-store th, .step__table .is-store td { color: var(--heat-5); font-weight: 500; border-top: 1px solid var(--color-rule); }
+.step__table--grid td { text-align: center; padding: var(--space-sm) var(--space-lg); border: 1px solid var(--color-rule); min-width: 6em; }
+.step__table.step__table--grid tr:not(.is-head) td:last-child { padding-right: var(--space-lg); box-shadow: none; }
+.step__table--grid small { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+.step__table--grid .is-now { color: var(--heat-5); font-weight: 500; box-shadow: inset 0 0 0 2px var(--color-accent) !important; }
+.step__table--cmp { font-size: var(--text-md); }
+.step__table--cmp th, .step__table--cmp td { text-align: left; padding: 3px var(--space-sm); white-space: nowrap; min-width: 0; }
+.step__table.step__table--cmp tr:not(.is-head) td:last-child { box-shadow: none; color: var(--heat-5); }
+.step__table--cmp .is-head td { color: var(--color-ink-2); padding-top: var(--space-sm); }
+.step__table--cmp tr + tr th, .step__table--cmp tr + tr td { border-top: 1px solid var(--color-rule); }
+.step__fig { display: block; max-width: 100%; height: auto; }
+.step__code { margin: 0; font-family: var(--font-outlier); font-size: 1.05rem; line-height: 1.45; color: var(--heat-5); background: var(--color-paper-2); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-well); max-width: max-content; overflow-x: auto; white-space: pre; }
+.step__code--c { font-size: 0.86rem; line-height: 1.4; color: var(--color-ink); }
+.step__code--big { font-size: 1.05rem; line-height: 1.35; }
+.js .slide .demo__panel > .view.view--code { flex: 0 0 auto; height: auto; min-height: 0; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-md); order: -1; }
+.code-pair { display: flex; flex-wrap: nowrap; gap: var(--space-md); justify-content: center; align-items: stretch; }
+.code-pair .step__code { font-size: clamp(0.6rem, 0.95vw, 0.95rem); line-height: 1.4; max-width: none; }
+.step__code--c .c-com { color: var(--color-muted); font-style: italic; }
+.step__code--c .c-kw { color: var(--color-accent); }
+.step__code--c .c-fn { color: var(--heat-5); }
+.step__code--c .c-num { color: var(--heat-4); }
+.step .demo__try { font-size: var(--text-md); max-width: none; }
+.js .is-off { display: none !important; }
+.slide--fig { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; }
+.slide__words { display: grid; gap: var(--space-lg); align-content: center; }
+.slide__fig { display: grid; place-items: center; min-width: 0; }
+.slide__fig svg { width: 100%; height: auto; max-height: 70dvh; }
+/* fig_wide=True: the figure gets more room and the heading shrinks */
+.slide--fig-wide { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+.slide--fig-wide h2 { font-size: var(--slide-h2); }
+.slide--fig-wide .slide__fig svg { max-height: 76dvh; }
+
+/* scene panels fill the slide height */
+.js .slide .demo__panel { position: static; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.js .slide .demo__panel > * { flex: none; }
+.js .slide .demo__panel > .view, .js .slide .demo__panel > .views { flex: 2 1 0; min-height: 0; aspect-ratio: auto; height: auto; }
+.js .slide .demo__panel > .view--short, .js .slide .demo__panel > .pair { flex: 1.15 1 0; min-height: 150px; }
+.js .slide .views, .js .slide .pair { grid-template-rows: minmax(0, 1fr); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--rule-hair); background: var(--color-rule); border-top: var(--rule-hair) solid var(--color-rule); }
+.js .slide .views > .view, .js .slide .pair > .view { aspect-ratio: auto; min-height: 0; height: 100%; min-width: 0; }
+.slide .controls { padding: var(--space-sm) var(--space-lg); gap: var(--space-xs) var(--space-lg); }
+.slide .readouts { padding: var(--space-sm) var(--space-lg); grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: var(--space-xs) var(--space-md); }
+.slide .stat__value { font-size: var(--text-lg); }
+.slide .stat__label { line-height: 1.25; }
+.slide .legend { padding-block: var(--space-xs); }
+.js .slide .mono-out { padding-block: var(--space-sm); max-height: 9.5em; overflow-y: auto; }
+
+/* logo mark, top left on every slide after the first */
+.deck__mark { display: none; }
+.js .deck__mark { display: block; position: fixed; top: var(--space-md); left: var(--space-lg); z-index: var(--z-raised); pointer-events: none; opacity: 0.85; }
+.js body:has(.deck > .slide:first-child.is-current) .deck__mark { display: none; }
+.deck__mark img { height: clamp(60px, 10.5dvh, 90px); width: auto; display: block; }
+.deck__mark img.on-light { display: none; }
+:root[data-theme="light"] .deck__mark img.on-light { display: block; }
+:root[data-theme="light"] .deck__mark img.on-dark { display: none; }
+
+/* bottom bar */
+.bar { display: none; }
+.js .bar { position: fixed; inset: auto 0 0 0; height: var(--bar-h); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: var(--space-md); align-items: center; padding-inline: var(--space-md); background: var(--color-paper); border-top: var(--rule-hair) solid var(--color-rule); z-index: var(--z-sticky-nav); font-size: var(--text-sm); color: var(--color-muted); }
+.bar__where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-ink-2); }
+.bar__count, .bar__clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar__progress { position: absolute; left: 0; top: -2px; height: 2px; width: 100%; background: var(--color-accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur-short) var(--ease-out); }
+.bar .btn { min-width: var(--control-h); }
+.bar .btn--icon { padding: 0; width: var(--control-h); }
+.btn:focus-visible, .menu a:focus-visible, .bar__clock:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.bar__clock { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0 var(--space-xs); min-height: var(--control-h); border-radius: var(--radius-pill); }
+
+/* slide list */
+.menu { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-well); background: var(--color-paper-2); color: var(--color-ink); padding: var(--space-lg); width: min(92vw, 1100px); max-height: 86dvh; }
+.menu::backdrop { background: color-mix(in oklab, var(--color-paper) 70%, transparent); }
+.menu h2 { font-size: var(--text-xl); margin-bottom: var(--space-md); }
+.menu ol { list-style: none; margin: 0; padding: 0; columns: 3 260px; column-gap: var(--space-xl); }
+.menu li { break-inside: avoid; }
+.menu a { display: flex; gap: var(--space-sm); padding: var(--space-2xs) var(--space-xs); border-radius: 8px; color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); }
+.menu a:hover { background: var(--color-paper-3); }
+.menu a[aria-current="true"] { color: var(--heat-5); }
+.menu a span:first-child { color: var(--color-muted); min-width: 3ch; font-variant-numeric: tabular-nums; }
+.menu li.menu__head a { color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-md); margin-top: var(--space-sm); }
+
+@media (max-width: 60rem) {
+  :root.js:not(.is-locked) .slide.is-current { overflow-y: auto; }
+  :root:not(.is-locked) .slide--scene, :root:not(.is-locked) .slide--divider { grid-template-columns: minmax(0, 1fr); }
+  :root:not(.is-locked) .slide--scene { align-content: start; grid-auto-rows: max-content; }
+  :root.js:not(.is-locked) .slide .demo__panel { height: auto; }
+  :root.js:not(.is-locked) .slide .demo__panel > .view, :root.js:not(.is-locked) .slide .demo__panel > .views, :root.js:not(.is-locked) .slide .demo__panel > .pair, :root.js:not(.is-locked) .slide .demo__panel > .view--short { flex: none; height: 260px; }
+  :root.js:not(.is-locked) .slide .pair, :root.js:not(.is-locked) .slide .views { grid-auto-flow: row; grid-template-rows: none; height: auto !important; }
+  :root:not(.is-locked) .slide--fig { grid-template-columns: minmax(0, 1fr); }
+  :root.js:not(.is-locked) .slide .views > .view, :root.js:not(.is-locked) .slide .pair > .view { height: 240px; }
+  :root:not(.is-locked) .slide__big { font-size: 6rem; }
+  :root.js:not(.is-locked) .bar { grid-template-columns: auto minmax(0, 1fr) auto auto; } :root:not(.is-locked) .bar__clock { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bar__progress { transition: none; } }
+
+.step .step__fig { width: 100%; height: auto; display: block; margin-bottom: var(--space-sm); }
+/* a step with wide=True: the demo panel steps aside and the words take the whole slide */
+.slide--scene:has(.step.is-current[data-wide]) { grid-template-columns: minmax(0, 1fr); }
+.slide--scene:has(.step.is-current[data-wide]) .demo__panel { display: none; }
+.step[data-wide] .step__fig { max-height: 56dvh; max-width: 100%; width: auto; margin-inline: auto; }
+/* wide step: title on one line, clear of the corner mark */
+.slide--scene:has(.step.is-current[data-wide]) .slide__text { align-content: start; padding-top: 72px; gap: var(--space-sm); }
+.slide--scene:has(.step.is-current[data-wide]) .slide__text h2 { max-width: none; }
+.step[data-wide] ul { gap: var(--space-xs); }
+
+/* ---- page number, bottom right of every slide after the first ---- */
+.slide__page { display: none; }
+.js .slide__page { display: block; position: absolute; right: var(--slide-pad-x); bottom: calc(var(--slide-pad-b) / 2 - 0.6em); font-size: var(--text-sm); line-height: 1.2; color: var(--color-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+.js .deck > .slide:first-child .slide__page { display: none; }
+
+/* ---- locked aspect ratio (A key or the frame button): the deck becomes a fixed-shape stage, centred
+   and letterboxed, and everything inside scales with it. 1rem = 1% of the stage width, so a 1600 px wide
+   stage looks exactly like the unlocked deck on a 1600 x 900 window; every size below is that value in rem. ---- */
+:root { --aspect-w: 16; --aspect-h: 9; }
+:root.is-locked {
+  --stage-w: min(100vw, (100dvh - var(--bar-space)) * var(--aspect-w) / var(--aspect-h));
+  --stage-h: calc(var(--stage-w) * var(--aspect-h) / var(--aspect-w));
+  --stage-x: calc((100vw - var(--stage-w)) / 2);
+  --stage-y: calc((100dvh - var(--bar-space) - var(--stage-h)) / 2);
+  font-size: calc(var(--stage-w) / 100);
+  --space-3xs: 0.125rem; --space-2xs: 0.25rem; --space-xs: 0.5rem; --space-sm: 0.75rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2.5rem; --space-2xl: 4rem; --space-3xl: 6rem; --space-4xl: 9rem;
+  --text-display-s: 3.75rem; --text-display: 5.25rem; --text-section: 3.5rem; --text-title: 1.625rem; --text-lead: 1.35rem;
+  --slide-pad: 2.6rem; --slide-pad-x: 4.5rem; --slide-pad-b: 4rem; --slide-h2: 2.5rem; --slide-body: 1.4rem; --gap-columns: 2rem; --control-h: 2.25rem;
+  --radius-card: 1.75rem; --radius-well: 1rem;
+}
+:root.is-locked body { background: var(--color-paper-3); }
+.js.is-locked .deck { inset: auto; left: var(--stage-x); top: var(--stage-y); width: var(--stage-w); height: var(--stage-h); background: var(--color-paper); overflow: hidden; }
+.is-locked .slide__big { font-size: 20rem; }
+.is-locked .slide__logos img { height: 6.2rem; }
+.is-locked .slide__fig svg { max-height: calc(var(--stage-h) * 0.7); }
+.is-locked .slide--fig-wide .slide__fig svg { max-height: calc(var(--stage-h) * 0.76); }
+.is-locked .step[data-wide] .step__fig { max-height: calc(var(--stage-h) * 0.56); }
+.is-locked .slide--scene:has(.step.is-current[data-wide]) .slide__text { padding-top: 4.5rem; }
+.is-locked .view { min-height: 0; }
+.is-locked .controls { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.is-locked .slide .readouts { grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr)); }
+.is-locked .recipe { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.is-locked .views, .is-locked .views--3 { grid-template-columns: none; }
+.is-locked .slide__page { font-size: 0.875rem; }
+.js.is-locked .deck__mark { top: calc(var(--stage-y) + 1rem); left: calc(var(--stage-x) + 1.5rem); }
+.is-locked .deck__mark img { height: 5.6rem; }
+/* the bar and the slide list stay at normal size outside the stage */
+.is-locked .bar, .is-locked .menu { font-size: 14px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --control-h: 36px; --radius-well: 16px; }
+.is-locked .bar .btn, .is-locked .menu h2, .is-locked .menu a { font-size: 14px; }
+.is-locked .menu h2 { font-size: 25px; }
+.is-locked .menu li.menu__head a { font-size: 16px; }
+
+/* ---- bar mode (H key or the pin button): pinned = always on screen; auto-hide = the slides take the whole
+   window and the bar slides up while the pointer is at the bottom edge or a bar control has keyboard focus.
+   Touch screens have no hover, so there the bar always stays pinned. ---- */
+@media (hover: hover) {
+  :root.bar-auto { --bar-space: 0px; }
+  .js.bar-auto .bar { transform: translateY(100%); transition: transform var(--dur-short) var(--ease-out); }
+  .js.bar-auto .bar:hover, .js.bar-auto .bar:focus-within, .js.bar-auto:has(.menu[open]) .bar, .js.bar-auto:has(.tools:popover-open) .bar { transform: none; }
+  /* invisible strip along the bottom edge that catches the pointer while the bar is hidden */
+  .js.bar-auto .bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; }
+  /* the progress line stays visible on the bottom edge */
+  .js.bar-auto .bar__progress { top: -2px; }
+  .js.bar-auto .bar:not(:hover):not(:focus-within) { border-top-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .js.bar-auto .bar { transition: none; } }
+
+/* ---- PDF export (js/deck.js exportPdf): the deck is laid out on a fixed 1600 px stage while each step is
+   copied into .print-deck, which is the only thing printed. ---- */
+:root.is-locked.is-exporting { --stage-w: 1600px; --stage-x: 0px; --stage-y: 0px; --bar-space: 0px; }
+.export-note { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: var(--color-paper); color: var(--color-ink); font-size: 16px; }
+.print-deck { display: none; }
+.print-canvas { position: absolute; inset: 0; }
+.print-canvas svg, .print-canvas img { width: 100%; height: 100%; display: block; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root.is-printing, :root.is-printing body { height: auto; overflow: visible; background: var(--color-paper); }
+  :root.is-printing body > :not(.print-deck) { display: none !important; }
+  :root.is-printing .print-deck { display: block; }
+  .print-page { position: relative; overflow: hidden; break-after: page; break-inside: avoid; background: var(--color-paper); }
+  .print-page:last-child { break-after: auto; }
+  .print-page .deck__mark { display: block; position: absolute; top: 1rem; left: 1.5rem; }
+  .print-page .view__hint { display: none; }
+}
+
+/* ---- hamburger menu (#deck-tools, a popover above the bar). Sized in px so it stays the same size when the stage is locked. ---- */
+.tools { margin: 0; inset: auto auto calc(var(--bar-h) + 8px) 12px; padding: 6px; min-width: 280px; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-paper-2); color: var(--color-ink); box-shadow: 0 24px 60px -20px oklch(20% 0.02 40 / 0.35); font: 14px/1.3 var(--font-body); }
+.tools__item { display: grid; grid-template-columns: 18px minmax(0, 1fr) 18px auto; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tools__item:hover, .tools__item:focus-visible { background: var(--color-paper-3); outline: none; }
+.tools__item svg { display: block; }
+.tools__item kbd { font-family: var(--font-outlier); font-size: 12px; color: var(--color-muted); background: var(--color-paper-3); padding: 1px 7px; border-radius: 6px; min-width: 1.8em; text-align: center; }
+.tools__item:hover kbd, .tools__item:focus-visible kbd { background: var(--color-paper); }
+.tools__check { color: var(--color-accent); display: grid; place-items: center; }
+.tools hr { border: 0; border-top: 1px solid var(--color-rule); margin: 4px 6px; }
+
+/* slide margins: --slide-pad (top), --slide-pad-x (left and right), --slide-pad-b (bottom); set at the top of
+   this file and, for the locked stage, in the :root.is-locked block. */
+
+/* ---- top navigation (TOP_NAV in src/deck.py): sections on the left, the current section's subsections on the
+   right. Each tab has a rule above it: accent for the current one, ink for earlier ones, light for later ones.
+   Hidden on title slides; every other slide gets --topnav-h of extra top margin. Sized in rem so it scales. ---- */
+.topnav { display: none; }
+.js .topnav, .print-page .topnav { display: flex; align-items: flex-start; gap: 2.1rem; position: absolute; top: 0; left: 0; right: 0; height: var(--topnav-h); padding: 0.9rem var(--slide-pad-x) 0; z-index: var(--z-raised); overflow: hidden; }
+.js .deck:has(.slide--title.is-current) .topnav { display: none; }
+.js .slide:not(.slide--title):has(~ .topnav), .print-page .slide:not(.slide--title) { padding-top: calc(var(--slide-pad) + var(--topnav-h)); }
+.topnav ol { display: flex; gap: 1.9rem; list-style: none; margin: 0; padding: 0; min-width: 0; }
+.topnav__subs { display: none !important; }
+.topnav__subs.is-current { display: flex !important; }
+.topnav__tab { min-width: 0; }
+.topnav__tab a { display: block; padding-top: 0.55rem; border-top: 3px solid color-mix(in oklab, var(--color-ink) 14%, transparent); font-size: 1.05rem; line-height: 1.2; color: var(--color-muted); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.topnav__tab.is-past a { border-top-color: var(--color-ink-2); }
+.topnav__tab.is-current a { border-top-color: var(--color-accent); color: var(--color-ink); font-weight: 600; }
+.topnav__tab a:hover { color: var(--color-ink); }
+.topnav__sep { align-self: stretch; width: 1px; margin: 0.95rem 0 0.35rem; background: var(--color-rule); flex: none; }
+.topnav__right { min-width: 0; }
+.topnav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 2px; }
+.js body:has(.deck__mark) .topnav { padding-left: calc(var(--slide-pad-x) + 6rem); }
+@media (max-width: 60rem) {
+  :root.js:not(.is-locked) .topnav { display: none; }
+  :root.js:not(.is-locked) .slide:not(.slide--title):has(~ .topnav) { padding-top: var(--slide-pad); }
+}
