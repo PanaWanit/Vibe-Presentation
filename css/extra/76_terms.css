@@ -1,0 +1,12 @@
+/* sp-terms-* slides (js/extra/76_terms.js): the six timbre presets on one row; the voice slide's hidden clip and credit */
+#sp-terms-timbre .controls > .field:has(.seg) { grid-column: 1 / -1; }
+#sp-terms-timbre .seg { flex-wrap: nowrap; }
+#sp-terms-voice .demo__panel > audio { display: none; }
+#sp-terms-voice .demo__panel > .view--short { border-top: 0.0625rem solid var(--color-rule); }
+#sp-terms-voice .terms__credit { margin: 0; padding: 0 1.5rem 0.5rem; font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); text-align: right; max-width: none; }
+#sp-terms-timbre .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+#sp-terms-timbre .controls > .field:has(.seg) { order: -1; }
+/* voice slide: the vector bottom view (pitch, voicing, level, words) gets more height than the spectrogram */
+.js #sp-terms-voice .demo__panel > .view:not(.view--short) { flex: 1 1 0; }
+.js #sp-terms-voice .demo__panel > .view--short { flex: 1.5 1 0; }
+@media (max-width: 60rem) { :root.js:not(.is-locked) #sp-terms-voice .demo__panel > .view { flex: none; } }
