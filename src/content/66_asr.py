@@ -4,7 +4,7 @@ from pathlib import Path
 
 from api import *
 
-# Part 6 continues (the divider is in 60_ml.py). One slide: a transcript that lights up word by word while the clip
+# Part 5 (deep learning) continues (its divider is in 60_ml.py). One slide: a transcript that lights up word by word while the clip
 # plays, over the waveform with one band per word. The scene is js/extra/66_asr.js.
 # The word timings are read here, at build time, and written into the transcript markup (data-s / data-e / data-p on
 # each word), so the page never fetches the JSON; the clip is inlined by the single-file build because it is named
@@ -23,6 +23,6 @@ ASR_PANEL = (f'<p class="asr__text" lang="en">{transcript}</p>'
              '<div class="controls"></div><div class="readouts"></div>'
              '<p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p>')
 
-scene('ai-asr', '4.5', 'Every word gets a start and an end',
+scene('ai-asr', '5.3', 'Every word gets a start and an end',
       step('', ul('Press Play: words light up as spoken', 'One band per word: <b>start to end</b>', 'Click a word to jump; 0.5x to check edges'), set={'Speed': '1x'}),
       panel=ASR_PANEL, nav='Align')

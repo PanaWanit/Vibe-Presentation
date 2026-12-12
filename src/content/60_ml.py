@@ -1,10 +1,9 @@
 from api import *
 
-divider('p4', '4', 'Machine learning and AI', 'Models you can push around',
+divider('p4', '4', 'Machine learning', 'Classical models you can push around',
         'Move a point, watch the margin',
-        'Follow one number through a network',
-        'Predict the next word, align speech to text',
-        where='Part 4: machine learning and AI', nav='AI')
+        'Swap the kernel, bend the boundary',
+        where='Part 4: machine learning', nav='ML')
 
 subsection('Margin')
 
@@ -21,6 +20,12 @@ scene('ml-kernel', '4.2', 'A kernel bends the boundary',
       step('', ul('No straight line splits <b>rings</b>', 'Swap the kernel: same solver, curved boundary', 'High gamma hugs every point'), set={'Data': 'circles', 'Kernel': 'RBF', 'Gamma': 0.6}),
       panel=PANEL_1)
 
+divider('p5', '5', 'Deep learning', 'Layers you can look inside',
+        'Follow one number through a network',
+        'Predict the next word',
+        'Align speech to text',
+        where='Part 5: deep learning', nav='Deep learning')
+
 subsection('Network')
 
 # forward pass, one node per slider step: the captions below are shown one at a time by js/extra/60_network.js
@@ -33,6 +38,6 @@ CAPS = [  # (heading, words) per slider step: inputs, three hidden units, output
 ]
 caps = ''.join(f'<div class="ml-cap"{"" if i == 0 else " hidden"}><h3>{h}</h3><p>{w}</p></div>' for i, (h, w) in enumerate(CAPS))
 
-scene('ml-network', '4.3', 'A network is sums and bends',
+scene('ml-network', '5.1', 'A network is sums and bends',
       step('', caps),
       panel=PANEL_1)
