@@ -95,6 +95,8 @@ Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) (`brew insta
 3. Replace `src/content/*.py` (slide text) and `js/extra/*.js` (live scenes).
 4. Rebuild.
 
+`archive/` holds slides taken out of the deck but kept as templates (not built); each folder says how to restore it.
+
 See `CLAUDE.md` for the layout, the slide helpers and the content rules (few words per slide; use diagrams and scenes instead of text).
 
 ## License

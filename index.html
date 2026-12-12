@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=23">
-  <link rel="stylesheet" href="css/slides.css?v=23">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=23">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=23">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=23">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=23">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=23">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=23">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=23">
-  <link rel="stylesheet" href="css/extra/66_asr.css?v=23">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=23">
+  <link rel="stylesheet" href="css/site.css?v=24">
+  <link rel="stylesheet" href="css/slides.css?v=24">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=24">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=24">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=24">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=24">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=24">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=24">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=24">
+  <link rel="stylesheet" href="css/extra/66_asr.css?v=24">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=24">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -244,64 +244,53 @@
   <div>
     <h2>Image and vision</h2>
     <p class="slide__meta">Pixels you can poke</p>
-    <ul><li>Zoom into the detail</li><li>Filters and what a network sees</li><li>Boxes and segments around objects</li></ul>
+    <ul><li>Filters and what a network sees</li><li>Boxes and segments around objects</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">22</span>
 </section>
-<section class="slide slide--scene" id="zoom" data-title="Zoom into the detail" data-where="Part 5: image and vision, 5.1" data-sec="5" data-sub="0">
+<section class="slide slide--scene" id="cv-filter" data-title="A filter is a small window, slid everywhere" data-where="Part 5: image and vision, 5.1" data-sec="5" data-sub="0">
   <div class="slide__text">
     <span class="slide__num">5.1</span>
-    <h2>Zoom into the detail</h2>
-    <div class="steps">
-      <div class="step" data-set='{"Box size": 5}'><ul><li>Random pattern, <b>red box</b> enlarged on the right</li><li>Click or drag on the left to move it</li><li>Smaller box, bigger zoom</li></ul></div>
-    </div>
-  </div>
-  <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">23</span>
-</section>
-<section class="slide slide--scene" id="cv-filter" data-title="A filter is a small window, slid everywhere" data-where="Part 5: image and vision, 5.2" data-sec="5" data-sub="1">
-  <div class="slide__text">
-    <span class="slide__num">5.2</span>
     <h2>A filter is a small window, slid everywhere</h2>
     <div class="steps">
       <div class="step" data-set='{"Filter": "Gaussian", "Kernel size": 5}'><ul><li>Drag the <b>divider</b>: original left, filtered right</li><li>Blur, denoise, sharpen or find edges</li><li>Bigger kernel: stronger effect, more compute</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">24</span>
+  <span class="slide__page" aria-hidden="true">23</span>
 </section>
-<section class="slide slide--scene" id="cv-features" data-title="Each kernel sees one pattern" data-where="Part 5: image and vision, 5.3" data-sec="5" data-sub="2">
+<section class="slide slide--scene" id="cv-features" data-title="Each kernel sees one pattern" data-where="Part 5: image and vision, 5.2" data-sec="5" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">5.3</span>
+    <span class="slide__num">5.2</span>
     <h2>Each kernel sees one pattern</h2>
     <div class="steps">
       <div class="step"><div class="cv-cap"><h3>Start with brightness</h3><p>One grey image in. Each tile is a <b>3 × 3 kernel</b>.</p></div><div class="cv-cap" hidden><h3>Slide each kernel over it</h3><p>A map lights up where <b>its pattern</b> is.</p></div><div class="cv-cap" hidden><h3>Keep only the matches</h3><p><b>ReLU</b> sets every negative response to zero.</p></div><div class="cv-cap" hidden><h3>Shrink, keep the strongest</h3><p><b>Max-pooling</b> halves the map, keeps the peaks.</p></div></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">25</span>
+  <span class="slide__page" aria-hidden="true">24</span>
 </section>
-<section class="slide slide--scene" id="cv-boxes" data-title="A detection is scored by overlap" data-where="Part 5: image and vision, 5.4" data-sec="5" data-sub="3">
+<section class="slide slide--scene" id="cv-boxes" data-title="A detection is scored by overlap" data-where="Part 5: image and vision, 5.3" data-sec="5" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">5.4</span>
+    <span class="slide__num">5.3</span>
     <h2>A detection is scored by overlap</h2>
     <div class="steps">
       <div class="step"><ul><li>Solid boxes: hand-drawn ground truth</li><li>Drag the dashed box: <b>IoU</b> = overlap ÷ union</li><li>At or above the threshold, it is a hit</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">26</span>
+  <span class="slide__page" aria-hidden="true">25</span>
 </section>
-<section class="slide slide--scene" id="cv-segment" data-title="Segmentation labels every pixel" data-where="Part 5: image and vision, 5.5" data-sec="5" data-sub="4">
+<section class="slide slide--scene" id="cv-segment" data-title="Segmentation labels every pixel" data-where="Part 5: image and vision, 5.4" data-sec="5" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">5.5</span>
+    <span class="slide__num">5.4</span>
     <h2>Segmentation labels every pixel</h2>
     <div class="steps">
       <div class="step"><ul><li>k-means sorts pixels into <b>K clusters</b></li><li>Play the iterations until labels settle</li><li>Click a segment: its region gets a box</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">27</span>
+  <span class="slide__page" aria-hidden="true">26</span>
 </section>
 <section class="slide slide--divider" id="p6" data-title="Natural language" data-where="Part 6: natural language processing" data-sec="6" data-sub="">
   <div class="slide__big" aria-hidden="true">6</div>
@@ -310,7 +299,7 @@
     <p class="slide__meta">Words in, words out</p>
     <ul><li>Predict the next word</li><li>Feed the pick back in</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">28</span>
+  <span class="slide__page" aria-hidden="true">27</span>
 </section>
 <section class="slide slide--scene" id="ai-lstm" data-title="It writes a word, then reads it back" data-where="Part 6: natural language processing, 6.1" data-sec="6" data-sub="0">
   <div class="slide__text">
@@ -321,7 +310,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">29</span>
+  <span class="slide__page" aria-hidden="true">28</span>
 </section>
 <section class="slide slide--divider" id="p7" data-title="Speech processing" data-where="Part 7: speech processing" data-sec="7" data-sub="">
   <div class="slide__big" aria-hidden="true">7</div>
@@ -330,7 +319,7 @@
     <p class="slide__meta">Sound in, text out</p>
     <ul><li>Align speech to text</li><li>Every word gets a time</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">30</span>
+  <span class="slide__page" aria-hidden="true">29</span>
 </section>
 <section class="slide slide--scene" id="ai-asr" data-title="Every word gets a start and an end" data-where="Part 7: speech processing, 7.1" data-sec="7" data-sub="0">
   <div class="slide__text">
@@ -341,15 +330,15 @@
     </div>
   </div>
   <div class="demo__panel well"><p class="asr__text" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">31</span>
+  <span class="slide__page" aria-hidden="true">30</span>
 </section>
 <section class="slide slide--title" id="thanks" data-title="Thank you" data-where="Part 7: speech processing" data-sec="7" data-sub="">
   <h1>Thank you</h1>
   <p class="lead">Questions?</p>
   <div class="slide__by"><p class="slide__speaker">Your Name</p><p>Your Organization</p></div>
-  <span class="slide__page" aria-hidden="true">32</span>
+  <span class="slide__page" aria-hidden="true">31</span>
 </section>
-  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">3D</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Signal</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">ML</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">Vision</a></li><li class="topnav__tab" data-sec="6"><a href="#p6">NLP</a></li><li class="topnav__tab" data-sec="7"><a href="#p7">Speech</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="1"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="2"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="3"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-nerf">NeRF</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-linreg">Regression</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="3"><a href="#ml-network">Network</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#zoom">Zoom</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-segment">Segments</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#ai-lstm">Predict</a></li></ol><ol class="topnav__subs" data-sec="7"><li class="topnav__tab" data-sub="0"><a href="#ai-asr">Align</a></li></ol></div></nav>
+  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">3D</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Signal</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">ML</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">Vision</a></li><li class="topnav__tab" data-sec="6"><a href="#p6">NLP</a></li><li class="topnav__tab" data-sec="7"><a href="#p7">Speech</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="1"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="2"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="3"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-nerf">NeRF</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-linreg">Regression</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="3"><a href="#ml-network">Network</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-segment">Segments</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#ai-lstm">Predict</a></li></ol><ol class="topnav__subs" data-sec="7"><li class="topnav__tab" data-sub="0"><a href="#ai-asr">Align</a></li></ol></div></nav>
   </main>
 
   
@@ -398,11 +387,10 @@
 <li><a href="#ml-kernel"><span>4.3</span><span>A kernel bends the boundary</span></a></li>
 <li><a href="#ml-network"><span>4.4</span><span>A network is sums and bends</span></a></li>
 <li class="menu__head"><a href="#p5"><span>5</span><span>Image and vision</span></a></li>
-<li><a href="#zoom"><span>5.1</span><span>Zoom into the detail</span></a></li>
-<li><a href="#cv-filter"><span>5.2</span><span>A filter is a small window, slid everywhere</span></a></li>
-<li><a href="#cv-features"><span>5.3</span><span>Each kernel sees one pattern</span></a></li>
-<li><a href="#cv-boxes"><span>5.4</span><span>A detection is scored by overlap</span></a></li>
-<li><a href="#cv-segment"><span>5.5</span><span>Segmentation labels every pixel</span></a></li>
+<li><a href="#cv-filter"><span>5.1</span><span>A filter is a small window, slid everywhere</span></a></li>
+<li><a href="#cv-features"><span>5.2</span><span>Each kernel sees one pattern</span></a></li>
+<li><a href="#cv-boxes"><span>5.3</span><span>A detection is scored by overlap</span></a></li>
+<li><a href="#cv-segment"><span>5.4</span><span>Segmentation labels every pixel</span></a></li>
 <li class="menu__head"><a href="#p6"><span>6</span><span>Natural language</span></a></li>
 <li><a href="#ai-lstm"><span>6.1</span><span>It writes a word, then reads it back</span></a></li>
 <li class="menu__head"><a href="#p7"><span>7</span><span>Speech processing</span></a></li>
@@ -411,7 +399,7 @@
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=23"></script>
-  <script type="module" src="js/scenes.js?v=23"></script>
+  <script type="module" src="js/deck.js?v=24"></script>
+  <script type="module" src="js/scenes.js?v=24"></script>
 </body>
 </html>

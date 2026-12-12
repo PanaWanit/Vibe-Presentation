@@ -220,7 +220,7 @@ function player(controls, { label, min, max, pace, format, show }) {
   return { go, stop, slider: pick };
 }
 
-/* ---- 5.2 before / after filter ---- */
+/* ---- 5.1 before / after filter ---- */
 const SOBEL_X = [-1, 0, 1, -2, 0, 2, -1, 0, 1], SOBEL_Y = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
 const FILTERS = ['Box blur', 'Gaussian', 'Median', 'Sharpen', 'Edges'];
 
@@ -307,7 +307,7 @@ demo('cv-filter', ({ root, views, controls, readouts }) => {
   });
 });
 
-/* ---- 5.3 feature maps of hand-chosen 3 x 3 kernels ---- */
+/* ---- 5.2 feature maps of hand-chosen 3 x 3 kernels ---- */
 const KERNELS = [
   { name: 'Vertical edges', w: SOBEL_X },
   { name: 'Horizontal edges', w: SOBEL_Y },
@@ -437,7 +437,7 @@ demo('cv-features', ({ root, views, controls, readouts }) => {
   });
 });
 
-/* ---- 5.4 bounding boxes and IoU ---- */
+/* ---- 5.3 bounding boxes and IoU ---- */
 // Ground truth for this photo, annotated by hand for this slide (pixels of the 256 x 256 image; x1, y1 exclusive).
 const ANNOTATIONS = [
   { label: 'person', x0: 7, y0: 13, x1: 180, y1: 256 },
@@ -544,7 +544,7 @@ demo('cv-boxes', ({ root, views, controls, readouts }) => {
   loadPhoto(root).then((p) => { data = p; update(); });
 });
 
-/* ---- 5.5 k-means colour segmentation ---- */
+/* ---- 5.4 k-means colour segmentation ---- */
 demo('cv-segment', ({ root, views, controls, readouts }) => {
   let data = null, K = 4, seed = 1, iter = 0, opacity = 0.6, pickAt = null;   // pickAt: the clicked pixel {px, py}
   let mask = null, region = null, lastIter = 1;   // the painted label mask and the clicked connected region, for the current state
