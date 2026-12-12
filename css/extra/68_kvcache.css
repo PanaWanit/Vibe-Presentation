@@ -1,0 +1,5 @@
+/* nlp-kv slides: two caches side by side need the width, so the words take a narrower column */
+#nlp-kv, #nlp-kv-cost { grid-template-columns: minmax(0, 26fr) minmax(0, 74fr); }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #nlp-kv, :root:not(.is-locked) #nlp-kv-cost { grid-template-columns: minmax(0, 1fr); }
+}
