@@ -1,0 +1,8 @@
+/* code-walk slide: the code needs more room than the usual 30% text column */
+#code-walk { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+#code-walk .step h3, #code-walk .step p { max-width: none; }
+#code-walk .walk__cap { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+#code-walk .walk__cap[hidden] { display: none; }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #code-walk { grid-template-columns: minmax(0, 1fr); }
+}
