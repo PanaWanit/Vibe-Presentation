@@ -1,0 +1,7 @@
+/* 3d-splats: the splat view gets more room than the loss curve beside it (desktop layout and locked stage only;
+   on a narrow unlocked screen the two views stack as usual). The id starts with a digit, so it is matched as an
+   attribute; .js .slide lifts the rule above the shared two-view layout in slides.css. */
+@media (min-width: 60.01rem) {
+  .js .slide[id="3d-splats"] .views { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+:root.is-locked.js .slide[id="3d-splats"] .views { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
