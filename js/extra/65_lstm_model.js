@@ -1,7 +1,7 @@
 // A word-level LSTM small enough to read: one layer, one-hot input, a softmax over the vocabulary.
 // No imports and nothing at top level but definitions, so node can load it too (the weights in
 // 65_lstm_weights.js were made with train() below and are checked against this same forward pass).
-// The scene (65_lstm.js) only calls cell() and pick(); train() is kept as the record of where the weights came from.
+// The scenes (65_lstm.js) call cell() and softmax(); pick() is the original sampler and train() the record of where the weights came from.
 
 // A toy language with real odds in it. Sentences agree for two words in the middle ("on the") and then differ:
 // a cat ends on the mat three times in four, a dog on the rug three times in four. So the right distribution
