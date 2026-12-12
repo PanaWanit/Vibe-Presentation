@@ -24,10 +24,5 @@ ASR_PANEL = (f'<p class="asr__text" lang="en">{transcript}</p>'
              '<p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p>')
 
 scene('ai-asr', '4.5', 'Every word gets a start and an end',
-      step('Text, pinned to time',
-           ul('Press Play: words light up as spoken', 'One band per word: <b>start to end</b>', 'Click a word to jump there'),
-           controls=['Play'], set={'Speed': '1x'}),
-      step('Slow down, check the edges',
-           ul('Half speed: hear where bands meet', '<b>Low confidence</b> marks a shaky word'),
-           set={'Speed': '0.5x'}),
+      step('', ul('Press Play: words light up as spoken', 'One band per word: <b>start to end</b>', 'Click a word to jump; 0.5x to check edges'), set={'Speed': '1x'}),
       panel=ASR_PANEL, nav='Align')

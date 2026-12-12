@@ -94,8 +94,7 @@
     <span class="slide__num">2.1</span>
     <h2>Cut the highs, the noise goes</h2>
     <div class="steps">
-      <div class="step" data-controls='["Cutoff", "New noise"]' data-set='{"Pass": "Low", "Cutoff": 14}'><h3>Two tones, buried</h3><p>The tones are two bars. Noise is <b>everywhere</b>.</p></div>
-      <div class="step" data-set='{"Pass": "Band", "Cutoff": 9}'><h3>Pick a band</h3><p>A band at 9 keeps <b>one tone</b> only.</p></div>
+      <div class="step" data-set='{"Pass": "Low", "Cutoff": 14}'><ul><li>Two tones buried in noise</li><li>Slide the cutoff: <b>noise drops</b></li><li>Band mode keeps one tone</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -117,9 +116,7 @@
     <span class="slide__num">2.3</span>
     <h2>A few circles draw the shape</h2>
     <div class="steps">
-      <div class="step" data-controls='["Vectors", "Play"]' data-set='{"Shape": "Heart", "Vectors": 1}'><h3>One vector, one circle</h3><p>Each Fourier term is a <b>rotating vector</b>.</p></div>
-      <div class="step" data-controls='["Vectors", "Play"]' data-set='{"Shape": "Heart", "Vectors": 12}'><h3>Add vectors</h3><p>Tip to tail, the pen finds the outline.</p></div>
-      <div class="step" data-set='{"Shape": "Star", "Vectors": 20}'><h3>Keep only the big ones</h3><p>Sharp corners need <b>more</b> vectors.</p></div>
+      <div class="step" data-set='{"Shape": "Heart", "Vectors": 12}'><ul><li>Each term is a <b>rotating vector</b></li><li>Tip to tail, they trace the outline</li><li>Sharp corners need more vectors</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -130,9 +127,7 @@
     <span class="slide__num">2.4</span>
     <h2>Sharp in time or in frequency, not both</h2>
     <div class="steps">
-      <div class="step" data-controls='["Play"]' data-readouts='[]' data-set='{"FFT size": "1024"}'><h3>A voice, two pictures</h3><ul><li>Top: pressure over time</li><li>Bottom: <b>energy per frequency</b></li><li>Press Play; drag to seek</li></ul></div>
-      <div class="step" data-controls='["Play", "FFT size"]' data-set='{"FFT size": "256"}'><h3>Short window: sharp in time</h3><ul><li>Syllables start on a crisp edge</li><li>Pitch lines <b>smear</b> vertically</li></ul></div>
-      <div class="step" data-set='{"FFT size": "2048"}'><h3>Long window: sharp in frequency</h3><ul><li>Harmonics split into <b>thin lines</b></li><li>Onsets blur sideways</li></ul></div>
+      <div class="step" data-set='{"FFT size": "1024"}'><ul><li>Top: pressure over time; bottom: <b>energy per frequency</b></li><li>Short window: sharp onsets, smeared pitch</li><li>Long window: thin harmonics, blurred onsets</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view view--short"></div><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="audio__credit">Voice: LibriVox, public domain</p></div>
@@ -152,9 +147,7 @@
     <span class="slide__num">3.1</span>
     <h2>Zoom into the detail</h2>
     <div class="steps">
-      <div class="step" data-controls='[]' data-readouts='[]'><h3>Look</h3><p>A random pattern. The <b>red box</b> is shown enlarged on the right.</p></div>
-      <div class="step" data-controls='[]' data-set='{"Box size": 5}'><h3>Move the box</h3><p>Click or drag on the left. The right follows.</p></div>
-      <div class="step" data-controls='["Box size", "New pattern"]' data-set='{"Box size": 2}'><h3>Go closer</h3><p>Smaller box, <b>bigger zoom</b>.</p></div>
+      <div class="step" data-set='{"Box size": 5}'><ul><li>Random pattern, <b>red box</b> enlarged on the right</li><li>Click or drag on the left to move it</li><li>Smaller box, bigger zoom</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
@@ -165,9 +158,7 @@
     <span class="slide__num">3.2</span>
     <h2>A filter is a small window, slid everywhere</h2>
     <div class="steps">
-      <div class="step" data-controls='[]' data-readouts='[]' data-set='{"Filter": "Gaussian", "Kernel size": 5}'><h3>Left original, right filtered</h3><p>Drag the <b>divider</b> across the picture.</p></div>
-      <div class="step" data-controls='["Filter"]' data-readouts='["PSNR"]'><h3>Swap the filter</h3><p>Blur, denoise, sharpen or <b>find edges</b>.</p></div>
-      <div class="step" data-set='{"Filter": "Median", "Kernel size": 9}'><h3>Grow the window</h3><p>A bigger kernel changes more, and <b>costs more</b>.</p></div>
+      <div class="step" data-set='{"Filter": "Gaussian", "Kernel size": 5}'><ul><li>Drag the <b>divider</b>: original left, filtered right</li><li>Blur, denoise, sharpen or find edges</li><li>Bigger kernel: stronger effect, more compute</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -189,9 +180,7 @@
     <span class="slide__num">3.4</span>
     <h2>A detection is scored by overlap</h2>
     <div class="steps">
-      <div class="step" data-controls='[]' data-readouts='[]'><h3>Ground truth is drawn by hand</h3><p>Each object gets a <b>box</b> and a label.</p></div>
-      <div class="step" data-controls='["Next object"]' data-readouts='["IoU", "Best match"]'><h3>Score a guess by overlap</h3><p>Drag the dashed box. <b>IoU</b> = overlap ÷ union.</p></div>
-      <div class="step"><h3>Pick the pass mark</h3><p>At or above the <b>threshold</b>, it is a hit.</p></div>
+      <div class="step"><ul><li>Solid boxes: hand-drawn ground truth</li><li>Drag the dashed box: <b>IoU</b> = overlap ÷ union</li><li>At or above the threshold, it is a hit</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -202,9 +191,7 @@
     <span class="slide__num">3.5</span>
     <h2>Segmentation labels every pixel</h2>
     <div class="steps">
-      <div class="step" data-controls='["Clusters", "Overlay"]' data-readouts='["Clusters"]'><h3>Group pixels by colour</h3><p>k-means sorts every pixel into <b>K clusters</b>.</p></div>
-      <div class="step" data-controls='["Iteration", "Play all", "Re-run"]' data-readouts='["Clusters", "Iterations"]'><h3>Watch it settle</h3><p>Play the iterations until labels <b>stop changing</b>.</p></div>
-      <div class="step" data-controls='["Overlay"]' data-readouts='["Selected"]'><h3>Click a segment</h3><p>One connected region gets its <b>bounding box</b>.</p></div>
+      <div class="step"><ul><li>k-means sorts pixels into <b>K clusters</b></li><li>Play the iterations until labels settle</li><li>Click a segment: its region gets a box</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
@@ -235,9 +222,7 @@
     <span class="slide__num">4.2</span>
     <h2>A kernel bends the boundary</h2>
     <div class="steps">
-      <div class="step" data-controls='["Data", "Kernel"]' data-set='{"Data": "circles", "Kernel": "Linear"}'><h3>A line fails</h3><p>No straight line splits <b>rings</b>.</p></div>
-      <div class="step" data-controls='["Data", "Kernel"]' data-set='{"Kernel": "RBF", "Gamma": 0.6}'><h3>Swap the kernel</h3><p>Same solver, <b>curved</b> boundary.</p></div>
-      <div class="step" data-set='{"Kernel": "RBF", "Gamma": 1.6}'><h3>Tune the reach</h3><p>High gamma hugs every point.</p></div>
+      <div class="step" data-set='{"Data": "circles", "Kernel": "RBF", "Gamma": 0.6}'><ul><li>No straight line splits <b>rings</b></li><li>Swap the kernel: same solver, curved boundary</li><li>High gamma hugs every point</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -259,10 +244,7 @@
     <span class="slide__num">4.4</span>
     <h2>It writes a word, then reads it back</h2>
     <div class="steps">
-      <div class="step" data-controls='["Step", "Play all"]' data-set='{"Prompt": "the", "Temperature": 0, "Step": 1}'><h3>One word in, odds out</h3><p>Each bar: the chance of one <b>next word</b>.</p></div>
-      <div class="step" data-controls='["Step", "Play all"]' data-set='{"Prompt": "the", "Temperature": 0, "Step": 2}'><h3>The pick feeds back</h3><p>The chosen word becomes the <b>next input</b>.</p></div>
-      <div class="step" data-controls='["Prompt", "Step", "Play all"]' data-set='{"Prompt": "the cat sat", "Temperature": 0, "Step": 5}'><h3>The state remembers</h3><p>Same "on the", other animal, <b>other ending</b>.</p></div>
-      <div class="step" data-set='{"Temperature": 1.2, "Step": 5}'><h3>Temperature loosens the pick</h3><p>Zero takes the top bar; higher <b>rolls dice</b>.</p></div>
+      <div class="step" data-set='{"Prompt": "the cat sat", "Temperature": 0}'><ul><li>Bars: the odds of each <b>next word</b></li><li>The pick feeds back as the next input</li><li>Temperature 0 takes the top bar; higher rolls dice</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -273,8 +255,7 @@
     <span class="slide__num">4.5</span>
     <h2>Every word gets a start and an end</h2>
     <div class="steps">
-      <div class="step" data-controls='["Play"]' data-set='{"Speed": "1x"}'><h3>Text, pinned to time</h3><ul><li>Press Play: words light up as spoken</li><li>One band per word: <b>start to end</b></li><li>Click a word to jump there</li></ul></div>
-      <div class="step" data-set='{"Speed": "0.5x"}'><h3>Slow down, check the edges</h3><ul><li>Half speed: hear where bands meet</li><li><b>Low confidence</b> marks a shaky word</li></ul></div>
+      <div class="step" data-set='{"Speed": "1x"}'><ul><li>Press Play: words light up as spoken</li><li>One band per word: <b>start to end</b></li><li>Click a word to jump; 0.5x to check edges</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><p class="asr__text" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p></div>
@@ -294,9 +275,7 @@
     <span class="slide__num">5.1</span>
     <h2>Grab it and turn it</h2>
     <div class="steps">
-      <div class="step" data-controls='[]' data-readouts='[]'><h3>Drag</h3><p>A real mesh, not a picture. <b>Drag to orbit</b>.</p></div>
-      <div class="step" data-controls='["Shape", "Detail"]' data-set='{"Shape": "torus", "Detail": 2, "Wireframe": false}'><h3>Change it live</h3><p>Pick a shape, add detail, <b>count the triangles</b>.</p></div>
-      <div class="step" data-controls='["Wireframe"]' data-set='{"Wireframe": true}'><h3>Look inside</h3><p>Switch on the wireframe.</p></div>
+      <div class="step" data-set='{"Shape": "torus", "Detail": 2}'><ul><li>A real mesh, not a picture: <b>drag to orbit</b></li><li>Pick a shape, add detail, count triangles</li><li>Wireframe shows the inside</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -307,9 +286,7 @@
     <span class="slide__num">5.2</span>
     <h2>A shape made of soft blobs</h2>
     <div class="steps">
-      <div class="step" data-controls='["Show"]' data-set='{"Iteration": 200, "Show": "Splats"}'><h3>Thousands of flat discs</h3><p>Each splat is a <b>3D Gaussian</b>: place, size, tilt, colour.</p></div>
-      <div class="step" data-controls='["Splats", "Splat scale"]' data-set='{"Iteration": 200, "Show": "Splats"}'><h3>Count against size</h3><p>Fewer splats need bigger discs.</p></div>
-      <div class="step" data-controls='["Iteration", "Train"]' data-set='{"Iteration": 0, "Show": "Splats"}' data-press='["Train"]'><h3>Mock training</h3><p>A toy optimiser: random blobs <b>slide onto the shape</b>.</p></div>
+      <div class="step" data-set='{"Iteration": 200, "Show": "Splats"}'><ul><li>Each splat is a <b>3D Gaussian</b>: place, size, tilt, colour</li><li>Fewer splats need bigger discs</li><li>Train: random blobs slide onto the shape (mock)</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
@@ -320,9 +297,7 @@
     <span class="slide__num">5.3</span>
     <h2>A pixel is a sum along a ray</h2>
     <div class="steps">
-      <div class="step" data-controls='["Camera angle", "Orbit"]' data-set='{"Samples per ray": 24}'><h3>A field, not a surface</h3><p>A toy field stands in for the network: <b>density and colour</b> everywhere.</p></div>
-      <div class="step" data-controls='["Camera angle", "Orbit", "Samples per ray"]' data-set='{"Samples per ray": 24}'><h3>March the ray</h3><p>Click a pixel: its samples <b>add up</b> front to back.</p></div>
-      <div class="step" data-controls='["Camera angle", "Orbit", "Samples per ray"]' data-set='{"Samples per ray": 4}'><h3>Too few samples</h3><p>Noisy picture, but far fewer evaluations.</p></div>
+      <div class="step" data-set='{"Samples per ray": 24}'><ul><li>A toy field stands in for the network</li><li>Click a pixel: samples <b>add up</b> along its ray</li><li>Fewer samples: noisier picture, fewer evaluations</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>

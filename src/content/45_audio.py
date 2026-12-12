@@ -10,11 +10,5 @@ AUDIO_PANEL = ('<div class="view view--short"></div><div class="view"></div>'
                '<p class="audio__credit">Voice: LibriVox, public domain</p>')
 
 scene('sig-audio', '2.4', 'Sharp in time or in frequency, not both',
-      step('A voice, two pictures',
-           ul('Top: pressure over time', 'Bottom: <b>energy per frequency</b>', 'Press Play; drag to seek'),
-           controls=['Play'], readouts=[], set={'FFT size': '1024'}),
-      step('Short window: sharp in time', ul('Syllables start on a crisp edge', 'Pitch lines <b>smear</b> vertically'),
-           controls=['Play', 'FFT size'], set={'FFT size': '256'}),
-      step('Long window: sharp in frequency', ul('Harmonics split into <b>thin lines</b>', 'Onsets blur sideways'),
-           set={'FFT size': '2048'}),
+      step('', ul('Top: pressure over time; bottom: <b>energy per frequency</b>', 'Short window: sharp onsets, smeared pitch', 'Long window: thin harmonics, blurred onsets'), set={'FFT size': '1024'}),
       panel=AUDIO_PANEL, nav='Audio')

@@ -6,7 +6,7 @@ Interactive HTML slide deck, no build tools beyond Python 3, run through uv (`py
 
 ```sh
 uv run src/dev.py              # dev server + live reload: http://localhost:8000
-uv run src/dev.py 20           # live preview of content/20_*.py alone
+uv run src/dev.py 40           # live preview of content/40_*.py alone
 uv run src/build.py            # one-off build of index.html and js/scenes.js
 uv run src/build.py --single   # also pack everything into dist/<SLUG>.html (one file, opens from file://)
 uv run src/pdf.py               # vector PDF, one page per step -> dist/<SLUG>.pdf (headless Chrome)
@@ -14,7 +14,7 @@ uv run src/pdf.py               # vector PDF, one page per step -> dist/<SLUG>.p
 
 - `src/dev.py` watches `src/ css/ js/ img/ audio/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
 - `index.html` must be served over http (ES modules are blocked on `file://`); the `--single` file is the exception: `src/bundle.py` inlines CSS (resolving `@import`), images and audio referenced from HTML (`<img>`, `<audio>`, `<source>` src) as data URIs, and every JS module as a data: URL in the import map, rewriting relative imports to `@deck/<path>` names. Any new module reached by `import` is picked up automatically. Keep imports static strings so the bundler can see them.
-- Always run scripts with `uv run` (never bare `python3`). Standard library only; if a dependency is ever needed, add it with `uv add` so `pyproject.toml` and `uv.lock` stay the source of truth.
+- Always run scripts with `uv run` (never bare `python3`). Standard library only; if a dependency is ever needed, add it with `uv add` so `pyproject.toml` and `uv.lock` stay the source of truth. Exception: one-off asset tools in `scripts/` (not run by the build) may declare their own inline `# /// script` dependencies, as `scripts/align_audio.py` does.
 
 Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list, F full screen, A aspect lock, H bar pin/auto-hide, P export PDF, T theme (full table in README.md; keep it in sync with the keydown handler in js/deck.js). Light theme by default; switch it in the ☰ menu or with T (reloads the page).
 
@@ -47,7 +47,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 - `title`, `divider` (section opener, sets the bottom-bar label), `section` (label only)
 - `text(..., fig=svg)`: few words left, figure right; `fig_wide=True` gives the figure more room
 - `code(src, hot=[...])` inside a `step(...)`: a listing with highlighted lines. For code on the left that drives the scene on the right, see `src/content/30_code.py` and `js/extra/30_code.js`: one slide, a `Step` slider and a `Play all` button in the panel; the scene lights the lines (`.code__line.is-hot`) and derives its whole state from the slider value.
-- `scene(...)`: live panel on the right, words on the left advance one `step` per key press; each step can narrow views/controls/readouts, preset values, press buttons, or go `wide`
+- `scene(...)`: live panel on the right, words on the left. **One step per slide**: the page number must match what the audience sees, so no key-press sub-steps. Something that unfolds goes in the panel (a Step slider + Play all); a genuinely different view is its own slide; never a preview step followed by the interactive one.
 
 ## Content rules (follow these when writing slides)
 
@@ -59,7 +59,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 - Headings say the point ("Fewer levels, more error"), not the topic ("Quantization").
 - Numbers on screen should be measured or computed (in the build script or the scene), not typed in by hand.
 - Diagrams: inline SVG built in the content file (a Python function in the content file that returns the `<svg>` markup), coloured only with CSS tokens (`var(--heat-4)`, `var(--color-ink)`, ...) so they work in both themes. No hard-coded hex colours. Every SVG gets `role="img"` and an `aria-label`.
-- Scenes: one or two views, few controls. Use steps to reveal one control at a time (`controls=[...]`, `show=[...]`) instead of explaining everything at once.
+- Scenes: one or two views, few controls, all visible on the one step. Sequences play inside the panel (Step slider + Play all), not as key-press steps.
 - Use `<b>` to mark the single key phrase on a slide, not whole sentences.
 
 ## Conventions

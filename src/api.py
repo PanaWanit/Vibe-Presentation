@@ -74,7 +74,7 @@ _JS_KW = 'const|let|var|new|function|return|for|if|else|import|from|export|true|
 
 def code(src, hot=(), lang='js'):
     """A numbered listing with some lines lit: hot is the 1-based line numbers to highlight, the rest are dimmed.
-    Give each step of a scene the same src with a different hot to walk through code (src/content/30_part3.py).
+    For code that drives a scene, see src/content/30_code.py: one step, and the scene relights the lines from a Step slider.
     lang: 'js' or 'c' (keyword set only)."""
     kw = _JS_KW if lang == 'js' else 'int|float|void|return|for|if|else|const'
     pat = _re.compile(rf"""(?P<com>//.*)|(?P<str>'[^']*'|"[^"]*")|(?P<kw>\b(?:{kw})\b)|(?P<fn>\b[A-Za-z_]\w*(?=\())|(?P<num>\b\d+\b)|(?P<other>[\s\S])""")

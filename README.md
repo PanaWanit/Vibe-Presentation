@@ -76,7 +76,7 @@ stay sharp, and 2D plots are redrawn as SVG. 3D (WebGL) views are the one except
     uv run src/dev.py             # http://localhost:8000, opens the browser
 
 Every save in `src/`, `css/`, `js/`, `img/` or `audio/` rebuilds the deck and reloads the page on the same slide.
-A build error shows as a red banner in the page. `uv run src/dev.py 20` previews `content/20_*.py` alone.
+A build error shows as a red banner in the page. `uv run src/dev.py 40` previews `content/40_*.py` alone.
 
 ## Build one file to present or share
 

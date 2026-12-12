@@ -18,12 +18,7 @@ scene('ml-margin', '4.1', 'The widest gap wins',
 subsection('Kernel')
 
 scene('ml-kernel', '4.2', 'A kernel bends the boundary',
-      step('A line fails', 'No straight line splits <b>rings</b>.',
-           controls=['Data', 'Kernel'], set={'Data': 'circles', 'Kernel': 'Linear'}),
-      step('Swap the kernel', 'Same solver, <b>curved</b> boundary.',
-           controls=['Data', 'Kernel'], set={'Kernel': 'RBF', 'Gamma': 0.6}),
-      step('Tune the reach', 'High gamma hugs every point.',
-           set={'Kernel': 'RBF', 'Gamma': 1.6}),
+      step('', ul('No straight line splits <b>rings</b>', 'Swap the kernel: same solver, curved boundary', 'High gamma hugs every point'), set={'Data': 'circles', 'Kernel': 'RBF', 'Gamma': 0.6}),
       panel=PANEL_1)
 
 subsection('Network')

@@ -10,12 +10,7 @@ subsection('Zoom')
 
 # zoom-in pattern: random colours on the left with a red box, the box enlarged on the right (js/extra/50_zoom.js)
 scene('zoom', '3.1', 'Zoom into the detail',
-      step('Look', 'A random pattern. The <b>red box</b> is shown enlarged on the right.',
-           controls=[], readouts=[]),
-      step('Move the box', 'Click or drag on the left. The right follows.',
-           controls=[], set={'Box size': 5}),
-      step('Go closer', 'Smaller box, <b>bigger zoom</b>.',
-           controls=['Box size', 'New pattern'], set={'Box size': 2}),
+      step('', ul('Random pattern, <b>red box</b> enlarged on the right', 'Click or drag on the left to move it', 'Smaller box, bigger zoom'), set={'Box size': 5}),
       panel=PANEL_2)
 
 # the four scenes below share one photo and one file, js/extra/51_vision.js; the hidden <img> is how the scene
@@ -25,12 +20,7 @@ PHOTO = '<img class="cv-src" src="img/astronaut.jpg" alt="" hidden>'
 subsection('Filter')
 
 scene('cv-filter', '3.2', 'A filter is a small window, slid everywhere',
-      step('Left original, right filtered', 'Drag the <b>divider</b> across the picture.',
-           controls=[], readouts=[], set={'Filter': 'Gaussian', 'Kernel size': 5}),
-      step('Swap the filter', 'Blur, denoise, sharpen or <b>find edges</b>.',
-           controls=['Filter'], readouts=['PSNR']),
-      step('Grow the window', 'A bigger kernel changes more, and <b>costs more</b>.',
-           set={'Filter': 'Median', 'Kernel size': 9}),
+      step('', ul('Drag the <b>divider</b>: original left, filtered right', 'Blur, denoise, sharpen or find edges', 'Bigger kernel: stronger effect, more compute'), set={'Filter': 'Gaussian', 'Kernel size': 5}),
       panel=PHOTO + PANEL_1)
 
 subsection('Features')
@@ -51,20 +41,11 @@ scene('cv-features', '3.3', 'Each kernel sees one pattern',
 subsection('Boxes')
 
 scene('cv-boxes', '3.4', 'A detection is scored by overlap',
-      step('Ground truth is drawn by hand', 'Each object gets a <b>box</b> and a label.',
-           controls=[], readouts=[]),
-      step('Score a guess by overlap', 'Drag the dashed box. <b>IoU</b> = overlap ÷ union.',
-           controls=['Next object'], readouts=['IoU', 'Best match']),
-      step('Pick the pass mark', 'At or above the <b>threshold</b>, it is a hit.'),
+      step('', ul('Solid boxes: hand-drawn ground truth', 'Drag the dashed box: <b>IoU</b> = overlap ÷ union', 'At or above the threshold, it is a hit')),
       panel=PHOTO + PANEL_1)
 
 subsection('Segments')
 
 scene('cv-segment', '3.5', 'Segmentation labels every pixel',
-      step('Group pixels by colour', 'k-means sorts every pixel into <b>K clusters</b>.',
-           controls=['Clusters', 'Overlay'], readouts=['Clusters']),
-      step('Watch it settle', 'Play the iterations until labels <b>stop changing</b>.',
-           controls=['Iteration', 'Play all', 'Re-run'], readouts=['Clusters', 'Iterations']),
-      step('Click a segment', 'One connected region gets its <b>bounding box</b>.',
-           controls=['Overlay'], readouts=['Selected']),
+      step('', ul('k-means sorts pixels into <b>K clusters</b>', 'Play the iterations until labels settle', 'Click a segment: its region gets a box')),
       panel=PHOTO + PANEL_2)

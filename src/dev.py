@@ -161,6 +161,9 @@ def main():
     Handler.page = f'preview-{args.only}.html' if args.only else 'index.html'
     threading.Thread(target=watch, args=(state, args.only), daemon=True).start()
 
+    # the page opens ~40 files at once on one connection each (HTTP/1.0); the default listen backlog of 5
+    # resets some of them and a missing module stops every scene
+    ThreadingHTTPServer.request_queue_size = 128
     server = ThreadingHTTPServer(('127.0.0.1', args.port), partial(Handler, directory=str(ROOT)))
     server.daemon_threads = True
     url = f'http://localhost:{args.port}/'
