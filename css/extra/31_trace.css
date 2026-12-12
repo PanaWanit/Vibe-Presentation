@@ -1,9 +1,10 @@
-/* code-queens / code-sort: a listing on the left needs more room than the usual text column */
-#code-queens, #code-sort { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
-#code-queens .step h3, #code-queens .step p, #code-sort .step h3, #code-sort .step p { max-width: none; }
-#code-queens .step__code--lines { font-size: 0.74rem; line-height: 1.75; }
+/* code-queens / code-region / code-sort: a listing on the left needs more room than the usual text column */
+#code-queens, #code-region, #code-sort { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+#code-queens .step h3, #code-queens .step p, #code-region .step h3, #code-region .step p,
+#code-sort .step h3, #code-sort .step p { max-width: none; }
+#code-queens .step__code--lines, #code-region .step__code--lines { font-size: 0.74rem; line-height: 1.75; }
 /* what the lit line just did, written by js/extra/31_trace.js */
 .trace__cap { margin-top: 0.9rem; min-height: 1.6em; font-size: var(--text-lg); color: var(--heat-5); }
 @media (max-width: 60rem) {
-  :root:not(.is-locked) #code-queens, :root:not(.is-locked) #code-sort { grid-template-columns: minmax(0, 1fr); }
+  :root:not(.is-locked) #code-queens, :root:not(.is-locked) #code-region, :root:not(.is-locked) #code-sort { grid-template-columns: minmax(0, 1fr); }
 }

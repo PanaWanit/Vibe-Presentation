@@ -1,40 +1,34 @@
 from api import *
 
-divider('p1', '1', 'Code visualization', 'Code and its effect, side by side',
+divider('p1', '1', 'Algorithm', 'Code and its effect, side by side',
         'Light the line that runs',
-        'Watch the algorithm work',
+        'Loop, recurse, backtrack, sort',
         'Play it, pause it, scrub it',
-        where='Part 1: code visualization', nav='Code')
+        where='Part 1: algorithm', nav='Algorithm')
 
-subsection('Walk')
+CAP = '<p class="trace__cap" aria-live="polite"></p>'   # what the lit line just did, written by the scene
 
-# code on the left, its effect on the right. One slide, no key-press steps: the "Step" slider in the panel picks
-# a step and "Play all" runs through them (js/extra/30_code.js lights the lines and shows the matching caption).
-SRC = '''const knot = new Mesh(demoMesh('knot'), grey);
-scene.add(knot);
-knot.material = surfaceMaterial({ token: '--heat-4' });
-knot.add(wireframe(knot.geometry));
-view.onFrame((dt) => { knot.rotation.y += dt; });'''
+subsection('Loop')
 
-WALK = [  # (lines to light, heading, words) per slider step
-    ([1, 2], 'Make a shape', 'Two lines put a mesh on screen.'),
-    ([3], 'Colour it', 'One line swaps the material.'),
-    ([4], 'Show the triangles', 'A wireframe rides on the mesh.'),
-    ([5], 'Spin it', 'A frame callback <b>animates</b> it.'),
-]
-caps = ''.join(f'<div class="walk__cap" data-lines="{",".join(map(str, ls))}"{"" if i == 0 else " hidden"}><h3>{h}</h3><p>{w}</p></div>'
-               for i, (ls, h, w) in enumerate(WALK))
+# a plain loop on the left, its variables on the right. One slide, no key-press steps: js/extra/30_code.js runs the
+# loop once with a recorder in it, the "Step" slider scrubs the recording and "Play all" runs through it. It finds
+# each line by its code, so keep this listing and that file in step.
+LOOP = '''const prices = [3, 7, 2, 9, 4];
+let total = 0;
+for (let i = 0; i < prices.length; i++) {
+  total = total + prices[i];
+}
+console.log(total);'''
 
-scene('code-walk', '1.1', 'Step through the code',
-      step('', code(SRC, hot=WALK[0][0]) + caps),
+scene('code-walk', '1.1', 'One line at a time, round and round',
+      step('', code(LOOP, hot=[1]) + CAP),
       panel=PANEL_1)
 
-# The next two slides replay a recording: js/extra/31_trace.js runs the algorithm once with a recorder in it and
+# The N-Queen, Region and Sort slides replay a recording: js/extra/31_trace.js runs the algorithm once with a recorder in it and
 # the "Step" slider scrubs the events. It finds each line by its code, so keep the listings and that file in step
 # (a fragment it cannot find stops the scene with a message in the view).
-CAP = '<p class="trace__cap" aria-live="polite"></p>'
 
-subsection('Backtrack')
+subsection('N-Queen')
 
 QUEENS = '''function safe(row, c) {
   for (let r = 0; r < row; r++) {
@@ -60,6 +54,25 @@ scene('code-queens', '1.2', 'Dead end? Step back, try the next',
       step('', code(QUEENS, hot=[9]) + CAP),
       panel=PANEL_1)
 
+subsection('Region')
+
+REGION = '''function size(r, c) {
+  if (r < 0 || r >= rows || c < 0 || c >= cols) return 0;  // off map
+  if (grid[r][c] !== 1) return 0;  // water or seen
+  grid[r][c] = 2;  // seen
+  return 1 + size(r + 1, c) + size(r - 1, c)
+           + size(r, c + 1) + size(r, c - 1);
+}
+
+let best = 0;
+for (let r = 0; r < rows; r++)
+  for (let c = 0; c < cols; c++)
+    if (grid[r][c] === 1) best = Math.max(best, size(r, c));'''
+
+scene('code-region', '1.3', 'Flood each island, keep the biggest',
+      step('', code(REGION, hot=[9]) + CAP),
+      panel=PANEL_1)
+
 subsection('Sort')
 
 SORT = '''function insertionSort(a) {
@@ -73,6 +86,6 @@ SORT = '''function insertionSort(a) {
   return a;
 }'''
 
-scene('code-sort', '1.3', 'Each value slides left into place',
+scene('code-sort', '1.4', 'Each value slides left into place',
       step('', code(SORT, hot=[1]) + CAP),
       panel=PANEL_1)

@@ -8,7 +8,7 @@ the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 
 | Title slide | Code: step through code, the lit line drives the scene |
 |---|---|
-| ![Title slide](docs/start.png) | ![Code walk with step slider and play button](docs/code-walk.png) |
+| ![Title slide](docs/start.png) | ![A for loop stepping through an array with a running total](docs/code-walk.png) |
 | **Code: N-Queens backtracking traced line by line** | **Signal: real voice as waveform + spectrogram, pick the FFT window** |
 | ![N-Queens board with call stack beside the listing](docs/code-queens.png) | ![Waveform and spectrogram with playhead](docs/sig-audio.png) |
 | **Signal: Fourier epicycles redraw a shape from N vectors** | **Vision: drag a predicted box, live IoU** |

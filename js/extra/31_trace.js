@@ -1,4 +1,4 @@
-// Scenes "code-queens" and "code-sort": an algorithm runs once with a recorder in it, then the slide replays the
+// Scenes "code-queens", "code-region" and "code-sort": an algorithm runs once with a recorder in it, then the slide replays the
 // recording. Each recorded event names the listing line that produced it and carries a copy of the data at that
 // moment, so any "Step" slider position is a complete state. "Play all" walks the events; moving the slider stops it.
 // Line numbers are never typed here: listing(root).line('<code fragment>') looks each one up in the listing that
@@ -204,6 +204,145 @@ demo('code-queens', ({ root, views, controls, readouts }) => {
   const play = player(root, controls, show);
   function run() { ({ events } = traceQueens(n, L)); play.load(events.length); }
   size.value = String(n);
+  run();
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Largest region: depth-first flood fill
+
+/** Run the listing's scan and flood fill on a land/water grid (1 = land, 0 = water) and record what it does.
+ *  Each event carries the region id of every cell (-1 water, 0 land not seen yet, k >= 1 the k-th island found). */
+function traceRegion(land, rows, cols, L) {
+  const grid = land.map((row) => [...row]), id = land.flat().map((v) => (v ? 0 : -1)), events = [];
+  const stack = [];
+  let best = 0, bestId = 0, region = 0, cur = 0, calls = 0;
+  const mark = (kind, more = {}) => events.push({ kind, line: L[kind], id: [...id], stack: stack.map((s) => [...s]), best, bestId, region, cur, calls, ...more });
+
+  function size(r, c) {
+    calls++;
+    stack.push([r, c]);
+    let n = 0;
+    if (r < 0 || r >= rows || c < 0 || c >= cols) mark('off', { r, c });
+    else if (grid[r][c] !== 1) mark('skip', { r, c, seen: grid[r][c] === 2 });
+    else {
+      grid[r][c] = 2; id[r * cols + c] = region; cur++;
+      mark('seen', { r, c });
+      n = 1 + size(r + 1, c) + size(r - 1, c) + size(r, c + 1) + size(r, c - 1);
+      mark('back', { r, c, n });
+    }
+    stack.pop();
+    return n;
+  }
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (grid[r][c] === 1) {
+      region++; cur = 0;
+      mark('found', { r, c });
+      const n = size(r, c);
+      const grew = n > best;
+      if (grew) { best = n; bestId = region; }
+      mark('keep', { r, c, n, grew });
+    } else mark('scan', { r, c });
+  }
+  mark('done');
+  return events;
+}
+
+demo('code-region', ({ root, views, controls, readouts }) => {
+  const code = listing(root), cap = root.querySelector('.trace__cap');
+  const L = {
+    scan: code.line('for (let c = 0'),
+    found: code.line('if (grid[r][c] === 1) best'),
+    off: code.line('// off map'),
+    skip: code.line('// water or seen'),
+    seen: code.line('// seen'),
+    back: code.line('return 1 + size'),
+    keep: code.line('if (grid[r][c] === 1) best'),
+    done: code.line('let best = 0'),
+  };
+  const say = {
+    scan: (e) => `(${e.r}, ${e.c}) is ${e.id[e.r * COLS + e.c] < 0 ? 'water' : 'already counted'}: move on`,
+    found: (e) => `New land at (${e.r}, ${e.c}): flood it`,
+    off: (e) => `(${e.r}, ${e.c}) is off the map: 0`,
+    skip: (e) => `(${e.r}, ${e.c}) is ${e.seen ? 'seen already' : 'water'}: 0`,
+    seen: (e) => `Mark (${e.r}, ${e.c}), then try its 4 neighbours`,
+    back: (e) => `(${e.r}, ${e.c}) and below it: ${e.n} cells, return`,
+    keep: (e) => (e.grew ? `Island of ${e.n}: the biggest so far` : `Island of ${e.n}: not bigger than ${e.best}`),
+    done: (e) => `Largest region: ${e.best} cells`,
+  };
+  const ROWS = 6, COLS = 8;
+  let seed = 3, events = [], at = 0;
+  function fresh() {   // a random map with a few islands
+    const rng = mulberry32(seed++);
+    return Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => (rng() < 0.45 ? 1 : 0)));
+  }
+
+  const sStep = stat(readouts, { label: 'Step' });
+  const sCur = stat(readouts, { label: 'This island' });
+  const sBest = stat(readouts, { label: 'Largest', hot: true });
+  const sDepth = stat(readouts, { label: 'Stack depth' });
+
+  const map = view2D(views[0], (ctx, w, h) => {
+    const e = events[at];
+    if (!e) return;
+    const top = 58, pad = 30, cell = Math.min((w - 2 * pad) / COLS, (h - top - pad) / ROWS);   // top clears the view label
+    const x0 = (w - cell * COLS) / 2, y0 = top + (h - top - pad - cell * ROWS) / 2;
+    const cx = (c) => x0 + (c + 0.5) * cell, cy = (r) => y0 + (r + 0.5) * cell;
+    const finished = e.kind === 'done';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = e.id[r * COLS + c];
+      let fill = css('--color-paper-2');                                   // water
+      if (v === 0) fill = css('--color-muted', 0.55);                      // land not reached yet
+      else if (v > 0 && v === e.region && !finished && e.kind !== 'scan') fill = css('--color-accent');   // being flooded
+      else if (v > 0) fill = v === e.bestId ? css('--heat-2') : css('--color-ink-2', 0.7);               // counted: largest so far, others
+      ctx.fillStyle = fill;
+      ctx.fillRect(x0 + c * cell + 1.5, y0 + r * cell + 1.5, cell - 3, cell - 3);
+    }
+    ctx.strokeStyle = css('--color-muted', 0.6); ctx.lineWidth = 1; ctx.strokeRect(x0, y0, cell * COLS, cell * ROWS);
+    ctx.fillStyle = css('--color-muted'); ctx.font = `11px ${mono()}`;
+    for (let c = 0; c < COLS; c++) ctx.fillText(String(c), cx(c), y0 - 10);
+    ctx.textAlign = 'right';
+    for (let r = 0; r < ROWS; r++) ctx.fillText(String(r), x0 - 7, cy(r));
+    ctx.textAlign = 'center';
+
+    // the recursion path: one dot per open call, joined in call order
+    const path = e.stack.filter(([r, c]) => r >= 0 && r < ROWS && c >= 0 && c < COLS);
+    if (path.length) {
+      ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 2.5;
+      ctx.beginPath(); path.forEach(([r, c], k) => (k ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)))); ctx.stroke();
+      ctx.fillStyle = css('--color-ink');
+      path.forEach(([r, c]) => { ctx.beginPath(); ctx.arc(cx(c), cy(r), cell * 0.1, 0, 2 * Math.PI); ctx.fill(); });
+    }
+    // the cell this event is about
+    if (e.r !== undefined) {
+      const bad = e.kind === 'off' || e.kind === 'skip';
+      ctx.strokeStyle = css(bad ? '--color-error' : '--color-ink'); ctx.lineWidth = 3;
+      if (bad) ctx.setLineDash([5, 4]);
+      ctx.strokeRect(x0 + e.c * cell + 1.5, y0 + e.r * cell + 1.5, cell - 3, cell - 3);
+      ctx.setLineDash([]);
+    }
+    if (e.kind === 'back' || e.kind === 'keep') {
+      ctx.fillStyle = css(e.kind === 'back' ? '--color-accent-ink' : e.grew ? '--color-ink' : '--color-paper');
+      ctx.font = `600 ${cell * 0.36}px ${mono()}`;
+      ctx.fillText(String(e.n), cx(e.c), cy(e.r));
+    }
+  }, { label: 'The map: water, land, the island being flooded, the recursion path and the largest island' });
+
+  function show(i) {
+    at = i;
+    const e = events[i];
+    code.light(e.line);
+    cap.textContent = say[e.kind](e);
+    sStep.set(`${fmtInt(i + 1)} of ${fmtInt(events.length)}`);
+    sCur.set(e.region && e.kind !== 'scan' && e.kind !== 'done' ? fmtInt(e.cur) : '–');
+    sBest.set(fmtInt(e.best));
+    sDepth.set(fmtInt(e.stack.length));
+    map.redraw();
+  }
+  let play = null;
+  const run = () => { events = traceRegion(fresh(), ROWS, COLS, L); play.load(events.length); };
+  button(controls, { label: 'New map', onClick: run });
+  play = player(root, controls, show);
   run();
 });
 

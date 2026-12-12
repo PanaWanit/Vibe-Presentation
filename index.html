@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=14">
-  <link rel="stylesheet" href="css/slides.css?v=14">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=14">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=14">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=14">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=14">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=14">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=14">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=14">
-  <link rel="stylesheet" href="css/extra/66_asr.css?v=14">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=14">
+  <link rel="stylesheet" href="css/site.css?v=15">
+  <link rel="stylesheet" href="css/slides.css?v=15">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=15">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=15">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=15">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=15">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=15">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=15">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=15">
+  <link rel="stylesheet" href="css/extra/66_asr.css?v=15">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=15">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -38,27 +38,27 @@
   <div class="slide__fig"><dl class="keys" aria-label="Keyboard shortcuts"><dt class=is-main><button type="button" data-key="ArrowRight" aria-label="Next step, then next slide"><kbd>→</kbd></button><button type="button" data-key=" " aria-label="Next step, then next slide"><kbd>Space</kbd></button></dt><dd><b>Next</b> step, then next slide</dd><dt><button type="button" data-key="ArrowLeft" aria-label="Back"><kbd>←</kbd></button></dt><dd>Back</dd><dt><button type="button" data-key="Home" aria-label="First / last slide"><kbd>Home</kbd></button><button type="button" data-key="End" aria-label="First / last slide"><kbd>End</kbd></button></dt><dd>First / last slide</dd><dt><button type="button" data-key="M" aria-label="Outline: list of all slides"><kbd>M</kbd></button></dt><dd><b>Outline</b>: list of all slides</dd><dt><button type="button" data-key="T" aria-label="Theme: light / dark"><kbd>T</kbd></button></dt><dd><b>Theme</b>: light / dark</dd><dt><button type="button" data-key="F" aria-label="Full screen"><kbd>F</kbd></button></dt><dd>Full screen</dd><dt><button type="button" data-key="A" aria-label="Lock the 16:9 shape"><kbd>A</kbd></button></dt><dd>Lock the 16:9 shape</dd><dt><button type="button" data-key="H" aria-label="Hide or pin the bottom bar"><kbd>H</kbd></button></dt><dd>Hide or pin the bottom bar</dd><dt><button type="button" data-key="P" aria-label="Export to PDF"><kbd>P</kbd></button></dt><dd>Export to PDF</dd></dl></div>
   <span class="slide__page" aria-hidden="true">2</span>
 </section>
-<section class="slide slide--divider" id="p1" data-title="Code visualization" data-where="Part 1: code visualization" data-sec="1" data-sub="">
+<section class="slide slide--divider" id="p1" data-title="Algorithm" data-where="Part 1: algorithm" data-sec="1" data-sub="">
   <div class="slide__big" aria-hidden="true">1</div>
   <div>
-    <h2>Code visualization</h2>
+    <h2>Algorithm</h2>
     <p class="slide__meta">Code and its effect, side by side</p>
-    <ul><li>Light the line that runs</li><li>Watch the algorithm work</li><li>Play it, pause it, scrub it</li></ul>
+    <ul><li>Light the line that runs</li><li>Loop, recurse, backtrack, sort</li><li>Play it, pause it, scrub it</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">3</span>
 </section>
-<section class="slide slide--scene" id="code-walk" data-title="Step through the code" data-where="Part 1: code visualization, 1.1" data-sec="1" data-sub="0">
+<section class="slide slide--scene" id="code-walk" data-title="One line at a time, round and round" data-where="Part 1: algorithm, 1.1" data-sec="1" data-sub="0">
   <div class="slide__text">
     <span class="slide__num">1.1</span>
-    <h2>Step through the code</h2>
+    <h2>One line at a time, round and round</h2>
     <div class="steps">
-      <div class="step"><pre class="step__code step__code--c step__code--lines"><span class="code__line is-hot"><span class="code__no">1</span><span class="c-kw">const</span> knot = <span class="c-kw">new</span> <span class="c-fn">Mesh</span>(<span class="c-fn">demoMesh</span>(<span class="c-str">&#x27;knot&#x27;</span>), grey);</span><span class="code__line is-hot"><span class="code__no">2</span>scene.<span class="c-fn">add</span>(knot);</span><span class="code__line"><span class="code__no">3</span>knot.material = <span class="c-fn">surfaceMaterial</span>({ token: <span class="c-str">&#x27;--heat-4&#x27;</span> });</span><span class="code__line"><span class="code__no">4</span>knot.<span class="c-fn">add</span>(<span class="c-fn">wireframe</span>(knot.geometry));</span><span class="code__line"><span class="code__no">5</span>view.<span class="c-fn">onFrame</span>((dt) =&gt; { knot.rotation.y += dt; });</span></pre><div class="walk__cap" data-lines="1,2"><h3>Make a shape</h3><p>Two lines put a mesh on screen.</p></div><div class="walk__cap" data-lines="3" hidden><h3>Colour it</h3><p>One line swaps the material.</p></div><div class="walk__cap" data-lines="4" hidden><h3>Show the triangles</h3><p>A wireframe rides on the mesh.</p></div><div class="walk__cap" data-lines="5" hidden><h3>Spin it</h3><p>A frame callback <b>animates</b> it.</p></div></div>
+      <div class="step"><pre class="step__code step__code--c step__code--lines"><span class="code__line is-hot"><span class="code__no">1</span><span class="c-kw">const</span> prices = [<span class="c-num">3</span>, <span class="c-num">7</span>, <span class="c-num">2</span>, <span class="c-num">9</span>, <span class="c-num">4</span>];</span><span class="code__line"><span class="code__no">2</span><span class="c-kw">let</span> total = <span class="c-num">0</span>;</span><span class="code__line"><span class="code__no">3</span><span class="c-kw">for</span> (<span class="c-kw">let</span> i = <span class="c-num">0</span>; i &lt; prices.length; i++) {</span><span class="code__line"><span class="code__no">4</span>  total = total + prices[i];</span><span class="code__line"><span class="code__no">5</span>}</span><span class="code__line"><span class="code__no">6</span>console.<span class="c-fn">log</span>(total);</span></pre><p class="trace__cap" aria-live="polite"></p></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">4</span>
 </section>
-<section class="slide slide--scene" id="code-queens" data-title="Dead end? Step back, try the next" data-where="Part 1: code visualization, 1.2" data-sec="1" data-sub="1">
+<section class="slide slide--scene" id="code-queens" data-title="Dead end? Step back, try the next" data-where="Part 1: algorithm, 1.2" data-sec="1" data-sub="1">
   <div class="slide__text">
     <span class="slide__num">1.2</span>
     <h2>Dead end? Step back, try the next</h2>
@@ -69,16 +69,27 @@
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">5</span>
 </section>
-<section class="slide slide--scene" id="code-sort" data-title="Each value slides left into place" data-where="Part 1: code visualization, 1.3" data-sec="1" data-sub="2">
+<section class="slide slide--scene" id="code-region" data-title="Flood each island, keep the biggest" data-where="Part 1: algorithm, 1.3" data-sec="1" data-sub="2">
   <div class="slide__text">
     <span class="slide__num">1.3</span>
+    <h2>Flood each island, keep the biggest</h2>
+    <div class="steps">
+      <div class="step"><pre class="step__code step__code--c step__code--lines"><span class="code__line"><span class="code__no">1</span><span class="c-kw">function</span> <span class="c-fn">size</span>(r, c) {</span><span class="code__line"><span class="code__no">2</span>  <span class="c-kw">if</span> (r &lt; <span class="c-num">0</span> || r &gt;= rows || c &lt; <span class="c-num">0</span> || c &gt;= cols) <span class="c-kw">return</span> <span class="c-num">0</span>;  <span class="c-com">// off map</span></span><span class="code__line"><span class="code__no">3</span>  <span class="c-kw">if</span> (grid[r][c] !== <span class="c-num">1</span>) <span class="c-kw">return</span> <span class="c-num">0</span>;  <span class="c-com">// water or seen</span></span><span class="code__line"><span class="code__no">4</span>  grid[r][c] = <span class="c-num">2</span>;  <span class="c-com">// seen</span></span><span class="code__line"><span class="code__no">5</span>  <span class="c-kw">return</span> <span class="c-num">1</span> + <span class="c-fn">size</span>(r + <span class="c-num">1</span>, c) + <span class="c-fn">size</span>(r - <span class="c-num">1</span>, c)</span><span class="code__line"><span class="code__no">6</span>           + <span class="c-fn">size</span>(r, c + <span class="c-num">1</span>) + <span class="c-fn">size</span>(r, c - <span class="c-num">1</span>);</span><span class="code__line"><span class="code__no">7</span>}</span><span class="code__line"><span class="code__no">8</span> </span><span class="code__line is-hot"><span class="code__no">9</span><span class="c-kw">let</span> best = <span class="c-num">0</span>;</span><span class="code__line"><span class="code__no">10</span><span class="c-kw">for</span> (<span class="c-kw">let</span> r = <span class="c-num">0</span>; r &lt; rows; r++)</span><span class="code__line"><span class="code__no">11</span>  <span class="c-kw">for</span> (<span class="c-kw">let</span> c = <span class="c-num">0</span>; c &lt; cols; c++)</span><span class="code__line"><span class="code__no">12</span>    <span class="c-kw">if</span> (grid[r][c] === <span class="c-num">1</span>) best = Math.<span class="c-fn">max</span>(best, <span class="c-fn">size</span>(r, c));</span></pre><p class="trace__cap" aria-live="polite"></p></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">6</span>
+</section>
+<section class="slide slide--scene" id="code-sort" data-title="Each value slides left into place" data-where="Part 1: algorithm, 1.4" data-sec="1" data-sub="3">
+  <div class="slide__text">
+    <span class="slide__num">1.4</span>
     <h2>Each value slides left into place</h2>
     <div class="steps">
       <div class="step"><pre class="step__code step__code--c step__code--lines"><span class="code__line is-hot"><span class="code__no">1</span><span class="c-kw">function</span> <span class="c-fn">insertionSort</span>(a) {</span><span class="code__line"><span class="code__no">2</span>  <span class="c-kw">for</span> (<span class="c-kw">let</span> i = <span class="c-num">1</span>; i &lt; a.length; i++) {</span><span class="code__line"><span class="code__no">3</span>    <span class="c-kw">let</span> j = i;</span><span class="code__line"><span class="code__no">4</span>    while (j &gt; <span class="c-num">0</span> &amp;&amp; a[j - <span class="c-num">1</span>] &gt; a[j]) {</span><span class="code__line"><span class="code__no">5</span>      [a[j - <span class="c-num">1</span>], a[j]] = [a[j], a[j - <span class="c-num">1</span>]];</span><span class="code__line"><span class="code__no">6</span>      j--;</span><span class="code__line"><span class="code__no">7</span>    }</span><span class="code__line"><span class="code__no">8</span>  }</span><span class="code__line"><span class="code__no">9</span>  <span class="c-kw">return</span> a;</span><span class="code__line"><span class="code__no">10</span>}</span></pre><p class="trace__cap" aria-live="polite"></p></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">6</span>
+  <span class="slide__page" aria-hidden="true">7</span>
 </section>
 <section class="slide slide--divider" id="p2" data-title="Signal processing" data-where="Part 2: signal processing" data-sec="2" data-sub="">
   <div class="slide__big" aria-hidden="true">2</div>
@@ -87,7 +98,7 @@
     <p class="slide__meta">Hear it, see it, change it</p>
     <ul><li>Filters and convolution, live</li><li>Fourier: a few circles draw a shape</li><li>A real voice as waveform and spectrogram</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">7</span>
+  <span class="slide__page" aria-hidden="true">8</span>
 </section>
 <section class="slide slide--scene" id="sig-filter" data-title="Cut the highs, the noise goes" data-where="Part 2: signal processing, 2.1" data-sec="2" data-sub="0">
   <div class="slide__text">
@@ -98,7 +109,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">8</span>
+  <span class="slide__page" aria-hidden="true">9</span>
 </section>
 <section class="slide slide--scene" id="sig-conv" data-title="Convolution is a sliding weighted sum" data-where="Part 2: signal processing, 2.2" data-sec="2" data-sub="1">
   <div class="slide__text">
@@ -109,7 +120,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">9</span>
+  <span class="slide__page" aria-hidden="true">10</span>
 </section>
 <section class="slide slide--scene" id="sig-fourier" data-title="A few circles draw the shape" data-where="Part 2: signal processing, 2.3" data-sec="2" data-sub="2">
   <div class="slide__text">
@@ -120,7 +131,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">10</span>
+  <span class="slide__page" aria-hidden="true">11</span>
 </section>
 <section class="slide slide--scene" id="sig-audio" data-title="Sharp in time or in frequency, not both" data-where="Part 2: signal processing, 2.4" data-sec="2" data-sub="3">
   <div class="slide__text">
@@ -131,7 +142,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view view--short"></div><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="audio__credit">Voice: LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">11</span>
+  <span class="slide__page" aria-hidden="true">12</span>
 </section>
 <section class="slide slide--divider" id="p3" data-title="Image and vision" data-where="Part 3: image and vision" data-sec="3" data-sub="">
   <div class="slide__big" aria-hidden="true">3</div>
@@ -140,7 +151,7 @@
     <p class="slide__meta">Pixels you can poke</p>
     <ul><li>Zoom into the detail</li><li>Filters and what a network sees</li><li>Boxes and segments around objects</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">12</span>
+  <span class="slide__page" aria-hidden="true">13</span>
 </section>
 <section class="slide slide--scene" id="zoom" data-title="Zoom into the detail" data-where="Part 3: image and vision, 3.1" data-sec="3" data-sub="0">
   <div class="slide__text">
@@ -151,7 +162,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">13</span>
+  <span class="slide__page" aria-hidden="true">14</span>
 </section>
 <section class="slide slide--scene" id="cv-filter" data-title="A filter is a small window, slid everywhere" data-where="Part 3: image and vision, 3.2" data-sec="3" data-sub="1">
   <div class="slide__text">
@@ -162,7 +173,7 @@
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">14</span>
+  <span class="slide__page" aria-hidden="true">15</span>
 </section>
 <section class="slide slide--scene" id="cv-features" data-title="Each kernel sees one pattern" data-where="Part 3: image and vision, 3.3" data-sec="3" data-sub="2">
   <div class="slide__text">
@@ -173,7 +184,7 @@
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">15</span>
+  <span class="slide__page" aria-hidden="true">16</span>
 </section>
 <section class="slide slide--scene" id="cv-boxes" data-title="A detection is scored by overlap" data-where="Part 3: image and vision, 3.4" data-sec="3" data-sub="3">
   <div class="slide__text">
@@ -184,7 +195,7 @@
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">16</span>
+  <span class="slide__page" aria-hidden="true">17</span>
 </section>
 <section class="slide slide--scene" id="cv-segment" data-title="Segmentation labels every pixel" data-where="Part 3: image and vision, 3.5" data-sec="3" data-sub="4">
   <div class="slide__text">
@@ -195,7 +206,7 @@
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">17</span>
+  <span class="slide__page" aria-hidden="true">18</span>
 </section>
 <section class="slide slide--divider" id="p4" data-title="Machine learning and AI" data-where="Part 4: machine learning and AI" data-sec="4" data-sub="">
   <div class="slide__big" aria-hidden="true">4</div>
@@ -204,7 +215,7 @@
     <p class="slide__meta">Models you can push around</p>
     <ul><li>Move a point, watch the margin</li><li>Follow one number through a network</li><li>Predict the next word, align speech to text</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">18</span>
+  <span class="slide__page" aria-hidden="true">19</span>
 </section>
 <section class="slide slide--scene" id="ml-margin" data-title="The widest gap wins" data-where="Part 4: machine learning and AI, 4.1" data-sec="4" data-sub="0">
   <div class="slide__text">
@@ -215,7 +226,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">19</span>
+  <span class="slide__page" aria-hidden="true">20</span>
 </section>
 <section class="slide slide--scene" id="ml-kernel" data-title="A kernel bends the boundary" data-where="Part 4: machine learning and AI, 4.2" data-sec="4" data-sub="1">
   <div class="slide__text">
@@ -226,7 +237,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">20</span>
+  <span class="slide__page" aria-hidden="true">21</span>
 </section>
 <section class="slide slide--scene" id="ml-network" data-title="A network is sums and bends" data-where="Part 4: machine learning and AI, 4.3" data-sec="4" data-sub="2">
   <div class="slide__text">
@@ -237,7 +248,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">21</span>
+  <span class="slide__page" aria-hidden="true">22</span>
 </section>
 <section class="slide slide--scene" id="ai-lstm" data-title="It writes a word, then reads it back" data-where="Part 4: machine learning and AI, 4.4" data-sec="4" data-sub="3">
   <div class="slide__text">
@@ -248,7 +259,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">22</span>
+  <span class="slide__page" aria-hidden="true">23</span>
 </section>
 <section class="slide slide--scene" id="ai-asr" data-title="Every word gets a start and an end" data-where="Part 4: machine learning and AI, 4.5" data-sec="4" data-sub="4">
   <div class="slide__text">
@@ -259,7 +270,7 @@
     </div>
   </div>
   <div class="demo__panel well"><p class="asr__text" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">Whisper word timestamps · LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">23</span>
+  <span class="slide__page" aria-hidden="true">24</span>
 </section>
 <section class="slide slide--divider" id="p5" data-title="3D" data-where="Part 5: 3D" data-sec="5" data-sub="">
   <div class="slide__big" aria-hidden="true">5</div>
@@ -268,7 +279,7 @@
     <p class="slide__meta">Turn it, look inside</p>
     <ul><li>A mesh you can grab</li><li>Gaussian splats, one blob at a time</li><li>A radiance field, ray by ray</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">24</span>
+  <span class="slide__page" aria-hidden="true">25</span>
 </section>
 <section class="slide slide--scene" id="orbit" data-title="Grab it and turn it" data-where="Part 5: 3D, 5.1" data-sec="5" data-sub="0">
   <div class="slide__text">
@@ -279,7 +290,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">25</span>
+  <span class="slide__page" aria-hidden="true">26</span>
 </section>
 <section class="slide slide--scene" id="3d-splats" data-title="A shape made of soft blobs" data-where="Part 5: 3D, 5.2" data-sec="5" data-sub="1">
   <div class="slide__text">
@@ -290,7 +301,7 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">26</span>
+  <span class="slide__page" aria-hidden="true">27</span>
 </section>
 <section class="slide slide--scene" id="3d-nerf" data-title="A pixel is a sum along a ray" data-where="Part 5: 3D, 5.3" data-sec="5" data-sub="2">
   <div class="slide__text">
@@ -301,20 +312,20 @@
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">27</span>
+  <span class="slide__page" aria-hidden="true">28</span>
 </section>
 <section class="slide slide--text" id="summary" data-title="Show it, don&#x27;t describe it" data-where="Wrap-up" data-sec="6" data-sub="0">
   <h2>Show it, don't describe it</h2>
   <div class="recipe"><div><h3>Live</h3><p>A running scene beats a screenshot.</p></div><div><h3>Step</h3><p>A slider and Play walk through any process.</p></div><div><h3>Touch</h3><p>Let the audience drag, click and listen.</p></div></div>
-  <span class="slide__page" aria-hidden="true">28</span>
+  <span class="slide__page" aria-hidden="true">29</span>
 </section>
 <section class="slide slide--title" id="thanks" data-title="Thank you" data-where="Wrap-up" data-sec="6" data-sub="">
   <h1>Thank you</h1>
   <p class="lead">Questions?</p>
   <div class="slide__by"><p class="slide__speaker">Your Name</p><p>Your Organization</p></div>
-  <span class="slide__page" aria-hidden="true">29</span>
+  <span class="slide__page" aria-hidden="true">30</span>
 </section>
-  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Code</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">Signal</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Vision</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">AI</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">3D</a></li><li class="topnav__tab" data-sec="6"><a href="#summary">Wrap-up</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-walk">Walk</a></li><li class="topnav__tab" data-sub="1"><a href="#code-queens">Backtrack</a></li><li class="topnav__tab" data-sub="2"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#zoom">Zoom</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-segment">Segments</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-network">Network</a></li><li class="topnav__tab" data-sub="3"><a href="#ai-lstm">Predict</a></li><li class="topnav__tab" data-sub="4"><a href="#ai-asr">Align</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-nerf">NeRF</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#summary">Show it, don&#x27;t describe it</a></li></ol></div></nav>
+  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">Signal</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Vision</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">AI</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">3D</a></li><li class="topnav__tab" data-sec="6"><a href="#summary">Wrap-up</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="1"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="2"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="3"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#zoom">Zoom</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-segment">Segments</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-network">Network</a></li><li class="topnav__tab" data-sub="3"><a href="#ai-lstm">Predict</a></li><li class="topnav__tab" data-sub="4"><a href="#ai-asr">Align</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-nerf">NeRF</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#summary">Show it, don&#x27;t describe it</a></li></ol></div></nav>
   </main>
 
   
@@ -343,10 +354,11 @@
     <ol>
 <li><a href="#start"><span></span><span>vibe-presentation</span></a></li>
 <li><a href="#howto"><span></span><span>Drive it from the keyboard</span></a></li>
-<li class="menu__head"><a href="#p1"><span>1</span><span>Code visualization</span></a></li>
-<li><a href="#code-walk"><span>1.1</span><span>Step through the code</span></a></li>
+<li class="menu__head"><a href="#p1"><span>1</span><span>Algorithm</span></a></li>
+<li><a href="#code-walk"><span>1.1</span><span>One line at a time, round and round</span></a></li>
 <li><a href="#code-queens"><span>1.2</span><span>Dead end? Step back, try the next</span></a></li>
-<li><a href="#code-sort"><span>1.3</span><span>Each value slides left into place</span></a></li>
+<li><a href="#code-region"><span>1.3</span><span>Flood each island, keep the biggest</span></a></li>
+<li><a href="#code-sort"><span>1.4</span><span>Each value slides left into place</span></a></li>
 <li class="menu__head"><a href="#p2"><span>2</span><span>Signal processing</span></a></li>
 <li><a href="#sig-filter"><span>2.1</span><span>Cut the highs, the noise goes</span></a></li>
 <li><a href="#sig-conv"><span>2.2</span><span>Convolution is a sliding weighted sum</span></a></li>
@@ -373,7 +385,7 @@
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=14"></script>
-  <script type="module" src="js/scenes.js?v=14"></script>
+  <script type="module" src="js/deck.js?v=15"></script>
+  <script type="module" src="js/scenes.js?v=15"></script>
 </body>
 </html>
