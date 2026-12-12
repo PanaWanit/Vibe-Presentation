@@ -35,10 +35,11 @@ demo('ai-asr', ({ root, views, controls, readouts }) => {
   const dur = () => clipDur || (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : lastEnd + 0.2);
   const now = () => Math.max(0, Math.min(dur(), audio.currentTime || 0));
   const wordAt = (t) => words.findIndex((w) => t >= w.start && t < w.end);
+  const current = (t) => (audio.paused && t === 0 ? -1 : wordAt(t));   // at rest, before Play, no word is lit
 
   /* ---- transcript and readouts follow the playback time ---- */
   function mark() {
-    const t = now(), at = wordAt(t);
+    const t = now(), at = current(t);
     spans.forEach((s, i) => {
       s.classList.toggle('is-now', i === at);
       s.classList.toggle('is-past', i !== at && words[i].end <= t);
@@ -73,7 +74,7 @@ demo('ai-asr', ({ root, views, controls, readouts }) => {
   };
 
   const wave = view2D(views[0], (ctx, w, h) => {
-    const L = layout(w, h), t = now(), at = wordAt(t), font = ctx.font;
+    const L = layout(w, h), t = now(), at = current(t), font = ctx.font;
     const mid = (L.y0 + L.y1) / 2;
 
     // the word being spoken, as a column through the waveform

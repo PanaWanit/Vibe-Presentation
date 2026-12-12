@@ -1,9 +1,9 @@
 /* ai-asr slide: the transcript above the waveform; the word being spoken grows, turns bold and takes the accent colour */
 #ai-asr .demo__panel > audio { display: none; }
 #ai-asr .asr__text { margin: 0; max-width: none; padding: 1.25rem 1.5rem 1rem; font-size: 1.9rem; line-height: 1.6; text-align: center; color: var(--color-muted); border-bottom: 0.0625rem solid var(--color-rule); }
-/* each word is a one-cell grid holding its text and a hidden bold copy, so turning bold never moves its neighbours */
+/* each word is a small grid: its text, then a hidden zero-height bold copy that reserves the bold width, so turning bold never moves its neighbours */
 #ai-asr .asr__w { display: inline-grid; justify-items: center; cursor: pointer; border-radius: 0.3rem; padding: 0 0.12em; color: var(--color-muted); transform-origin: 50% 70%; transition: color 0.18s ease, transform 0.18s ease; }
-#ai-asr .asr__w::after { content: attr(data-w); grid-area: 1 / 1; font-weight: 700; visibility: hidden; height: 0; overflow: hidden; }
+#ai-asr .asr__w::after { content: attr(data-w); font-weight: 700; visibility: hidden; height: 0; overflow: hidden; }
 #ai-asr .asr__w:hover { background: var(--color-paper-2); }
 #ai-asr .asr__w.is-past { color: var(--color-ink); }
 #ai-asr .asr__w.is-now { color: var(--heat-4); font-weight: 700; transform: scale(1.15); }
