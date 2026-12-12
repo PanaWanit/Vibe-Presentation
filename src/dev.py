@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-WATCH = ['src', 'css', 'js', 'img']
+WATCH = ['src', 'css', 'js', 'img', 'audio']
 GENERATED = ('index.html', 'preview-', 'js/scenes')  # written by the build: never trigger a rebuild
 
 CLIENT = '''<script>

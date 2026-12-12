@@ -97,6 +97,12 @@
 .step__code--c .c-kw { color: var(--color-accent); }
 .step__code--c .c-fn { color: var(--heat-5); }
 .step__code--c .c-num { color: var(--heat-4); }
+.step__code--c .c-str { color: var(--heat-4); }
+/* code(src, hot=[...]): every line dimmed except the highlighted ones */
+.step__code--lines { max-width: none; padding-inline: 0; font-size: 0.82rem; line-height: 1.9; }
+.code__line { display: block; padding-inline: 0.75rem 1rem; border-left: 0.2rem solid transparent; opacity: 0.4; }
+.code__line.is-hot { opacity: 1; border-left-color: var(--color-accent); background: color-mix(in oklab, var(--color-accent) 14%, transparent); }
+.code__no { display: inline-block; width: 1.6em; margin-right: 0.9em; text-align: right; color: var(--color-muted); user-select: none; }
 .step .demo__try { font-size: var(--text-md); max-width: none; }
 .js .is-off { display: none !important; }
 .slide--fig { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; }

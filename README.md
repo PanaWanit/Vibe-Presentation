@@ -1,6 +1,8 @@
-# deck-template
+# vibe-presentation
 
-Interactive HTML slides generated from Python content files, with live Three.js / canvas scenes.
+A simple presentation website that does what normal slides can't: 3D objects the audience can turn, plots that
+react to a slider, and code that runs line by line as you step through it. Slides are generated from Python
+content files, with live Three.js / canvas scenes.
 Light and dark themes, locked 16:9 stage that scales to any screen, step-by-step reveals, section navigation along
 the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 
@@ -8,7 +10,9 @@ the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 |---|---|
 | ![Title slide](docs/start.png) | ![Slide with an SVG diagram](docs/pipeline.png) |
 | **Live scene: 2D plot with a slider** | **Live scene: 3D mesh you can orbit** |
-| ![Live scene with a quantization plot](docs/x-example-2.png) | ![Live scene with a 3D mesh](docs/x-example-3.png) |
+| ![Live scene with a quantization plot](docs/x-example-2.png) | ![Live scene with a 3D mesh](docs/orbit.png) |
+| **Code walk: highlighted lines run in the scene; a slider picks the step, Play runs all** | **Zoom: click or drag the red box on a random pattern** |
+| ![Code walk with step slider and play button](docs/code-walk.png) | ![Zoom scene: pattern on the left, enlarged box on the right](docs/zoom.png) |
 
 ## Controls
 
@@ -63,7 +67,7 @@ stay sharp, and 2D plots are redrawn as SVG. 3D (WebGL) views are the one except
 
     uv run src/dev.py             # http://localhost:8000, opens the browser
 
-Every save in `src/`, `css/`, `js/` or `img/` rebuilds the deck and reloads the page on the same slide.
+Every save in `src/`, `css/`, `js/`, `img/` or `audio/` rebuilds the deck and reloads the page on the same slide.
 A build error shows as a red banner in the page. `uv run src/dev.py 20` previews `content/20_*.py` alone.
 
 ## Build one file to present or share

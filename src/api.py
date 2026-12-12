@@ -19,7 +19,8 @@ step(head, body_html, show=None, controls=None, readouts=None, set=None, press=N
 hold(name) / hold()                                slides after hold('x') are kept aside as group x; hold() ends it
 place(name)                                        puts group x here, in the running order
 
-Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), c_code(src), by_theme(dark, light).
+Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), c_code(src), by_theme(dark, light),
+code(src, hot=[line numbers], lang='js') for a listing with highlighted lines (one per step walks through code).
 
 A scene slide keeps its panel on screen while the words on the left advance one step per key press.
 Each step may narrow what is visible so that it explains one thing:
@@ -66,6 +67,22 @@ def c_code(src):
         kind, text_ = m.lastgroup, _html.escape(m.group(0))
         out.append(text_ if kind == 'other' else f'<span class="c-{kind}">{text_}</span>')
     return '<pre class="step__code step__code--c">' + ''.join(out) + '</pre>'
+
+
+_JS_KW = 'const|let|var|new|function|return|for|if|else|import|from|export|true|false|null'
+
+
+def code(src, hot=(), lang='js'):
+    """A numbered listing with some lines lit: hot is the 1-based line numbers to highlight, the rest are dimmed.
+    Give each step of a scene the same src with a different hot to walk through code (src/content/30_part3.py).
+    lang: 'js' or 'c' (keyword set only)."""
+    kw = _JS_KW if lang == 'js' else 'int|float|void|return|for|if|else|const'
+    pat = _re.compile(rf"""(?P<com>//.*)|(?P<str>'[^']*'|"[^"]*")|(?P<kw>\b(?:{kw})\b)|(?P<fn>\b[A-Za-z_]\w*(?=\())|(?P<num>\b\d+\b)|(?P<other>[\s\S])""")
+    rows = []
+    for n, line in enumerate(src.split('\n'), 1):
+        toks = ''.join(_html.escape(m.group(0)) if m.lastgroup == 'other' else f'<span class="c-{m.lastgroup}">{_html.escape(m.group(0))}</span>' for m in pat.finditer(line))
+        rows.append(f'<span class="code__line{" is-hot" if n in hot else ""}"><span class="code__no">{n}</span>{toks or " "}</span>')
+    return '<pre class="step__code step__code--c step__code--lines">' + ''.join(rows) + '</pre>'
 
 
 def by_theme(dark, light):

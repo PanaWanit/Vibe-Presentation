@@ -1,7 +1,7 @@
 [project]
-name = "deck-template"
+name = "vibe-presentation"
 version = "0.1.0"
-description = "Interactive HTML slide deck generated from Python content files"
+description = "A simple presentation website that does what normal slides cannot: interactive 3D, live plots, code that runs step by step"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

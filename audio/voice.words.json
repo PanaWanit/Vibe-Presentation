@@ -1,0 +1,84 @@
+{
+ "source": "voice.mp3",
+ "model": "whisper-large-v3-turbo",
+ "words": [
+  {
+   "w": "This",
+   "start": 0.0,
+   "end": 0.5,
+   "p": 0.512
+  },
+  {
+   "w": "is",
+   "start": 0.5,
+   "end": 0.78,
+   "p": 0.971
+  },
+  {
+   "w": "a",
+   "start": 0.78,
+   "end": 0.9,
+   "p": 0.991
+  },
+  {
+   "w": "LibriVox",
+   "start": 0.9,
+   "end": 1.48,
+   "p": 0.968
+  },
+  {
+   "w": "recording.",
+   "start": 1.48,
+   "end": 2.0,
+   "p": 0.957
+  },
+  {
+   "w": "All",
+   "start": 2.3,
+   "end": 2.94,
+   "p": 0.999
+  },
+  {
+   "w": "LibriVox",
+   "start": 2.94,
+   "end": 3.52,
+   "p": 0.999
+  },
+  {
+   "w": "recordings",
+   "start": 3.52,
+   "end": 4.0,
+   "p": 1.0
+  },
+  {
+   "w": "are",
+   "start": 4.0,
+   "end": 4.36,
+   "p": 1.0
+  },
+  {
+   "w": "in",
+   "start": 4.36,
+   "end": 4.48,
+   "p": 1.0
+  },
+  {
+   "w": "the",
+   "start": 4.48,
+   "end": 4.58,
+   "p": 1.0
+  },
+  {
+   "w": "public",
+   "start": 4.58,
+   "end": 4.86,
+   "p": 0.993
+  },
+  {
+   "w": "domain.",
+   "start": 4.86,
+   "end": 5.18,
+   "p": 1.0
+  }
+ ]
+}

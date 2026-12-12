@@ -12,8 +12,8 @@ uv run src/build.py --single   # also pack everything into dist/<SLUG>.html (one
 uv run src/pdf.py               # vector PDF, one page per step -> dist/<SLUG>.pdf (headless Chrome)
 ```
 
-- `src/dev.py` watches `src/ css/ js/ img/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
-- `index.html` must be served over http (ES modules are blocked on `file://`); the `--single` file is the exception: `src/bundle.py` inlines CSS (resolving `@import`), images as data URIs, and every JS module as a data: URL in the import map, rewriting relative imports to `@deck/<path>` names. Any new module reached by `import` is picked up automatically. Keep imports static strings so the bundler can see them.
+- `src/dev.py` watches `src/ css/ js/ img/ audio/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
+- `index.html` must be served over http (ES modules are blocked on `file://`); the `--single` file is the exception: `src/bundle.py` inlines CSS (resolving `@import`), images and audio referenced from HTML (`<img>`, `<audio>`, `<source>` src) as data URIs, and every JS module as a data: URL in the import map, rewriting relative imports to `@deck/<path>` names. Any new module reached by `import` is picked up automatically. Keep imports static strings so the bundler can see them.
 - Always run scripts with `uv run` (never bare `python3`). Standard library only; if a dependency is ever needed, add it with `uv add` so `pyproject.toml` and `uv.lock` stay the source of truth.
 
 Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list, F full screen, A aspect lock, H bar pin/auto-hide, P export PDF, T theme (full table in README.md; keep it in sync with the keydown handler in js/deck.js). Light theme by default; switch it in the ☰ menu or with T (reloads the page).
@@ -28,7 +28,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 - `js/core.js`: scene library (view3D, view2D, plot, slider, segmented, checkbox, button, stat, legend, theme colours, sample meshes).
 - `js/deck.js`: navigation, steps, timer, theme switch.
 - `css/tokens.css`: every colour and font (dark values); `css/slides.css` top: light-theme overrides. `css/site.css` + `css/base.css`: layout and controls. Per-slide styles go in `css/extra/*.css` (linked automatically), never in the shared files.
-- `img/`: logos.
+- `img/`: logos and images; `audio/`: sound clips. Scenes get media from an `<img>` / `<audio>` in their panel markup (read it from the DOM, never `fetch()` a project path), so the single-file build inlines it. Record source and licence of each asset in the folder's `NOTICE.md`; only public-domain / permissively licensed media.
 
 ## Locked aspect ratio (scaling rules)
 
@@ -46,6 +46,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 
 - `title`, `divider` (section opener, sets the bottom-bar label), `section` (label only)
 - `text(..., fig=svg)`: few words left, figure right; `fig_wide=True` gives the figure more room
+- `code(src, hot=[...])` inside a `step(...)`: a listing with highlighted lines. For code on the left that drives the scene on the right, see `src/content/30_code.py` and `js/extra/30_code.js`: one slide, a `Step` slider and a `Play all` button in the panel; the scene lights the lines (`.code__line.is-hot`) and derives its whole state from the slider value.
 - `scene(...)`: live panel on the right, words on the left advance one `step` per key press; each step can narrow views/controls/readouts, preset values, press buttons, or go `wide`
 
 ## Content rules (follow these when writing slides)

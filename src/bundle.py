@@ -6,7 +6,7 @@
 
 The result opens by double-click (file://), no server needed:
   - stylesheets (with their @imports) become <style> blocks
-  - images referenced from HTML become data: URIs
+  - images and audio referenced from HTML (<img>, <audio>, <source> src) become data: URIs
   - every JS module (deck, scenes, core, three.js) becomes a data: URL in the import map, and
     relative imports are rewritten to import-map names, so modules resolve without a server
 Web fonts still load from the internet when available; offline, the system fallbacks in
@@ -108,7 +108,7 @@ def main():
     def img(mm):
         p = local(mm.group(2), ROOT)
         return f'{mm.group(1)}"{data_uri(p)}"' if p else mm.group(0)
-    page = re.sub(r'(<img\b[^>]*?\bsrc=)"([^"]+)"', img, page)
+    page = re.sub(r'(<(?:img|audio|source)\b[^>]*?\bsrc=)"([^"]+)"', img, page)  # images and audio clips
 
     def script(mm):
         p = local(mm.group(1), ROOT)

@@ -1,7 +1,7 @@
 """Deck-wide settings. Edit these first when starting a new talk."""
 
-TITLE = 'Talk Title'                     # <title> of the page; also shown after each slide title in the tab
-DESCRIPTION = 'Interactive slides for a talk.'
+TITLE = 'vibe-presentation'                 # <title> of the page; also shown after each slide title in the tab
+DESCRIPTION = 'A simple presentation website that does what normal slides cannot: interactive 3D, live plots, code that runs step by step.'
 SHORT = 'talk slides'                    # tab suffix: "<slide title> — <SHORT>"
 LANG = 'en'
 SLUG = 'talk'                            # single-file build goes to dist/<SLUG>.html
