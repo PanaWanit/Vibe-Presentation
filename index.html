@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=20">
-  <link rel="stylesheet" href="css/slides.css?v=20">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=20">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=20">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=20">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=20">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=20">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=20">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=20">
-  <link rel="stylesheet" href="css/extra/66_asr.css?v=20">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=20">
+  <link rel="stylesheet" href="css/site.css?v=21">
+  <link rel="stylesheet" href="css/slides.css?v=21">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=21">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=21">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=21">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=21">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=21">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=21">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=21">
+  <link rel="stylesheet" href="css/extra/66_asr.css?v=21">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=21">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -105,7 +105,7 @@
     <span class="slide__num">2.1</span>
     <h2>Cut the highs, the noise goes</h2>
     <div class="steps">
-      <div class="step" data-set='{"Pass": "Low", "Cutoff": 14}'><ul><li>Two tones buried in noise</li><li>Slide the cutoff: <b>noise drops</b></li><li>Band mode keeps one tone</li></ul></div>
+      <div class="step" data-set='{"Pass": "Low", "Cutoff": 30}'><ul><li>Two tones buried in noise</li><li>Slide the cutoff: <b>noise drops</b></li><li>Band mode keeps one tone</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
@@ -399,7 +399,7 @@
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=20"></script>
-  <script type="module" src="js/scenes.js?v=20"></script>
+  <script type="module" src="js/deck.js?v=21"></script>
+  <script type="module" src="js/scenes.js?v=21"></script>
 </body>
 </html>
