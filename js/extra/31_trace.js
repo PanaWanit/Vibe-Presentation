@@ -335,10 +335,13 @@ demo('code-region', ({ root, views, controls, readouts }) => {
       ctx.strokeRect(x0 + e.c * cell + 1.5, y0 + e.r * cell + 1.5, cell - 3, cell - 3);
       ctx.setLineDash([]);
     }
+    // the count a call returns: a paper disc with an accent ring in the cell's lower right, apart from the black path dots
     if (e.kind === 'back' || e.kind === 'keep') {
-      ctx.fillStyle = css(e.kind === 'back' ? '--color-accent-ink' : '--color-ink');
-      ctx.font = `600 ${cell * 0.36}px ${mono()}`;
-      ctx.fillText(String(e.n), cx(e.c), cy(e.r));
+      const rad = cell * 0.2, nx = x0 + (e.c + 1) * cell - rad - 5, ny = y0 + (e.r + 1) * cell - rad - 5;
+      ctx.fillStyle = css('--color-paper'); ctx.strokeStyle = css('--color-accent'); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(nx, ny, rad, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = css('--color-accent'); ctx.font = `700 ${rad * 1.1}px ${mono()}`;
+      ctx.fillText(String(e.n), nx, ny + 1);
     }
   }, { label: 'The map: water, land, the island being flooded, the recursion path and each counted island by number' });
 
