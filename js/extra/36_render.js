@@ -578,7 +578,7 @@ demo('3d-pipe-vertex', ({ root, views, controls, readouts }) => {
 /* 3. rasterisation: edge functions and barycentric weights            */
 /* ================================================================== */
 const GW = 18, GH = 20;
-const CORNER_TOKENS = ['--heat-6', '--heat-4', '--heat-2'];
+const CORNER_TOKENS = ['--channel-r', '--channel-g', '--channel-b'];   // v0 red, v1 green, v2 blue
 demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
   // corners sit on quarter pixels: the working shown on the right then gives exactly the number beside it
   const tri = [[2.5, 2.25], [15.75, 6.5], [6.25, 17.5]], depth = [0.2, 0.55, 0.9], QUARTER = 4;
@@ -652,70 +652,55 @@ demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
       ctx.font = `600 12px ${sans()}`;
       const tw = ctx.measureText(text).width + 8;
       ctx.fillStyle = css('--color-paper-2', 0.9); ctx.fillRect(lx - tw / 2, ly - 11, tw, 15);
-      label(ctx, text, lx, ly, { color: ink, size: 12, weight: 600, align: 'center' });
+      label(ctx, text, lx, ly, { color: css(CORNER_TOKENS[k]), size: 12, weight: 600, align: 'center' });
     });
   }, { label: `One triangle on ${GW} × ${GH} pixels`, aria: 'A triangle on a coarse pixel grid; pixel centres inside it become fragments' });
 
-  const right = canvasView(views[1], (ctx, w, h) => {
-    const cur = tests[step - 1], ink = css('--color-ink'), ink2 = css('--color-ink-2');
-    if (!cur) { label(ctx, 'Press Play all, or click a pixel', 14, 52, { color: ink, size: 14, weight: 600 }); return; }
-    const px = cur.i + 0.5, py = cur.j + 0.5, small = { color: ink2, size: 10.5, font: mono() };
-    label(ctx, `Pixel (${cur.i}, ${cur.j}), centre p = (${num(px)}, ${num(py)})`, 14, 50, { color: ink, size: 15, weight: 600 });
-    label(ctx, 'Edge function of edge a → b: which side is p on?', 14, 68, { size: 11.5 });
-    label(ctx, 'E = (bx − ax)(py − ay) − (by − ay)(px − ax)', 14, 84, { color: ink, size: 11.5, font: mono() });
-    // the bars give way first when the view is short; every line of working keeps its size
-    const emax = 2 * area(), bx = 150, bw = w - bx - 70, zero = bx + bw * 0.25, rb = Math.max(6, Math.min(18, (h - 372) / 4));
-    let y = 94;
-    cur.e.forEach((e, k) => {
-      const ok = e > 0 || (e === 0 && cur.inside), [ia, ib] = ends(k), a = tri[ia], b = tri[ib];
-      label(ctx, `E${k}`, 14, y + rb / 2 + 4, { color: ink, size: 12.5, weight: 600, font: mono() });
-      label(ctx, `edge v${ia} → v${ib}`, 44, y + rb / 2 + 4, { size: 11.5 });
-      ctx.fillStyle = css('--color-paper-3'); ctx.fillRect(bx, y, bw, rb);
-      const len = Math.max(-bw * 0.25, Math.min(bw * 0.75, (e / emax) * bw * 0.75));
-      ctx.fillStyle = ok ? css(CORNER_TOKENS[k]) : css('--color-error'); ctx.fillRect(Math.min(zero, zero + len), y, Math.abs(len), rb);
-      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(zero, y - 2); ctx.lineTo(zero, y + rb + 2); ctx.stroke();
-      label(ctx, signed(e, 2), w - 14, y + rb / 2 + 4, { color: ok ? ink : css('--color-error'), size: 12, font: mono(), align: 'right' });
-      label(ctx, `= (${num(b[0])} − ${num(a[0])})(${num(py)} − ${num(a[1])}) − (${num(b[1])} − ${num(a[1])})(${num(px)} − ${num(a[0])})`, 44, y + rb + 14, small);
-      y += rb + 25;
-    });
+  // The working is HTML laid over an empty view, not canvas text: it can be selected and copied. Every number that
+  // comes from a corner carries that corner's colour; the pixel centre p is bold ink.
+  canvasView(views[1], () => {}, { label: 'The pixel under test', aria: 'The working for the current pixel, as text beside this canvas' });
+  const work = document.createElement('div');
+  work.className = 'px-work';
+  views[1].appendChild(work);
+  const V = (k, text) => `<span class="px-v${k}">${text}</span>`, P = (text) => `<span class="px-p">${text}</span>`;
+  const sym = (letter, index) => `${letter}<sub>${index}</sub>`;
+  function paintWork() {
+    const cur = tests[step - 1];
+    if (!cur) { work.innerHTML = '<p class="px-head">Press Play all, or click a pixel</p>'; return; }
+    const px = cur.i + 0.5, py = cur.j + 0.5, emax = 2 * area();
+    const rows = cur.e.map((e, k) => {
+      const [ia, ib] = ends(k), a = tri[ia], b = tri[ib];
+      const len = Math.max(-25, Math.min(75, (e / emax) * 75));
+      return `<div class="px-row"><b>E${sym('', k)}</b><span class="px-edge">edge ${V(ia, `v${ia}`)} → ${V(ib, `v${ib}`)}</span>`
+        + `<span class="px-bar"><i class="px-bg${k}" style="left:${fmt(Math.min(25, 25 + len), 2)}%;width:${fmt(Math.abs(len), 2)}%"></i></span>`
+        + `<b class="px-val${e < 0 ? ' is-neg' : ''}">${signed(e, 2)}</b>`
+        + `<code>= (${V(ib, sym('x', ib))} − ${V(ia, sym('x', ia))})(${P(sym('p', 'y'))} − ${V(ia, sym('y', ia))}) − (${V(ib, sym('y', ib))} − ${V(ia, sym('y', ia))})(${P(sym('p', 'x'))} − ${V(ia, sym('x', ia))})</code>`
+        + `<code>= (${V(ib, num(b[0]))} − ${V(ia, num(a[0]))})(${P(num(py))} − ${V(ia, num(a[1]))}) − (${V(ib, num(b[1]))} − ${V(ia, num(a[1]))})(${P(num(px))} − ${V(ia, num(a[0]))})</code></div>`;
+    }).join('');
     const onEdge = cur.e.some((e) => e === 0);
-    label(ctx, cur.inside ? `All three ≥ 0: inside${onEdge ? ' (on an edge: top-left rule)' : ''}, make a fragment` : 'One is negative: outside, nothing happens', 14, y + 12, { color: cur.inside ? ink : css('--color-error'), size: 13, weight: 600 });
-    y += 40;
-    if (!cur.inside) return;
-    const sum = cur.e[0] + cur.e[1] + cur.e[2], full = w - 28;
-    label(ctx, `Weights λk = Ek ÷ (E0 + E1 + E2); the sum is ${num(sum)}, twice the area`, 14, y, { size: 11.5 });
-    y += 7;
-    let x = 14;
-    cur.l.forEach((l, k) => {
-      ctx.fillStyle = css(CORNER_TOKENS[k]); ctx.fillRect(x, y, full * l, rb);
-      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.strokeRect(x, y, full * l, rb);
-      x += full * l;
-    });
-    y += rb + 14;
-    cur.l.forEach((l, k) => {
-      label(ctx, `λ${k} = ${num(cur.e[k])} ÷ ${num(sum)}`, 14 + (full / 3) * k, y, { color: ink2, size: 11, font: mono() });
-      label(ctx, `= ${fmt(l, 3)}`, 14 + (full / 3) * k + 22, y + 13, { color: ink, size: 11, font: mono() });
-    });
-    y += 41;
-    label(ctx, 'Colour c = λ0·c0 + λ1·c1 + λ2·c2 in linear light; the sRGB curve gives the byte', 14, y, { size: 11.5 });
-    y += 8;
-    const sw = 40;
-    ctx.fillStyle = rgbStr(cur.rgb); ctx.fillRect(14, y, sw, sw); ctx.strokeStyle = ink; ctx.strokeRect(14, y, sw, sw);
-    ['R', 'G', 'B'].forEach((name, ch) => {
-      const lin = cur.l[0] * cornerLin[0][ch] + cur.l[1] * cornerLin[1][ch] + cur.l[2] * cornerLin[2][ch];
-      label(ctx, `${name} = ${cur.l.map((l, k) => `${fmt(l, 3)}·${fmt(cornerLin[k][ch], 3)}`).join(' + ')} = ${fmt(lin, 3)} → ${cur.rgb[ch]}`, 24 + sw, y + 11 + ch * 14, small);
-    });
-    y += sw + 14;
-    label(ctx, 'byte = round(255·(1.055·c^(1/2.4) − 0.055)), or 255·12.92·c when c ≤ 0.0031', 14, y, small);
-    y += 24;
-    label(ctx, `depth = ${cur.l.map((l, k) => `${fmt(l, 3)}·${fmt(depth[k], 2)}`).join(' + ')} = ${fmt(cur.z, 3)}`, 14, y, { color: ink2, size: 11, font: mono() });
-    if (y + 34 < h - 24) {
-      label(ctx, 'In 3D each colour weight is also divided by its corner\'s w', 14, h - 24, { size: 11 });
-      label(ctx, '(perspective-correct); in this flat example every w is 1', 14, h - 9, { size: 11 });
+    let html = `<p class="px-head">Pixel (${cur.i}, ${cur.j}), centre ${P(`p = (${sym('p', 'x')}, ${sym('p', 'y')}) = (${num(px)}, ${num(py)})`)}</p>`
+      + `<p>Corners ${[0, 1, 2].map((k) => V(k, `v${k} = (${sym('x', k)}, ${sym('y', k)}) = (${num(tri[k][0])}, ${num(tri[k][1])})`)).join(', ')}</p>`
+      + '<p>Edge function E: positive when p is on the inner side of that edge</p>' + rows
+      + `<p class="px-verdict${cur.inside ? '' : ' is-out'}">${cur.inside ? `All three ≥ 0: inside${onEdge ? ' (on an edge: top-left rule)' : ''}, make a fragment` : 'One is negative: outside, nothing happens'}</p>`;
+    if (cur.inside) {
+      const sum = cur.e[0] + cur.e[1] + cur.e[2], lam = (k) => V(k, fmt(cur.l[k], 3));
+      html += `<p>Weights ${sym('λ', 'k')} = ${sym('E', 'k')} ÷ (${sym('E', 0)} + ${sym('E', 1)} + ${sym('E', 2)}); the sum is ${num(sum)}, twice the area</p>`
+        + `<div class="px-share">${cur.l.map((l, k) => `<i class="px-bg${k}" style="width:${fmt(l * 100, 2)}%"></i>`).join('')}</div>`
+        + `<div class="px-thirds">${cur.l.map((l, k) => `<code>${V(k, sym('λ', k))} = ${num(cur.e[k])} ÷ ${num(sum)} = ${lam(k)}</code>`).join('')}</div>`
+        + `<p>Colour c = ${[0, 1, 2].map((k) => `${V(k, sym('λ', k))}·${V(k, sym('c', k))}`).join(' + ')}, each channel in linear light</p>`
+        + `<div class="px-colour"><i style="background:${rgbStr(cur.rgb)}"></i><div>${['R', 'G', 'B'].map((name, ch) => {
+          const lin = cur.l[0] * cornerLin[0][ch] + cur.l[1] * cornerLin[1][ch] + cur.l[2] * cornerLin[2][ch];
+          return `<code>${name} = ${[0, 1, 2].map((k) => `${lam(k)}·${V(k, fmt(cornerLin[k][ch], 3))}`).join(' + ')} = ${fmt(lin, 3)} → ${cur.rgb[ch]}</code>`;
+        }).join('')}</div></div>`
+        + '<code>byte = round(255·(1.055·c^(1/2.4) − 0.055))</code><code>    (or 255·12.92·c when c ≤ 0.0031)</code>'
+        + `<code class="px-depth">depth = ${[0, 1, 2].map((k) => `${V(k, sym('λ', k))}·${V(k, sym('z', k))}`).join(' + ')}</code>`
+        + `<code>      = ${[0, 1, 2].map((k) => `${lam(k)}·${V(k, fmt(depth[k], 2))}`).join(' + ')} = ${fmt(cur.z, 3)}</code>`
+        + '<p class="px-note">In 3D each colour weight is also divided by its corner\'s w (perspective-correct); in this flat example every w is 1</p>';
     }
-  }, { label: 'The pixel under test', aria: 'The three edge functions of the current pixel worked out with its numbers, then its barycentric weights and the blended colour and depth' });
+    work.innerHTML = html;
+  }
 
-  const show = (v) => { step = v; readout(); left.redraw(); right.redraw(); };
+  const show = (v) => { step = v; readout(); left.redraw(); paintWork(); };
   compute();
   const firstGood = (() => { const k = tests.findIndex((t, i) => i > tests.length * 0.42 && t.inside && Math.min(...t.l) > 0.15); return (k < 0 ? tests.length - 1 : k) + 1; })();
   const pl = player(root, controls, { label: 'Pixel', min: 0, max: tests.length, value: firstGood, pace: 70, format: (v) => `${fmt(v, 0)} of ${fmt(tests.length, 0)}`, show });

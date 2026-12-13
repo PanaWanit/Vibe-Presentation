@@ -8,6 +8,7 @@
   --color-rule: oklch(22% 0.02 45 / 0.16);
   --color-accent: oklch(64% 0.2 45); --color-accent-ink: oklch(14% 0.02 40); --color-focus: oklch(56% 0.19 50);
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.13 150);
+  --channel-r: oklch(56% 0.22 27); --channel-g: oklch(56% 0.17 148); --channel-b: oklch(52% 0.19 258);
   --heat-0: oklch(98.5% 0.008 75); --heat-1: oklch(93% 0.05 92); --heat-2: oklch(86% 0.11 86); --heat-3: oklch(76% 0.16 72);
   --heat-4: oklch(65% 0.19 54); --heat-5: oklch(53% 0.17 46); --heat-6: oklch(33% 0.09 42);
   --shadow-card: 0 50px 90px -30px oklch(30% 0.02 40 / 0.25);
