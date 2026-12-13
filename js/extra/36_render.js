@@ -585,7 +585,10 @@ const CORNER_TOKENS = ['--channel-r', '--channel-g', '--channel-b'];   // v0 red
 demo('3d-pipe-edge', ({ views, controls, readouts }) => {
   const N = 12, SNAP = 4;                                   // a 12 x 12 patch of screen; points sit on quarter units
   const tri = [[2, 2.5], [10, 4.5], [4.5, 10.5]];           // clockwise on a y-down screen, as the rasteriser walks it
-  let p = [6.5, 5.5], whole = false, grab = -1, geo = { x: 0, y: 0, s: 1 };
+  let p = [6.5, 5.5], whole = false, tilt = false, grab = -1;
+  // S maps a point of the screen plane (and a height above it) to the picture; unS maps the pointer back onto the plane
+  let S = (q) => q, unS = (x, y) => [x, y];
+  const YAW = -24, PITCH = 36, LIFT = 5, TALLEST = 5;   // the tilted view; LIFT units of E draw as one unit of height
   const num = (v, d = 2) => signed(v, d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
   const V = (k, text) => `<span class="px-v${k}">${text}</span>`, P = (text) => `<span class="px-p">${text}</span>`;
   const sym = (letter, index) => `${letter}<sub>${index}</sub>`;
@@ -613,17 +616,36 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
   }
 
   const left = canvasView(views[0], (ctx, w, h) => {
-    const s = Math.min((w - 16) / N, (h - 60) / N), x0 = (w - s * N) / 2, y0 = 34 + (h - 60 - s * N) / 2;
-    geo = { x: x0, y: y0, s };
-    const S = (q) => [x0 + q[0] * s, y0 + q[1] * s], ink = css('--color-ink'), good = '--color-success', bad = '--color-error';
-    const box = [[0, 0], [N, 0], [N, N], [0, N]];
-    ctx.fillStyle = css('--color-paper-2'); ctx.fillRect(x0, y0, N * s, N * s);
+    const ink = css('--color-ink'), good = '--color-success', bad = '--color-error', box = [[0, 0], [N, 0], [N, N], [0, N]];
+    if (!tilt) {
+      const s = Math.min((w - 16) / N, (h - 60) / N), x0 = (w - s * N) / 2, y0 = 34 + (h - 60 - s * N) / 2;
+      S = (q) => [x0 + q[0] * s, y0 + q[1] * s];
+      unS = (x, y) => [(x - x0) / s, (y - y0) / s];
+    } else {   // the screen lies flat like a table, seen from the viewer's side: "up" is out of the screen, toward you
+      const see = observer(YAW, PITCH), k = Math.min(w - 16, h - 70) / (N * 1.25), cx = w / 2, cy = 34 + (h - 60) / 2;
+      S = (q, up = 0) => { const r = see([q[0] - N / 2, up, q[1] - N / 2]); return [cx + r[0] * k, cy - r[1] * k]; };
+      const o = S([0, 0]), ex = S([1, 0]), ey = S([0, 1]), m = [ex[0] - o[0], ey[0] - o[0], ex[1] - o[1], ey[1] - o[1]], det = m[0] * m[3] - m[1] * m[2];
+      unS = (x, y) => [(m[3] * (x - o[0]) - m[1] * (y - o[1])) / det, (m[0] * (y - o[1]) - m[2] * (x - o[0])) / det];
+    }
+    // u x w as an arrow through the screen. x right and y down make z = x cross y point INTO the screen, so a positive
+    // E goes in (down, below the table) and a negative E comes out toward the viewer (up).
+    const through = (k, text = false) => {
+      const e = E(k), from = tri[ends(k)[0]], up = -Math.max(-TALLEST, Math.min(TALLEST, e / LIFT)), tone = css(e >= 0 ? good : bad), tip = S(from, up);
+      if (!text) { arrow(ctx, S(from), tip, tone, 3); return; }
+      label(ctx, `${whole ? `E${k}` : 'u × w'} = ${num(E(k))}`, tip[0] + 9, tip[1] + (up < 0 ? 4 : 2), { color: tone, size: 12, weight: 700 });
+      label(ctx, e >= 0 ? 'into the screen' : 'out, toward you', tip[0] + 9, tip[1] + (up < 0 ? 18 : 16), { color: tone, size: 11 });
+    };
+    if (tilt) shown().filter((k) => E(k) >= 0).forEach((k) => through(k));          // these are behind the screen: drawn first, seen through it
+    polyPath(ctx, box.map((q) => S(q))); ctx.fillStyle = css('--color-paper-2', tilt ? 0.62 : 1); ctx.fill();
     // the right-hand side of every shown edge, tinted: where all three overlap is the triangle
     for (const k of shown()) {
       const [ia, ib] = ends(k), side = rightOf(box, tri[ia], tri[ib]);
-      if (side.length > 2) { polyPath(ctx, side.map(S)); ctx.fillStyle = css(good, whole ? 0.1 : 0.14); ctx.fill(); }
+      if (side.length > 2) { polyPath(ctx, side.map((q) => S(q))); ctx.fillStyle = css(good, whole ? 0.1 : 0.14); ctx.fill(); }
     }
-    gridLines(ctx, x0, y0, s, N, N, css('--color-muted', 0.25));
+    ctx.strokeStyle = css('--color-muted', 0.25); ctx.lineWidth = 0.5; ctx.beginPath();
+    for (let i = 0; i <= N; i++) { ctx.moveTo(...S([i, 0])); ctx.lineTo(...S([i, N])); ctx.moveTo(...S([0, i])); ctx.lineTo(...S([N, i])); }
+    ctx.stroke();
+    if (tilt) { const cx = S([N, 0]), cy = S([0, N]); label(ctx, 'x', cx[0] + 6, cx[1] + 4, { size: 12, weight: 600 }); label(ctx, 'y', cy[0] - 4, cy[1] + 15, { size: 12, weight: 600 }); }
     for (const k of shown()) {
       const [ia, ib] = ends(k), a = tri[ia], b = tri[ib], e = E(k), ux = b[0] - a[0], uy = b[1] - a[1], len2 = ux * ux + uy * uy;
       // the edge's whole line, dashed, clipped to the patch
@@ -633,7 +655,7 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
       // the distance from p to that line
       const t = ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / len2, foot = [a[0] + t * ux, a[1] + t * uy], tone = e >= 0 ? good : bad;
       if (!whole) {   // the triangle spanned by u and w: its area is |E| / 2
-        polyPath(ctx, [a, b, p].map(S)); ctx.fillStyle = css(tone, 0.2); ctx.fill();
+        polyPath(ctx, [a, b, p].map((q) => S(q))); ctx.fillStyle = css(tone, 0.2); ctx.fill();
         ctx.strokeStyle = css(tone, 0.7); ctx.lineWidth = 1; ctx.stroke();
       }
       ctx.setLineDash([3, 3]); ctx.strokeStyle = css(tone); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(...S(p)); ctx.lineTo(...S(foot)); ctx.stroke(); ctx.setLineDash([]);
@@ -652,12 +674,13 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
       if (!whole && k === 2) return;
       const c = S(q);
       ctx.beginPath(); ctx.arc(c[0], c[1], 7, 0, 2 * Math.PI); ctx.fillStyle = css(CORNER_TOKENS[k]); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.stroke();
-      label(ctx, `v${k} (${num(q[0])}, ${num(q[1])})`, Math.min(x0 + N * s - 40, Math.max(x0 + 40, c[0])), c[1] + (q[1] < cy ? -13 : 23), { color: css(CORNER_TOKENS[k]), size: 12, weight: 600, align: 'center' });
+      label(ctx, `v${k} (${num(q[0])}, ${num(q[1])})`, c[0], c[1] + (q[1] < cy ? -13 : 23), { color: css(CORNER_TOKENS[k]), size: 12, weight: 600, align: 'center' });
     });
     const c = S(p);
     ctx.beginPath(); ctx.arc(c[0], c[1], 6, 0, 2 * Math.PI); ctx.fillStyle = ink; ctx.fill(); ctx.strokeStyle = css('--color-paper'); ctx.lineWidth = 2; ctx.stroke();
     label(ctx, `p (${num(p[0])}, ${num(p[1])})`, c[0] + 11, c[1] + 17, { color: ink, size: 12.5, weight: 700 });
-    label(ctx, 'Green side: E > 0, the right of the arrow (screen y points down)', x0, y0 + N * s + 16, { size: 11.5 });
+    if (tilt) { shown().filter((k) => E(k) < 0).forEach((k) => through(k)); shown().forEach((k) => through(k, true)); }
+    label(ctx, tilt ? 'The screen laid flat. The cross product is an arrow through it: in for E > 0, out for E < 0' : 'Green side: E > 0, the right of the arrow (screen y points down)', 8, h - 8, { size: 11.5 });
   }, { label: 'Drag p, or a corner', aria: 'A point p and an edge; the cross product of the edge and the arrow to p is positive on the right-hand side' });
 
   canvasView(views[1], () => {}, { label: 'The same thing in numbers', aria: 'The working for the cross product, as text beside this canvas' });
@@ -683,6 +706,7 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
         + '<p class="px-gap">And |w|·sin θ is the distance d from p to the edge\'s line</p>'
         + `<code>d = E ÷ |u| = ${num(e)} ÷ ${fmt(lu, 2)} = ${num(e / lu)}</code>`
         + `<p class="px-verdict">${e > 0 ? 'E > 0: p is on the right of the edge' : e < 0 ? 'E < 0: p is on the left of the edge' : 'E = 0: p is exactly on the line'}</p>`
+        + '<p class="px-gap">In 3D, u × w = (0, 0, E): an arrow straight through the screen. E > 0 points <b>into</b> the screen, E < 0 comes <b>out</b> toward you (Picture: 3D)</p>'
         + '<p class="px-note">|E| is also twice the area of the shaded triangle v0 v1 p</p>';
     } else {
       const rows = [0, 1, 2].map((k) => {
@@ -697,6 +721,7 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
         + rows
         + `<p class="px-verdict">${inside ? 'All three ≥ 0: p is inside the triangle' : `${es.filter((e) => e < 0).length} of 3 negative: p is outside`}</p>`
         + '<p>A point outside is on the left of at least one edge, so one test fails</p>'
+        + '<p class="px-gap">In 3D (Picture: 3D): inside, all three cross products point <b>into</b> the screen; outside, at least one comes <b>out</b></p>'
         + '<p class="px-note">Next: run this test at the centre of every pixel</p>';
     }
   }
@@ -710,9 +735,10 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
   // two ready-made points: one inside, one left of edge v0 -> v1 (so the single-edge view goes negative too)
   const EXAMPLE = { Inside: [6.5, 5.5], Outside: [8.5, 2.5] };
   const example = segmented(controls, { label: 'Example point p', options: ['Inside', 'Outside'], value: 'Inside', onChange: (v) => { p = EXAMPLE[v].slice(); refresh(); } });
+  segmented(controls, { label: 'Picture', options: ['Flat', '3D'], value: 'Flat', onChange: (v) => { tilt = v === '3D'; refresh(); } });
   segmented(controls, { label: 'Test against', options: ['One edge', 'Whole triangle'], value: 'One edge', onChange: (v) => { whole = v === 'Whole triangle'; refresh(); } });
   left.onPointer(({ x, y, type, down }) => {
-    const q = [(x - geo.x) / geo.s, (y - geo.y) / geo.s], near = (c) => Math.hypot(c[0] - q[0], c[1] - q[1]) * geo.s < 16;
+    const q = unS(x, y), near = (c) => { const at = S(c); return Math.hypot(at[0] - x, at[1] - y) < 16; };
     const handles = [p, ...tri.filter((_, k) => whole || k < 2)];
     if (type === 'down') grab = handles.findIndex(near);
     if (type === 'up' || type === 'leave') grab = -1;
