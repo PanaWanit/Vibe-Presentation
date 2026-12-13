@@ -232,8 +232,23 @@ demo('opt-lp', ({ views, controls, readouts }) => {
     path(ctx, fr, walk.slice(0, k + 1).map((i) => poly[i]), { color: css('--heat-4'), width: 4 });
     for (const p of poly) dot(ctx, fr, p[0], p[1], { r: 4.5, color: css('--color-ink-2') });
     walk.slice(0, k).forEach((i) => dot(ctx, fr, poly[i][0], poly[i][1], { r: 5.5, color: css('--heat-4') }));
-    dot(ctx, fr, cur[0], cur[1], { r: 8, color: css('--heat-4') });
-    if (done) { ctx.save(); ctx.strokeStyle = css('--heat-4'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fr.X(cur[0]), fr.Y(cur[1]), 13, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    const win = done ? css('--color-success') : css('--heat-4');   // the optimum turns green once no neighbour improves
+    dot(ctx, fr, cur[0], cur[1], { r: done ? 10 : 8, color: win });
+    if (done) { ctx.save(); ctx.strokeStyle = win; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(fr.X(cur[0]), fr.Y(cur[1]), 16, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    // c·x at every corner, pushed outward from the centre so it sits outside the region
+    const font = getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    poly.forEach((p, i) => {
+      const v = val(p), dx = p[0] - cen[0], dy = p[1] - cen[1], d = Math.hypot(dx, dy) || 1, isCur = i === walk[k];
+      const tx = fr.X(p[0]) + (dx / d) * 30, ty = fr.Y(p[1]) - (dy / d) * 22;
+      const text = (done && isCur ? 'max ' : '') + fmt(Math.abs(v) < 5e-3 ? 0 : v, 2);
+      ctx.font = `${isCur ? 'bold ' : ''}${done && isCur ? 15 : 13}px ${font}`;
+      const m = ctx.measureText(text).width;
+      ctx.save(); ctx.fillStyle = done && isCur ? win : css('--color-paper', 0.85);
+      ctx.fillRect(tx - m / 2 - 5, ty - 10, m + 10, 20); ctx.restore();
+      ctx.fillStyle = done && isCur ? css('--color-paper') : isCur ? css('--color-ink') : css('--color-muted');
+      ctx.fillText(text, tx, ty);
+    });
     // c as an arrow from the centre of the region; drag anywhere to turn it
     const R = 0.85, ax = fr.X(cen[0]), ay = fr.Y(cen[1]), bx = fr.X(cen[0] + R * c[0]), by = fr.Y(cen[1] + R * c[1]);
     arrow(ctx, ax, ay, bx, by, { color: css('--color-ink'), width: 2.5, head: 12 });
@@ -245,7 +260,7 @@ demo('opt-lp', ({ views, controls, readouts }) => {
     // axes labels
     ctx.font = `12px ${getComputedStyle(document.body).fontFamily}`; ctx.fillStyle = css('--color-muted');
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    const msg = `c·x = ${fmt(Math.abs(val(cur)) < 5e-3 ? 0 : val(cur), 2)} at (${fmt(cur[0], 2)}, ${fmt(cur[1], 2)})`;
+    const msg = `${done ? 'Done, no neighbour is higher: ' : ''}c·x = ${fmt(Math.abs(val(cur)) < 5e-3 ? 0 : val(cur), 2)} at (${fmt(cur[0], 2)}, ${fmt(cur[1], 2)})`;
     plate(ctx, msg, 12, h - 10);
     ctx.fillStyle = css('--color-muted'); ctx.fillText(msg, 12, h - 10);
   }, { label: 'Drag to turn c; dashed line: equal c·x through the corner' });
