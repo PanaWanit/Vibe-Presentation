@@ -16,7 +16,7 @@ the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 | **Vision: k-means segmentation of a photo** | **ML: SVM with a kernel you can swap** |
 | ![Photo with cluster overlay and label mask](docs/cv-segment.png) | ![RBF decision boundary on circles data](docs/ml-kernel.png) |
 | **NLP: LSTM predicts the next word and reads it back** | **Speech: word timestamps light up as the voice plays** |
-| ![Unrolled LSTM cells with odds charts](docs/ai-lstm.png) | ![Karaoke transcript over a waveform](docs/ai-asr.png) |
+| ![Next-word loop: text, model, odds, pick fed back](docs/ai-lstm.png) | ![Transcript over a spectrogram with word and phoneme tiers](docs/ai-asr.png) |
 | **3D: Gaussian splats with a mock training curve** | **3D: toy radiance field rendered ray by ray** |
 | ![Knot made of soft splats beside a loss curve](docs/3d-splats.png) | ![Camera rays through blobs and the rendered image](docs/3d-nerf.png) |
 
