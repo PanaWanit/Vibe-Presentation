@@ -15,6 +15,6 @@ scene('cv-diff-one', '6.5', 'Generation is a walk from noise to data',
 
 scene('cv-diff-many', '6.6', 'Move every sample, and noise becomes the data',
       step('', ul('Same noise points, real sampler steps in both',
-                  'Arrows: mean step from the <b>exact denoiser</b> (toy target)',
-                  'Too few sampler steps miss the data')),
+                  'Arrows: mean step of an ideal model, not trained',
+                  'Few steps miss, unless <b>OT pairs</b> straighten paths')),
       panel=PANEL_2)

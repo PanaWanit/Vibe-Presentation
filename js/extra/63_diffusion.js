@@ -1,7 +1,8 @@
 // Part 6, last topic: diffusion and flow matching, from noise to data.
 //   cv-diff-one   one sample: a dot walks from a Normal draw to a data point, and the image it stands for is
 //                 computed per pixel with the same schedule (img/astronaut.jpg, credit in img/NOTICE.md)
-//   cv-diff-many  many samples moved together through the exact field of a 2D toy target, diffusion beside flow matching
+//   cv-diff-many  many samples moved together through the exact field of a 2D toy target, diffusion beside flow matching;
+//                 the flow side can switch to optimal-transport pairs (model in 63_flow_ot.js)
 //
 // One piece of maths serves both: every method here writes a noisy point as
 //     x_t = a(t) * data + b(t) * noise          t = 0 is pure noise, t = 1 is data
@@ -14,6 +15,7 @@
 // The photo is drawn with drawImage, so those views go into the PDF export as images, not vectors.
 import { demo, view2D, slider, segmented, button, stat, css, fmt, fmtInt, mulberry32, gaussian } from '../core.js';
 import { tex, prose, copyAsTex } from '../tex.js';
+import { makePairs, pairModel } from './63_flow_ot.js';
 
 const N = 256, NN = N * N, CH = NN * 3;
 const TAU = Math.PI * 2;
@@ -27,6 +29,7 @@ const METHODS = {
   ddpm: { schedule: 'vp', random: true, name: 'Diffusion (DDPM)' },
   ddim: { schedule: 'vp', random: false, name: 'Diffusion (DDIM)' },
   flow: { schedule: 'flow', random: false, name: 'Flow matching' },
+  flowot: { schedule: 'flow', random: false, pairs: true, name: 'Flow matching, OT pairs' },
 };
 /**
  * DDPM only: the chain starts at a small positive alpha-bar (angle VP_FLOOR, alpha-bar = sin^2 = 0.006), as real DDPM
@@ -114,9 +117,33 @@ function onData(x, y) {
   }
   return density(x, y) >= onDataLevel;
 }
+/**
+ * Flow matching trained on OT pairs. The exact field above is the limit of random (independent) pairing; for OT
+ * pairing there is no closed form, so the model is built from OT_M sampled pairs, matched exactly by least total
+ * squared distance, with Gaussian width OT_H standing in for the network (see 63_flow_ot.js). Built once, on first use;
+ * "New noise" moves fresh points through it, never the training pairs themselves.
+ * Measured (node, 1000 fresh draws): random pairs bend (path length / chord about 2.3), OT pairs stay straight (1.01);
+ * OT lands about 90 % in the data region from 1 or 2 Euler steps, where the exact random-pair field needs about 5.
+ */
+const OT_M = 500, OT_H = 0.1;
+let otModel_ = null;
+function otModel() {
+  if (!otModel_) {
+    const noise = normalPoints(OT_M, 515), data = new Float64Array(OT_M * 2), rng = mulberry32(616);
+    for (let i = 0; i < OT_M; i++) { const p = drawTarget(rng); data[i * 2] = p[0]; data[i * 2 + 1] = p[1]; }
+    otModel_ = pairModel(makePairs(noise, data, 'ot'), OT_H);
+  }
+  return otModel_;
+}
 const tmp4 = new Float64Array(4);
 /** The mean of one sampler step from (x, y) at step k of n (what the arrows show; DDPM adds sd * noise on top). */
 function stepMean(method, x, y, k, n, out) {
+  if (METHODS[method].pairs) {
+    // one Euler step of the pair model's field
+    otModel().field(x, y, k / n, tmp4);
+    out[0] = x + tmp4[0] / n; out[1] = y + tmp4[1] / n; out[2] = 0;
+    return out;
+  }
   const [a, b] = level(method, k, n), [a2, b2] = level(method, k + 1, n);
   denoise(x, y, a, b, tmp4);
   if (METHODS[method].random) {
@@ -474,9 +501,9 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
 /* ---- 5.6 many samples through the exact field ---- */
 demo('cv-diff-many', ({ root, views, controls, readouts }) => {
   const MANY = 1000;
-  let count = 50, steps = 50, k = steps, sampler = 'ddim', seed = 1;
+  let count = 50, steps = 50, k = steps, sampler = 'ddim', pairing = 'random', seed = 1;
   let x0 = null, runs = { left: null, right: null };
-  const methodOf = (which) => (which === 'left' ? sampler : 'flow');
+  const methodOf = (which) => (which === 'left' ? sampler : pairing === 'ot' ? 'flowot' : 'flow');
 
   const sOnL = stat(readouts, { label: 'Diffusion now: in 99 % data region' });
   const sOnR = stat(readouts, { label: 'Flow now: in 99 % data region' });
@@ -497,19 +524,22 @@ demo('cv-diff-many', ({ root, views, controls, readouts }) => {
 
   function rebuild() {
     x0 = normalPoints(count, seed * 101 + 3);
-    runs = { left: simulate(sampler, x0, steps, seed * 17 + 1), right: simulate('flow', x0, steps, seed * 17 + 2) };
+    runs = { left: simulate(sampler, x0, steps, seed * 17 + 1), right: simulate(methodOf('right'), x0, steps, seed * 17 + 2) };
   }
   const BINS = 30, GRID = 40, mean3 = new Float64Array(3);
   function draw(which) {
     return (ctx, w, h) => {
       const frames = runs[which]; if (!frames) return;
-      const method = methodOf(which), [a, b] = level(method, k, steps), pts = frames[k], strip = 44;
+      const method = methodOf(which), [a, b] = level(method, k, steps), pts = frames[k], strip = 44, t = k / steps;
+      // density of p_t: exact for the closed-form fields; for OT pairs, the density the pair model moves
+      const pairs = METHODS[method].pairs, dens = pairs ? (x, y) => otModel().density(x, y, t) : (x, y) => density(x, y, a, b);
+      const margX = pairs ? (x) => otModel().marginalX(x, t) : (x) => marginalX(x, a, b);
       const m = planeMap(8, 40 + strip + 4, w - 16, h - 40 - strip - 4 - 42, 3.1, 2.3);
       // exact density of p_t, each frame scaled to its own peak
       const cw = m.width / GRID, rows = Math.round(m.height / cw), vals = new Float64Array(GRID * rows);
       let peak = 0;
       for (let j = 0; j < rows; j++) for (let i = 0; i < GRID; i++) {
-        const v = density(-m.X + ((i + 0.5) / GRID) * 2 * m.X, m.Y - ((j + 0.5) / rows) * 2 * m.Y, a, b);
+        const v = dens(-m.X + ((i + 0.5) / GRID) * 2 * m.X, m.Y - ((j + 0.5) / rows) * 2 * m.Y);
         vals[j * GRID + i] = v; if (v > peak) peak = v;
       }
       const ch = m.height / rows;
@@ -560,7 +590,7 @@ demo('cv-diff-many', ({ root, views, controls, readouts }) => {
       for (let i = 0; i < n; i++) { const bin = Math.floor(((pts[i * 2] + m.X) / (2 * m.X)) * BINS); if (bin >= 0 && bin < BINS) counts[bin]++; }
       const curve = [];
       let top = 0;
-      for (let i = 0; i <= 90; i++) { const x = -m.X + (i / 90) * 2 * m.X, v = marginalX(x, a, b); curve.push([x, v]); if (v > top) top = v; }
+      for (let i = 0; i <= 90; i++) { const x = -m.X + (i / 90) * 2 * m.X, v = margX(x); curve.push([x, v]); if (v > top) top = v; }
       top *= 1.7;
       ctx.fillStyle = css('--color-accent', 0.55);
       for (let i = 0; i < BINS; i++) {
@@ -574,19 +604,20 @@ demo('cv-diff-many', ({ root, views, controls, readouts }) => {
       setFont(ctx, 12); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = css('--color-muted');
       ctx.fillText(`${k < steps ? 'arrows: mean step now (darker = faster)  ·  ' : ''}top: x spread, bars = samples`, m.left + 4, m.top + m.height + 30);
       ctx.fillStyle = css('--color-ink-2');
-      ctx.fillText(`step ${fmtInt(k)} of ${fmtInt(steps)}  ·  shade and top line: exact density, t = ${fmt(k / steps, 2)}`, m.left + 4, m.top + m.height + 13);
+      ctx.fillText(`step ${fmtInt(k)} of ${fmtInt(steps)}  ·  shade and top line: ${pairs ? `density of ${fmtInt(OT_M)} OT pairs` : 'exact density'}, t = ${fmt(t, 2)}`, m.left + 4, m.top + m.height + 13);
     };
   }
   const left = view2D(views[0], draw('left'), { label: 'Diffusion' });
   const right = view2D(views[1], draw('right'), { label: 'Flow matching, Euler steps: the cloud shrinks, then spreads' });
-  const leftLabel = views[0].querySelector('.view__label');
+  const leftLabel = views[0].querySelector('.view__label'), rightLabel = views[1].querySelector('.view__label');
 
   function update() {
     if (!runs.left) rebuild();
+    rightLabel.textContent = pairing === 'ot' ? 'Flow matching, OT pairs: paths stay nearly straight' : 'Flow matching, random pairs: the cloud shrinks, then spreads';
     leftLabel.textContent = sampler === 'ddpm' ? 'Diffusion, DDPM sampler: fresh noise every step' : 'Diffusion, DDIM sampler: the cloud keeps its size';
     const share = (frames) => { const p = frames[k]; let on = 0; for (let i = 0; i < count; i++) on += onData(p[i * 2], p[i * 2 + 1]) ? 1 : 0; return (on / count) * 100; };
     sOnL.set(fmt(share(runs.left), 0), ' %'); sOnR.set(fmt(share(runs.right), 0), ' %');
-    sEndL.set(fmt(endShare(sampler), 0), ' % in region'); sEndR.set(fmt(endShare('flow'), 0), ' % in region');
+    sEndL.set(fmt(endShare(sampler), 0), ' % in region'); sEndR.set(fmt(endShare(methodOf('right')), 0), ' % in region');
     left.redraw(); right.redraw();
   }
   // new runs: show them finished, with the Step slider spanning the new number of steps
@@ -600,6 +631,7 @@ demo('cv-diff-many', ({ root, views, controls, readouts }) => {
   slider(controls, { label: 'Sampler steps', min: 2, max: 100, step: 1, value: steps, format: (v) => fmtInt(v), onInput: (v) => { steps = v; fresh(); } });
   const player_ = player(root, controls, { label: 'Step', min: 0, max: steps, pace: () => Math.max(40, Math.min(400, 3500 / steps)) * (k >= steps * 0.6 ? 2.2 : 1), format: (v) => `${fmt(v, 0)} of ${fmtInt(steps)}`, show: (v) => { k = v; update(); } });
   segmented(controls, { label: 'Diffusion sampler', options: [{ value: 'ddpm', label: 'DDPM' }, { value: 'ddim', label: 'DDIM' }], value: sampler, onChange: (v) => { sampler = v; fresh(); } });
+  segmented(controls, { label: 'Flow pairing', options: [{ value: 'random', label: 'Random' }, { value: 'ot', label: 'OT' }], value: pairing, onChange: (v) => { pairing = v; fresh(); } });
   button(controls, { label: 'New noise', onClick: () => { seed += 1; fresh(); } });
   update();
 });

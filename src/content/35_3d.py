@@ -3,6 +3,7 @@ from api import *
 divider('p2', '2', '3D', 'Turn it, look inside',
         'A mesh you can grab',
         'The pipeline: triangles to pixels',
+        'Rays and paths: follow the light back',
         'Splats and radiance fields',
         where='Part 2: 3D', nav='3D')
 
