@@ -12,10 +12,9 @@ SLUG = 'talk'                            # single-file build goes to dist/<SLUG>
 SITE_URL = 'https://panawanit.github.io/Vibe-Presentation/'
 PREVIEW_IMAGE = 'img/preview.png'
 
-SPEAKER = 'Your Name'
+SPEAKER = 'You and Your Favorite Coding Agent'
 AFFILIATIONS = [
-    'Your Team or Lab',
-    'Your Organization',
+    'Made with Vibe Presentation',
 ]
 
 # Logos on the title and closing slides, left to right. (src, alt, theme) where theme is
@@ -47,7 +46,7 @@ FAVICON = 'img/favicon.svg'
 # Web-font stylesheets loaded in the page head. The font families themselves are set in css/tokens.css
 # (--font-display, --font-body, --font-outlier), with system fallbacks for offline use.
 FONT_LINKS = [
-    'https://api.fontshare.com/v2/css?f[]=boska@500&display=swap',
+    'https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap',
     'https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap',
 ]
 
