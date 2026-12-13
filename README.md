@@ -8,6 +8,9 @@ Slides are short Python files, and live scenes are plain JavaScript (canvas and 
 with light and dark themes, a locked 16:9 stage that scales to any screen, and vector PDF export. It ships with a
 template for each slide kind and layout, and a full example talk built from them.
 
+**[Live demo](https://panawanit.github.io/Vibe-Presentation/)**: the example talk, running in your browser. Use the
+arrow keys to move, and drag or slide anything that looks like it moves.
+
 ## This is not a slide generator
 
 There is no "type a topic, get a deck" button here. You get a stage, building blocks (diagrams, plots, sliders, 2D
