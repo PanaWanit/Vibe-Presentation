@@ -180,31 +180,91 @@ function drawMoons(ctx, m) {
   }
   ctx.restore();
 }
+/* ---- LaTeX to MathML: the browser typesets the formulas as real text, no library and no images ---- */
+const TEX_LETTER = { alpha: 'α', beta: 'β', varepsilon: 'ε', epsilon: 'ϵ', sigma: 'σ', pi: 'π', theta: 'θ', mu: 'μ' };
+const TEX_SIGN = { cdot: '⋅', times: '×', sim: '∼', approx: '≈', to: '→', le: '≤', ge: '≥' };
+const TEX_SPACE = { ',': 0.17, ';': 0.28, quad: 1, qquad: 2 };
+const TEX_NAME = new Set(['sin', 'cos', 'exp', 'log']);
+const escapeXml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /**
- * One line of maths on the canvas. Markup: _{..} subscript, ^{..} superscript, ~c the letter c with a hat.
- * Drawn with plain fillText and two strokes for the hat, so no font needs subscript or combining glyphs.
- * (x, y) is the left end of the baseline, or its centre with centre = true. Returns the width.
+ * The subset used on these slides: letters, numbers, signs, _ and ^ (with {groups}), \hat, \frac / \tfrac, \text{..},
+ * \mathcal{N}, \Delta, Greek letters, \sin / \cos, \cdot, \sim, and the spaces \, \; \quad. Returns a <math> string.
  */
-function maths(ctx, text, x, y, size, color, { weight = 400, centre = false, measure = false } = {}) {
-  const parts = [...text.matchAll(/([_^])\{([^}]*)\}|~(.)|([^_^~]+)/g)].map((q) => (
-    q[1] ? { text: q[2], scale: 0.7, lift: q[1] === '_' ? 0.26 : -0.38 } : { text: q[3] ?? q[4], scale: 1, lift: 0, hat: !!q[3] }));
-  let width = 0;
-  for (const part of parts) { setFont(ctx, size * part.scale, weight); part.w = ctx.measureText(part.text).width; width += part.w; }
-  if (measure) return width;
-  let at = centre ? x - width / 2 : x;
-  ctx.save();
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color;
-  for (const part of parts) {
-    setFont(ctx, size * part.scale, weight);
-    ctx.fillText(part.text, at, y + part.lift * size);
-    if (part.hat) {
-      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, size / 12); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(at + part.w * 0.14, y - size * 0.63); ctx.lineTo(at + part.w * 0.5, y - size * 0.8); ctx.lineTo(at + part.w * 0.86, y - size * 0.63); ctx.stroke();
+function tex(source) {
+  const tokens = source.match(/\\text\{[^}]*\}|\\[a-zA-Z]+|\\.|[0-9]+(?:\.[0-9]+)?|\s+|./g) ?? [];
+  let at = 0;
+  const row = (nodes) => (nodes.length === 1 ? nodes[0] : `<mrow>${nodes.join('')}</mrow>`);
+  function atom() {
+    let tk = tokens[at++];
+    while (tk !== undefined && /^\s+$/.test(tk)) tk = tokens[at++];
+    if (tk === undefined) return '<mrow></mrow>';
+    if (tk === '{') { const inner = sequence('}'); at++; return row(inner); }
+    if (tk.startsWith('\\text{')) return `<mtext>${escapeXml(tk.slice(6, -1))}</mtext>`;
+    if (tk[0] === '\\') {
+      const name = tk.slice(1);
+      if (name === 'hat') return `<mover accent="true">${atom()}<mo stretchy="false">^</mo></mover>`;
+      if (name === 'frac' || name === 'tfrac') { const top = atom(), under = atom(); return `<mfrac>${top}${under}</mfrac>`; }
+      if (name === 'mathcal') { atom(); return '<mi mathvariant="normal">𝒩</mi>'; }   // only \mathcal{N} is needed
+      if (name === 'Delta') return '<mi mathvariant="normal">Δ</mi>';
+      if (name in TEX_LETTER) return `<mi>${TEX_LETTER[name]}</mi>`;
+      if (name in TEX_SIGN) return `<mo>${TEX_SIGN[name]}</mo>`;
+      if (name in TEX_SPACE) return `<mspace width="${TEX_SPACE[name]}em"></mspace>`;
+      if (TEX_NAME.has(name)) return `<mrow><mi mathvariant="normal">${name}</mi><mo>&#x2061;</mo></mrow>`;
+      throw new Error(`tex(): unknown command ${tk}`);
     }
-    at += part.w;
+    if (/^[0-9]/.test(tk)) return `<mn>${tk}</mn>`;
+    if (/^[a-zA-Z]$/.test(tk)) return `<mi>${tk}</mi>`;
+    if (tk === '(' || tk === ')') return `<mo stretchy="false">${tk}</mo>`;
+    return `<mo>${tk === '-' ? '−' : escapeXml(tk)}</mo>`;
   }
-  ctx.restore();
-  return width;
+  function sequence(end) {
+    const out = [];
+    for (;;) {
+      while (at < tokens.length && /^\s+$/.test(tokens[at])) at++;
+      if (at >= tokens.length || tokens[at] === end) return out;
+      let node = atom(), sub = '', sup = '';
+      while (tokens[at] === '_' || tokens[at] === '^') { if (tokens[at++] === '_') sub = atom(); else sup = atom(); }
+      if (sub && sup) node = `<msubsup>${node}${sub}${sup}</msubsup>`;
+      else if (sub) node = `<msub>${node}${sub}</msub>`;
+      else if (sup) node = `<msup>${node}${sup}</msup>`;
+      out.push(node);
+    }
+  }
+  return `<math>${sequence().join('')}</math>`;
+}
+/** A sentence with $..$ maths in it, as HTML. */
+const prose = (text) => text.split('$').map((part, i) => (i % 2 ? tex(part) : escapeXml(part))).join('');
+/**
+ * Let the audience move a card around its slide. Its place is kept as fractions of the slide, so it follows the
+ * locked stage as that scales; `home()` gives the resting place as {x, y}, the card's centre-bottom, in slide px.
+ * Double-click puts it back. Returns place(), to call when the layout changes.
+ */
+function draggable(card, slide, home) {
+  let dx = 0, dy = 0, grab = null;
+  function place() {
+    const box = slide.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const at = home(box), half = card.offsetWidth / 2, tall = card.offsetHeight;
+    const x = Math.max(half, Math.min(box.width - half, at.x + dx * box.width)), y = Math.max(tall, Math.min(box.height, at.y + dy * box.height));
+    dx = (x - at.x) / box.width; dy = (y - at.y) / box.height;       // what is kept is where the card really is
+    card.style.left = `${(x / box.width) * 100}%`; card.style.top = `${(y / box.height) * 100}%`;
+  }
+  card.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    const box = slide.getBoundingClientRect();
+    grab = { x: e.clientX, y: e.clientY, dx, dy, w: box.width, h: box.height };
+    card.setPointerCapture(e.pointerId); card.classList.add('is-dragging'); e.preventDefault();
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!grab) return;
+    dx = grab.dx + (e.clientX - grab.x) / grab.w; dy = grab.dy + (e.clientY - grab.y) / grab.h;
+    place();
+  });
+  const drop = () => { grab = null; card.classList.remove('is-dragging'); };
+  card.addEventListener('pointerup', drop); card.addEventListener('pointercancel', drop);
+  card.addEventListener('dblclick', () => { dx = dy = 0; place(); });
+  new ResizeObserver(place).observe(slide);
+  return place;
 }
 function dot(ctx, x, y, r, fill, ring = css('--color-paper')) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
@@ -440,39 +500,43 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
   }, { label: 'Image space as a 2D toy: one dot stands for one whole image' });
 
   // The update each sampler runs (stepMean / ddpmStep above), in the scene's own symbols, and why its path has that shape.
-  const STEP_RULE = 'x_{k+1} = a_{k+1}·~x + b_{k+1}·~ε';
+  // Written in LaTeX, typeset by the browser as MathML in a card the audience can drag (double-click: back in place).
+  const STEP_RULE = 'x_{k+1} = a_{k+1}\\hat{x} + b_{k+1}\\hat{\\varepsilon}';
   const RULES = [
-    { id: 'ddpm', name: 'DDPM', rule: 'x_{k+1} = c_{1}·~x + c_{2}·x_{k} + σ_{k}·z,   z ∼ N(0, I)', why: () => 'a new z every step, so the path jitters' },
-    { id: 'ddim', name: 'DDIM', rule: `${STEP_RULE},   a = sin(πt/2),  b = cos(πt/2)`, why: () => 'no new noise;  a^{2} + b^{2} = 1, so the path is a quarter circle' },
-    { id: 'flow', name: 'Flow', rule: `${STEP_RULE},   a = t,  b = 1 − t`, why: () => '= x_{k} + Δt·(~x − ~ε):  constant velocity, so a straight line' },
+    { id: 'ddpm', name: 'DDPM', rule: 'x_{k+1} = c_1\\hat{x} + c_2 x_k + \\sigma_k z, \\quad z \\sim \\mathcal{N}(0, I)', why: 'fresh $z$ each step, so the path jitters' },
+    { id: 'ddim', name: 'DDIM', rule: `${STEP_RULE}, \\quad a = \\sin\\tfrac{\\pi t}{2},\\; b = \\cos\\tfrac{\\pi t}{2}`, why: 'no new noise; $a^2 + b^2 = 1$, so the path is a quarter circle' },
+    { id: 'flow', name: 'Flow', rule: `${STEP_RULE}, \\quad a = t,\\; b = 1 - t`, why: '$= x_k + \\Delta t\\,(\\hat{x} - \\hat{\\varepsilon})$: constant velocity, so a straight line' },
   ];
-  /** The DDPM coefficients of the step that produced the image on screen (step k - 1 to k; at k = 0, of the first step), as walk() uses them. */
-  function ddpmNow() {
-    const at = Math.max(1, k), [pa, pb] = level('ddpm', at - 1, STEPS), [a, b] = level('ddpm', at, STEPS), { c1, c2, sd } = ddpmStep(pa, pb, a, b);
-    return `;  this step: c_{1} = ${fmt(c1, 2)}, c_{2} = ${fmt(c2, 2)}, σ = ${fmt(sd, 2)}`;
+  const card = document.createElement('div');
+  card.className = 'eq-card';
+  card.title = 'Drag to move; double-click to put back';
+  card.innerHTML = `<div class="eq-now"></div>
+    <div class="eq-legend">${prose('$\\hat{x}$, $\\hat{\\varepsilon}$: the model’s guess of photo and noise (exact here); $t = k / \\text{steps}$')}</div>
+    ${RULES.map((r) => `<div class="eq-row" data-id="${r.id}"><span class="eq-name">${r.name}</span><div><div class="eq-rule">${tex(r.rule)}</div><div class="eq-why">${prose(r.why)}${r.id === 'ddpm' ? '<span class="eq-live"></span>' : ''}</div></div></div>`).join('')}`;
+  root.append(card);
+  const eqNow = card.querySelector('.eq-now'), eqLive = card.querySelector('.eq-live');
+  const placeCard = draggable(card, root, (box) => {   // resting place: centred at the bottom of the photo's view
+    const v = views[1].getBoundingClientRect();
+    return { x: v.left - box.left + v.width / 2, y: v.bottom - box.top - v.height * 0.015 };
+  });
+  /** The card's live parts: the mix on screen, which sampler is lit, and the DDPM coefficients of the step that made this image. */
+  function paintCard() {
+    const [a, b] = weights(method, k, STEPS);
+    eqNow.innerHTML = tex(`x_k = ${fmt(a, 2)}\\,\\text{photo} + ${fmt(b, 2)}\\,\\text{noise}`);
+    for (const row of card.querySelectorAll('.eq-row')) row.classList.toggle('is-on', row.dataset.id === method);
+    // step k - 1 to k, as walk() uses them (at k = 0: the first step); always laid out, so the card keeps its width
+    const at = Math.max(1, k), [pa, pb] = level('ddpm', at - 1, STEPS), [na, nb] = level('ddpm', at, STEPS), { c1, c2, sd } = ddpmStep(pa, pb, na, nb);
+    eqLive.innerHTML = prose(`; now $c_1 = ${fmt(c1, 2)},\\; c_2 = ${fmt(c2, 2)},\\; \\sigma_k = ${fmt(sd, 2)}$`);
   }
   const picture = view2D(views[1], (ctx, w, h) => {
     setFont(ctx, 13); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (!data || !shown) { ctx.fillStyle = css('--color-muted'); ctx.fillText('Loading the photo…', w / 2, h / 2); return; }
-    const ROW = 40, top = 40, bottom = 66 + RULES.length * ROW, side = Math.max(10, Math.min(w - 32, h - top - bottom)), x = (w - side) / 2, y = top + (h - top - bottom - side) / 2;
+    // the photo leaves room for the card's resting place, measured from the card itself
+    const room = views[1].clientHeight ? (card.offsetHeight / views[1].clientHeight) * h : 0;
+    const top = 40, bottom = room + 18, side = Math.max(10, Math.min(w - 32, h - top - bottom)), x = (w - side) / 2, y = top + (h - top - bottom - side) / 2;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(now, x, y, side, side);
     ctx.strokeStyle = css('--color-accent'); ctx.lineWidth = 2; ctx.strokeRect(x, y, side, side);
-    const [a, b] = weights(method, k, STEPS);
-    maths(ctx, `x_{k} = ${fmt(a, 2)} × photo + ${fmt(b, 2)} × noise`, w / 2, y + side + 24, 14, css('--color-ink'), { weight: 500, centre: true });
-    maths(ctx, '~x, ~ε: the model’s guess of the photo and the noise (exact here);  t = k / steps', w / 2, y + side + 45, 12, css('--color-muted'), { centre: true });
-    // the three update rules, the chosen sampler's lit; the block is as wide as its widest line and centred
-    // (DDPM's numbers are always measured, shown only when it is the sampler, so the block does not shift)
-    const lines = RULES.map((r) => ({ ...r, full: r.why() + (r.id === 'ddpm' ? ddpmNow() : ''), why: r.why() + (r.id === 'ddpm' && method === 'ddpm' ? ddpmNow() : '') }));
-    const nameW = 52, inner = Math.max(...lines.map((r) => Math.max(maths(ctx, r.rule, 0, 0, 14, '', { measure: true }), maths(ctx, r.full, 0, 0, 12, '', { measure: true }))));
-    const size = Math.min(1, (w - 28) / (nameW + inner)), left = Math.max(14, (w - (nameW + inner) * size) / 2), y0 = y + side + 60;
-    lines.forEach((r, i) => {
-      const on = r.id === method, base = y0 + i * ROW + 15;
-      if (on) { ctx.fillStyle = css('--color-accent'); ctx.fillRect(left - 8, y0 + i * ROW + 2, 2.5, ROW - 6); }
-      maths(ctx, r.name, left, base, 13 * size, on ? css('--color-accent') : css('--color-muted'), { weight: 600 });
-      maths(ctx, r.rule, left + nameW * size, base, 14 * size, on ? css('--color-ink') : css('--color-muted'), { weight: on ? 500 : 400 });
-      maths(ctx, r.why, left + nameW * size, base + 17 * size, 12 * size, on ? css('--color-ink-2') : css('--color-muted'));
-    });
   }, { label: 'The dot’s image, every pixel moved by the same rule (oracle for this one photo)' });
 
   function update() {
@@ -484,6 +548,7 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
       sA.set(fmt(a, 2)); sB.set(fmt(b, 2));
       sP.set(isFinite(shown.psnr) ? fmt(shown.psnr, 1) : 'exact', isFinite(shown.psnr) ? ' dB' : '');
     }
+    paintCard(); placeCard();
     plane.redraw(); picture.redraw();
   }
 
