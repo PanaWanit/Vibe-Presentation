@@ -5,19 +5,19 @@ from api import *
 # held-out points, the codec numbers on the clip. The last slide is a toy (fixed transform + RVQ), labelled so.
 subsection('RVQ')
 
-scene('sp-rvq-vq', '7.8', 'One codebook: each extra bit doubles the table',
+scene('sp-rvq-vq', '7.10', 'One codebook: each extra bit doubles the table',
       step('', ul('Send only the <b>index</b> of the nearest codeword',
                   'K codewords cost log<sub>2</sub> K bits',
                   'Finer cells need a table that doubles per bit')),
       panel=PANEL_2, nav='VQ')
 
-scene('sp-rvq-stages', '7.9', 'Residual VQ: quantise what is left, again',
+scene('sp-rvq-stages', '7.11', 'Residual VQ: quantise what is left, again',
       step('', ul('Each stage codes the <b>previous stage\'s error</b>',
                   'The decoder adds up the chosen codewords',
                   'Bits add up; every table stays small')),
       panel=PANEL_2, nav='Residual')
 
-scene('sp-rvq-bits', '7.10', 'Same bits: more error, a far smaller table',
+scene('sp-rvq-bits', '7.12', 'Same bits: more error, a far smaller table',
       step('', ul('One big codebook is <b>more accurate</b> at equal bits',
                   'RVQ stores N × K codewords, not K<sup>N</sup>',
                   'Drop late stages: lower bitrate, same codebooks')),
@@ -42,7 +42,7 @@ CODEC_PANEL = ('<p class="rvq__pipe">' + chip('in', 'Waveform') + chip('enc', 'E
                '<p class="rvq__note">* Toy codec, not a trained EnCodec: a fixed transform + RVQ codebooks fitted to this clip. '
                'A real codec learns its codebooks once, on a large corpus, so only indices are sent. Voice: LibriVox, public domain</p>')
 
-scene('sp-rvq-codec', '7.11', 'A neural codec sends only codebook indices',
+scene('sp-rvq-codec', '7.13', 'A neural codec sends only codebook indices',
       step('', ul('Encoder → <b>RVQ tokens</b> → decoder',
                   f'EnCodec: {REF_FPS} frames/s × {REF_NQ} × {REF_BITS} bits = {ref_kbps:g} kbps',
                   'Speech language models predict these tokens')),

@@ -408,7 +408,7 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
     const ky = h - 14;
     let kx = 14;
     const key = (text, mark) => { mark(kx + 6, ky); ctx.fillStyle = css('--color-ink-2'); ctx.fillText(text, kx + 18, ky + 0.5); kx += 18 + ctx.measureText(text).width + 18; };
-    key('start: a Normal draw', (x, y) => dot(ctx, x, y, 4, css('--color-ink')));
+    key('start: noise, picked for a clear arc', (x, y) => dot(ctx, x, y, 4, css('--color-ink')));
     key('the sample now', (x, y) => dot(ctx, x, y, 5.5, css('--color-accent')));
     key('its data point', (x, y) => { ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TAU); ctx.stroke(); });
   }, { label: 'Image space as a 2D toy: one dot stands for one whole image' });

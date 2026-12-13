@@ -3,6 +3,7 @@ from api import *
 divider('p5', '5', 'Image and vision', 'Pixels you can poke',
         'Filters and what a network sees',
         'Boxes and segments around objects',
+        'Noise to image: diffusion and flow',
         where='Part 5: image and vision', nav='Vision')
 
 # the four scenes below share one photo and one file, js/extra/51_vision.js; the hidden <img> is how the scene

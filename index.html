@@ -9,24 +9,24 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=28">
-  <link rel="stylesheet" href="css/slides.css?v=28">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=28">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=28">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=28">
-  <link rel="stylesheet" href="css/extra/36_render.css?v=28">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=28">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=28">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=28">
-  <link rel="stylesheet" href="css/extra/63_diffusion.css?v=28">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=28">
-  <link rel="stylesheet" href="css/extra/67_attention.css?v=28">
-  <link rel="stylesheet" href="css/extra/68_kvcache.css?v=28">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=28">
-  <link rel="stylesheet" href="css/extra/75_voice.css?v=28">
-  <link rel="stylesheet" href="css/extra/76_terms.css?v=28">
-  <link rel="stylesheet" href="css/extra/77_asr.css?v=28">
-  <link rel="stylesheet" href="css/extra/78_rvq.css?v=28">
+  <link rel="stylesheet" href="css/site.css?v=29">
+  <link rel="stylesheet" href="css/slides.css?v=29">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=29">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=29">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=29">
+  <link rel="stylesheet" href="css/extra/36_render.css?v=29">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=29">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=29">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=29">
+  <link rel="stylesheet" href="css/extra/63_diffusion.css?v=29">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=29">
+  <link rel="stylesheet" href="css/extra/67_attention.css?v=29">
+  <link rel="stylesheet" href="css/extra/68_kvcache.css?v=29">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=29">
+  <link rel="stylesheet" href="css/extra/75_voice.css?v=29">
+  <link rel="stylesheet" href="css/extra/76_terms.css?v=29">
+  <link rel="stylesheet" href="css/extra/77_asr.css?v=29">
+  <link rel="stylesheet" href="css/extra/78_rvq.css?v=29">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -103,7 +103,7 @@
   <div>
     <h2>3D</h2>
     <p class="slide__meta">Turn it, look inside</p>
-    <ul><li>A mesh you can grab</li><li>Gaussian splats, one blob at a time</li><li>A radiance field, ray by ray</li></ul>
+    <ul><li>A mesh you can grab</li><li>The pipeline: triangles to pixels</li><li>Splats and radiance fields</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">8</span>
 </section>
@@ -173,9 +173,9 @@
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">14</span>
 </section>
-<section class="slide slide--scene" id="3d-splats" data-title="A shape made of soft blobs" data-where="Part 2: 3D, 2.2" data-sec="2" data-sub="3">
+<section class="slide slide--scene" id="3d-splats" data-title="A shape made of soft blobs" data-where="Part 2: 3D, 2.7" data-sec="2" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">2.2</span>
+    <span class="slide__num">2.7</span>
     <h2>A shape made of soft blobs</h2>
     <div class="steps">
       <div class="step" data-set='{"Iteration": 200, "Show": "Splats"}'><ul><li>Each splat is a <b>3D Gaussian</b>: place, size, tilt, colour</li><li>Fewer splats need bigger discs</li><li>Train: random blobs slide onto the shape (mock)</li></ul></div>
@@ -184,9 +184,9 @@
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">15</span>
 </section>
-<section class="slide slide--scene" id="3d-nerf" data-title="A pixel is a sum along a ray" data-where="Part 2: 3D, 2.3" data-sec="2" data-sub="4">
+<section class="slide slide--scene" id="3d-nerf" data-title="A pixel is a sum along a ray" data-where="Part 2: 3D, 2.8" data-sec="2" data-sub="4">
   <div class="slide__text">
-    <span class="slide__num">2.3</span>
+    <span class="slide__num">2.8</span>
     <h2>A pixel is a sum along a ray</h2>
     <div class="steps">
       <div class="step" data-set='{"Samples per ray": 24}'><ul><li>A toy field stands in for the network</li><li>Click a pixel: samples <b>add up</b> along its ray</li><li>Fewer samples: noisier picture, fewer evaluations</li></ul></div>
@@ -306,7 +306,7 @@
   <div>
     <h2>Image and vision</h2>
     <p class="slide__meta">Pixels you can poke</p>
-    <ul><li>Filters and what a network sees</li><li>Boxes and segments around objects</li></ul>
+    <ul><li>Filters and what a network sees</li><li>Boxes and segments around objects</li><li>Noise to image: diffusion and flow</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">27</span>
 </section>
@@ -381,7 +381,7 @@
   <div>
     <h2>Natural language</h2>
     <p class="slide__meta">Words in, words out</p>
-    <ul><li>Predict the next word</li><li>Feed the pick back in</li></ul>
+    <ul><li>Words as vectors</li><li>Predict the next word, feed it back</li><li>Attention and the KV cache</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">34</span>
 </section>
@@ -429,9 +429,9 @@
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">38</span>
 </section>
-<section class="slide slide--scene" id="nlp-attn-idea" data-title="Each word asks, every word answers" data-where="Part 6: natural language processing, 6.4" data-sec="6" data-sub="2">
+<section class="slide slide--scene" id="nlp-attn-idea" data-title="Each word asks, every word answers" data-where="Part 6: natural language processing, 6.5" data-sec="6" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">6.4</span>
+    <span class="slide__num">6.5</span>
     <h2>Each word asks, every word answers</h2>
     <div class="steps">
       <div class="step"><ul><li>Query: what this word is looking for</li><li>Key: what each word offers</li><li>The best match’s <b>value</b> dominates the mix</li></ul></div>
@@ -440,9 +440,9 @@
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">39</span>
 </section>
-<section class="slide slide--scene" id="nlp-attn-matrix" data-title="All words at once: five matrix products" data-where="Part 6: natural language processing, 6.5" data-sec="6" data-sub="2">
+<section class="slide slide--scene" id="nlp-attn-matrix" data-title="All words at once: five matrix products" data-where="Part 6: natural language processing, 6.6" data-sec="6" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">6.5</span>
+    <span class="slide__num">6.6</span>
     <h2>All words at once: five matrix products</h2>
     <div class="steps">
       <div class="step"><ul><li>Rows are tokens; <b>S</b> scores every pair</li><li>Softmax turns each row into weights</li><li>Hover a cell to see its sum</li></ul></div>
@@ -451,9 +451,9 @@
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">40</span>
 </section>
-<section class="slide slide--scene" id="nlp-kv" data-title="Old keys and values never change: keep them" data-where="Part 6: natural language processing, 6.6" data-sec="6" data-sub="3">
+<section class="slide slide--scene" id="nlp-kv" data-title="Old keys and values never change: keep them" data-where="Part 6: natural language processing, 6.7" data-sec="6" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">6.6</span>
+    <span class="slide__num">6.7</span>
     <h2>Old keys and values never change: keep them</h2>
     <div class="steps">
       <div class="step"><ul><li>Causal mask: earlier K, V rows are final</li><li>No cache: recompute all of them every step</li><li><b>KV cache</b>: compute one new row, append it</li></ul></div>
@@ -462,9 +462,9 @@
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">41</span>
 </section>
-<section class="slide slide--scene" id="nlp-kv-cost" data-title="The cache trades memory for work" data-where="Part 6: natural language processing, 6.7" data-sec="6" data-sub="3">
+<section class="slide slide--scene" id="nlp-kv-cost" data-title="The cache trades memory for work" data-where="Part 6: natural language processing, 6.8" data-sec="6" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">6.7</span>
+    <span class="slide__num">6.8</span>
     <h2>The cache trades memory for work</h2>
     <div class="steps">
       <div class="step"><ul><li>Projections: 3 per token, not 3 × context</li><li>Attention still reads every cached row</li><li>Memory grows with <b>every token kept</b></li></ul></div>
@@ -478,7 +478,7 @@
   <div>
     <h2>Speech processing</h2>
     <p class="slide__meta">Sound in, text out</p>
-    <ul><li>Align speech to text</li><li>Every word gets a time</li></ul>
+    <ul><li>How a voice is made, and its vocabulary</li><li>Words and sounds, aligned in time</li><li>Residual VQ and neural codecs</li></ul>
   </div>
   <span class="slide__page" aria-hidden="true">43</span>
 </section>
@@ -559,9 +559,9 @@
   <div class="demo__panel well"><div class="view"></div><div class="view view--short"></div><audio src="audio/voice.mp3" preload="auto" hidden data-words="[[&quot;This&quot;, 0.0, 0.5], [&quot;is&quot;, 0.5, 0.78], [&quot;a&quot;, 0.78, 0.9], [&quot;LibriVox&quot;, 0.9, 1.48], [&quot;recording.&quot;, 1.48, 2.0], [&quot;All&quot;, 2.3, 2.94], [&quot;LibriVox&quot;, 2.94, 3.52], [&quot;recordings&quot;, 3.52, 4.0], [&quot;are&quot;, 4.0, 4.36], [&quot;in&quot;, 4.36, 4.48], [&quot;the&quot;, 4.48, 4.58], [&quot;public&quot;, 4.58, 4.86], [&quot;domain.&quot;, 4.86, 5.18]]"></audio><div class="controls"></div><div class="readouts"></div><p class="terms__credit">Voice: LibriVox, public domain · word times: Whisper</p></div>
   <span class="slide__page" aria-hidden="true">50</span>
 </section>
-<section class="slide slide--scene" id="ai-asr" data-title="Every word, and every sound in it, has a time" data-where="Part 7: speech processing, 7.7" data-sec="7" data-sub="2">
+<section class="slide slide--scene" id="ai-asr" data-title="Every word, and every sound in it, has a time" data-where="Part 7: speech processing, 7.8" data-sec="7" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">7.7</span>
+    <span class="slide__num">7.8</span>
     <h2>Every word, and every sound in it, has a time</h2>
     <div class="steps">
       <div class="step" data-set='{"Speed": "1x"}'><ul><li>Press Play: words light up as spoken</li><li>Below it: <b>each sound</b> of each word</li><li>Loud columns: vowels; high hiss: s, z</li></ul></div>
@@ -570,9 +570,9 @@
   <div class="demo__panel well"><p class="asr__text" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-ph="ð:fricative ɪ:vowel s:sibilant" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-ph="ɪ:vowel z:sibilant" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-ph="ə:vowel" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-ph="ɔː:vowel l:approximant" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal z:sibilant" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-ph="ɑː:vowel" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-ph="ɪ:vowel n:nasal" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-ph="ð:fricative ə:vowel" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-ph="p:stop ʌ:vowel b:vstop l:approximant ɪ:vowel k:stop" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-ph="d:vstop ə:vowel m:nasal eɪ:vowel n:nasal" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">Whisper word timestamps for reference · phoneme edges: estimated here from the spectrum, not a forced aligner · LibriVox, public domain</p></div>
   <span class="slide__page" aria-hidden="true">51</span>
 </section>
-<section class="slide slide--scene" id="ai-asr-zoom" data-title="Each sound has its own look" data-where="Part 7: speech processing, 7.8" data-sec="7" data-sub="2">
+<section class="slide slide--scene" id="ai-asr-zoom" data-title="Each sound has its own look" data-where="Part 7: speech processing, 7.9" data-sec="7" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">7.8</span>
+    <span class="slide__num">7.9</span>
     <h2>Each sound has its own look</h2>
     <div class="steps">
       <div class="step" data-set='{"Speed": "0.5x", "Window": "short"}'><ul><li>Vowels: broad <b>formant bands</b></li><li>s, z: noise high up</li><li>k, d: a gap, then a burst</li></ul></div>
@@ -581,9 +581,9 @@
   <div class="demo__panel well"><p class="asr__text asr__text--pick" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-ph="ð:fricative ɪ:vowel s:sibilant" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-ph="ɪ:vowel z:sibilant" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-ph="ə:vowel" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-ph="ɔː:vowel l:approximant" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal z:sibilant" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-ph="ɑː:vowel" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-ph="ɪ:vowel n:nasal" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-ph="ð:fricative ə:vowel" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-ph="p:stop ʌ:vowel b:vstop l:approximant ɪ:vowel k:stop" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-ph="d:vstop ə:vowel m:nasal eɪ:vowel n:nasal" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">IPA, broad transcription · phoneme edges: estimated here from the spectrum, not a forced aligner · LibriVox, public domain</p></div>
   <span class="slide__page" aria-hidden="true">52</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-vq" data-title="One codebook: each extra bit doubles the table" data-where="Part 7: speech processing, 7.8" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-vq" data-title="One codebook: each extra bit doubles the table" data-where="Part 7: speech processing, 7.10" data-sec="7" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.8</span>
+    <span class="slide__num">7.10</span>
     <h2>One codebook: each extra bit doubles the table</h2>
     <div class="steps">
       <div class="step"><ul><li>Send only the <b>index</b> of the nearest codeword</li><li>K codewords cost log<sub>2</sub> K bits</li><li>Finer cells need a table that doubles per bit</li></ul></div>
@@ -592,9 +592,9 @@
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">53</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-stages" data-title="Residual VQ: quantise what is left, again" data-where="Part 7: speech processing, 7.9" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-stages" data-title="Residual VQ: quantise what is left, again" data-where="Part 7: speech processing, 7.11" data-sec="7" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.9</span>
+    <span class="slide__num">7.11</span>
     <h2>Residual VQ: quantise what is left, again</h2>
     <div class="steps">
       <div class="step"><ul><li>Each stage codes the <b>previous stage's error</b></li><li>The decoder adds up the chosen codewords</li><li>Bits add up; every table stays small</li></ul></div>
@@ -603,9 +603,9 @@
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">54</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-bits" data-title="Same bits: more error, a far smaller table" data-where="Part 7: speech processing, 7.10" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-bits" data-title="Same bits: more error, a far smaller table" data-where="Part 7: speech processing, 7.12" data-sec="7" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.10</span>
+    <span class="slide__num">7.12</span>
     <h2>Same bits: more error, a far smaller table</h2>
     <div class="steps">
       <div class="step"><ul><li>One big codebook is <b>more accurate</b> at equal bits</li><li>RVQ stores N × K codewords, not K<sup>N</sup></li><li>Drop late stages: lower bitrate, same codebooks</li></ul></div>
@@ -614,9 +614,9 @@
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
   <span class="slide__page" aria-hidden="true">55</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-codec" data-title="A neural codec sends only codebook indices" data-where="Part 7: speech processing, 7.11" data-sec="7" data-sub="4">
+<section class="slide slide--scene" id="sp-rvq-codec" data-title="A neural codec sends only codebook indices" data-where="Part 7: speech processing, 7.13" data-sec="7" data-sub="4">
   <div class="slide__text">
-    <span class="slide__num">7.11</span>
+    <span class="slide__num">7.13</span>
     <h2>A neural codec sends only codebook indices</h2>
     <div class="steps">
       <div class="step"><ul><li>Encoder → <b>RVQ tokens</b> → decoder</li><li>EnCodec: 75 frames/s × 8 × 10 bits = 6 kbps</li><li>Speech language models predict these tokens</li></ul></div>
@@ -672,8 +672,8 @@
 <li><a href="#3d-pipe-raster"><span>2.4</span><span>Three edge tests decide each pixel</span></a></li>
 <li><a href="#3d-pipe-depth"><span>2.5</span><span>The depth buffer keeps the nearest fragment</span></a></li>
 <li><a href="#3d-pipe-display"><span>2.6</span><span>The framebuffer holds numbers, the display makes light</span></a></li>
-<li><a href="#3d-splats"><span>2.2</span><span>A shape made of soft blobs</span></a></li>
-<li><a href="#3d-nerf"><span>2.3</span><span>A pixel is a sum along a ray</span></a></li>
+<li><a href="#3d-splats"><span>2.7</span><span>A shape made of soft blobs</span></a></li>
+<li><a href="#3d-nerf"><span>2.8</span><span>A pixel is a sum along a ray</span></a></li>
 <li class="menu__head"><a href="#p3"><span>3</span><span>Signal processing</span></a></li>
 <li><a href="#sig-filter"><span>3.1</span><span>Cut the highs, the noise goes</span></a></li>
 <li><a href="#sig-conv"><span>3.2</span><span>Convolution is a sliding weighted sum</span></a></li>
@@ -696,10 +696,10 @@
 <li><a href="#nlp-embed-analogy"><span>6.2</span><span>Directions carry meaning</span></a></li>
 <li><a href="#ai-lstm"><span>6.3</span><span>Guess one word, append it, repeat</span></a></li>
 <li><a href="#ai-lstm-temp"><span>6.4</span><span>Temperature flattens or sharpens the odds</span></a></li>
-<li><a href="#nlp-attn-idea"><span>6.4</span><span>Each word asks, every word answers</span></a></li>
-<li><a href="#nlp-attn-matrix"><span>6.5</span><span>All words at once: five matrix products</span></a></li>
-<li><a href="#nlp-kv"><span>6.6</span><span>Old keys and values never change: keep them</span></a></li>
-<li><a href="#nlp-kv-cost"><span>6.7</span><span>The cache trades memory for work</span></a></li>
+<li><a href="#nlp-attn-idea"><span>6.5</span><span>Each word asks, every word answers</span></a></li>
+<li><a href="#nlp-attn-matrix"><span>6.6</span><span>All words at once: five matrix products</span></a></li>
+<li><a href="#nlp-kv"><span>6.7</span><span>Old keys and values never change: keep them</span></a></li>
+<li><a href="#nlp-kv-cost"><span>6.8</span><span>The cache trades memory for work</span></a></li>
 <li class="menu__head"><a href="#p7"><span>7</span><span>Speech processing</span></a></li>
 <li><a href="#sp-voice-anatomy"><span>7.1</span><span>Lungs push, folds chop, the tract shapes</span></a></li>
 <li><a href="#sp-voice-time"><span>7.2</span><span>Each fold closure rings the vocal tract</span></a></li>
@@ -708,17 +708,17 @@
 <li><a href="#sp-terms-loud"><span>7.5</span><span>Level is how big the wave is; loudness, how big it sounds</span></a></li>
 <li><a href="#sp-terms-timbre"><span>7.6</span><span>Same pitch, same level, different sound</span></a></li>
 <li><a href="#sp-terms-voice"><span>7.7</span><span>In real speech, pitch and level never sit still</span></a></li>
-<li><a href="#ai-asr"><span>7.7</span><span>Every word, and every sound in it, has a time</span></a></li>
-<li><a href="#ai-asr-zoom"><span>7.8</span><span>Each sound has its own look</span></a></li>
-<li><a href="#sp-rvq-vq"><span>7.8</span><span>One codebook: each extra bit doubles the table</span></a></li>
-<li><a href="#sp-rvq-stages"><span>7.9</span><span>Residual VQ: quantise what is left, again</span></a></li>
-<li><a href="#sp-rvq-bits"><span>7.10</span><span>Same bits: more error, a far smaller table</span></a></li>
-<li><a href="#sp-rvq-codec"><span>7.11</span><span>A neural codec sends only codebook indices</span></a></li>
+<li><a href="#ai-asr"><span>7.8</span><span>Every word, and every sound in it, has a time</span></a></li>
+<li><a href="#ai-asr-zoom"><span>7.9</span><span>Each sound has its own look</span></a></li>
+<li><a href="#sp-rvq-vq"><span>7.10</span><span>One codebook: each extra bit doubles the table</span></a></li>
+<li><a href="#sp-rvq-stages"><span>7.11</span><span>Residual VQ: quantise what is left, again</span></a></li>
+<li><a href="#sp-rvq-bits"><span>7.12</span><span>Same bits: more error, a far smaller table</span></a></li>
+<li><a href="#sp-rvq-codec"><span>7.13</span><span>A neural codec sends only codebook indices</span></a></li>
 <li><a href="#thanks"><span></span><span>Thank you</span></a></li>
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=28"></script>
-  <script type="module" src="js/scenes.js?v=28"></script>
+  <script type="module" src="js/deck.js?v=29"></script>
+  <script type="module" src="js/scenes.js?v=29"></script>
 </body>
 </html>
