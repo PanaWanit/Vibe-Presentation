@@ -496,7 +496,7 @@ const hzWord = (hz) => (hz < 1000 ? `${hz} Hz` : `${hz / 1000} kHz`);
 /* sp-rvq-frame: one frame of the clip, stage by stage                  */
 /* ------------------------------------------------------------------ */
 demo('sp-rvq-frame', ({ root, views, controls, readouts }) => {
-  const { HOP, BANDS, K, NQ, PCM_BITS } = CODEC, KBITS = Math.log2(K);
+  const { N, HOP, BANDS, K, NQ, PCM_BITS } = CODEC, KBITS = Math.log2(K);
   const clip = root.querySelector('audio');
   const PAD = { l: 58, r: 16 };
   let f = -1, keep = NQ, img = null, chain = null, chainFor = '';
@@ -542,13 +542,23 @@ demo('sp-rvq-frame', ({ root, views, controls, readouts }) => {
     const x0 = PAD.l, iw = w - PAD.l - PAD.r, y0 = 26, ih = h - y0 - 6;
     label(ctx, 'One frame of the clip', x0, 14, { bold: true });
     if (!img) { waiting(ctx, w, h + y0, CODEC.status); return; }
-    label(ctx, `frame ${f} of ${CODEC.T}: ${BANDS} numbers (log-mel, the stand-in encoder).  Drag to pick another`, w - PAD.r, 14, { align: 'right', color: css('--color-muted') });
+    {                                                  // the analysis windows overlap: each is N samples wide and the next starts HOP later
+      const gx = x0 + 150, gw = 36, gs = gw * HOP / N, ms = (n) => fmt(n / CODEC.sr * 1000, n < 512 ? 1 : 0);
+      for (let i = 0; i < 5; i++) {
+        ctx.strokeStyle = i === 2 ? css('--heat-4') : css('--color-muted'); ctx.lineWidth = i === 2 ? 2 : 1;
+        ctx.beginPath();
+        for (let q = 0; q <= 12; q++) { const u = q / 12, px = gx + i * gs + u * gw, py = 20 - 13 * Math.sin(Math.PI * u) ** 2; if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        ctx.stroke();
+      }
+      label(ctx, `frame ${f} of ${CODEC.T}: a ${fmtInt(N)}-sample window (${ms(N)} ms), stepped by ${HOP} (${ms(HOP)} ms), so windows overlap.  Drag to pick`, w - PAD.r, 14, { align: 'right', color: css('--color-muted') });
+    }
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, x0, y0, iw, ih);
     ctx.strokeStyle = css('--color-rule'); ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, iw - 1, ih - 1);
-    const px = x0 + (f + 0.5) / CODEC.T * iw;
-    ctx.strokeStyle = css('--color-paper'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y0 + ih); ctx.stroke();
-    ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, y0 - 3); ctx.lineTo(px, y0 + ih + 3); ctx.stroke();
+    // the marker is as wide as the window this frame was cut with (it reaches into the neighbouring frames)
+    const px = x0 + (f + 0.5) / CODEC.T * iw, half = N / HOP / 2 / CODEC.T * iw;
+    ctx.strokeStyle = css('--color-paper'); ctx.lineWidth = 4; ctx.strokeRect(px - half, y0 - 1, 2 * half, ih + 2);
+    ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1.5; ctx.strokeRect(px - half, y0 - 2, 2 * half, ih + 4);
   }, { label: '' });
 
   const vStack = view2D(views[1], (ctx, w, h) => {
@@ -619,7 +629,7 @@ demo('sp-rvq-frame', ({ root, views, controls, readouts }) => {
     sBits.set(fmtInt(keep * KBITS), ' bits');
     sBits.label(`Stored for this frame: ${keep} × ${KBITS} bits`);
     sPcm.set(fmtInt(HOP * PCM_BITS), ' bits');
-    sPcm.label(`As PCM: ${HOP} samples × ${PCM_BITS} bits`);
+    sPcm.label(`As PCM: ${HOP} new samples × ${PCM_BITS} bits`);
     if (shown) sErr.set(fmt(walk().stages[shown - 1].err, 1), ' dB'); else sErr.set('…');
     sBook.set('never sent');
     const idx = shown ? walk().stages.slice(0, shown).map((st) => st.k).join(', ') : '';
