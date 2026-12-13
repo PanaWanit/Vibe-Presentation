@@ -67,8 +67,24 @@ export const prose = (text) => text.split('$').map((part, i) => (i % 2 ? tex(par
  * Copying a selection inside `box` puts the LaTeX source of each formula on the clipboard ($..$), not its loose glyphs.
  * drop: selector of parts to leave out (hidden text, line numbers). breaks: { selector: text added after each match },
  * such as a new line after each row. An element with data-indent="n" starts its line with 2n spaces.
+ *
+ * Browsers paint a selection inside MathML unevenly (Firefox hides stretchy operators under a block, Chrome leaves them
+ * unlit), so css/extra/00_tex.css makes the native paint transparent there and each formula the selection touches is
+ * lit as one block instead (.is-picked). A click on a formula selects that formula.
  */
 export function copyAsTex(box, { drop = '', breaks = { div: '\n' } } = {}) {
+  box.classList.add('tex-box');
+  const light = () => {
+    const sel = getSelection(), range = sel.rangeCount > 0 && !sel.isCollapsed ? sel.getRangeAt(0) : null;
+    for (const m of box.querySelectorAll('math')) m.classList.toggle('is-picked', !!range && range.intersectsNode(m));
+  };
+  document.addEventListener('selectionchange', light);
+  box.addEventListener('click', (e) => {
+    const m = e.target.closest?.('math'), sel = getSelection();
+    if (!m || !box.contains(m) || !sel.isCollapsed) return;   // a drag that ends on a formula keeps its own selection
+    const range = document.createRange();
+    range.selectNode(m); sel.removeAllRanges(); sel.addRange(range); light();
+  });
   box.addEventListener('copy', (e) => {
     const sel = getSelection();
     if (!sel.rangeCount || sel.isCollapsed) return;
@@ -78,6 +94,8 @@ export function copyAsTex(box, { drop = '', breaks = { div: '\n' } } = {}) {
     if (inside) text = inside.dataset.tex;                       // the selection is within one formula: all of it
     else {
       const part = range.cloneContents();
+      const only = part.childNodes.length === 1 && part.firstChild.nodeName.toLowerCase() === 'math' ? part.firstChild : null;
+      if (only) { e.clipboardData.setData('text/plain', only.dataset.tex); e.preventDefault(); return; }   // one formula, picked by a click
       if (drop) for (const gone of part.querySelectorAll(drop)) gone.remove();
       for (const m of part.querySelectorAll('math')) { const mark = m.hasAttribute('displaystyle') ? '$$' : '$'; m.replaceWith(`${mark}${m.dataset.tex}${mark}`); }
       for (const row of part.querySelectorAll('[data-indent]')) row.prepend('\u0001'.repeat(+row.dataset.indent));
