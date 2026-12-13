@@ -6,32 +6,37 @@
 }
 :root.is-locked.js .slide[id="3d-pipe-vertex"] .views { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
 
-/* 3d-pipe-raster: the working for the pixel under test, as selectable text over the (empty) right view. A number
+/* 3d-pipe-raster and 3d-pipe-edge: the working for the pixel under test, as selectable text over the (empty) right view. A number
    that comes from a corner has that corner's colour; the pixel centre p is bold ink (the accent is too near the red). */
-.slide[id="3d-pipe-raster"] .px-work { position: absolute; inset: 2.1rem 0.85rem 0.4rem; z-index: 2; overflow: hidden; color: var(--color-muted); font-size: 0.75rem; line-height: 1.35;
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-work { position: absolute; inset: 2.1rem 0.85rem 0.4rem; z-index: 2; overflow: hidden; color: var(--color-muted); font-size: 0.75rem; line-height: 1.35;
   cursor: text; user-select: text; -webkit-user-select: text; }
-.slide[id="3d-pipe-raster"] .px-work p { margin: 0 0 0.2rem; }
-.slide[id="3d-pipe-raster"] .px-work code { display: block; font-family: var(--font-outlier); font-size: 0.7rem; color: var(--color-ink-2); white-space: pre; background: none; padding: 0; border: 0; border-radius: 0; }
-.slide[id="3d-pipe-raster"] .px-work sub { font-size: 0.75em; line-height: 0; }
-.slide[id="3d-pipe-raster"] .px-head { color: var(--color-ink); font-size: 0.94rem; font-weight: 600; }
-.slide[id="3d-pipe-raster"] .px-v0 { color: var(--channel-r); }
-.slide[id="3d-pipe-raster"] .px-v1 { color: var(--channel-g); }
-.slide[id="3d-pipe-raster"] .px-v2 { color: var(--channel-b); }
-.slide[id="3d-pipe-raster"] .px-p { color: var(--color-ink); font-weight: 700; }
-.slide[id="3d-pipe-raster"] .px-bg0 { background: var(--channel-r); }
-.slide[id="3d-pipe-raster"] .px-bg1 { background: var(--channel-g); }
-.slide[id="3d-pipe-raster"] .px-bg2 { background: var(--channel-b); }
-.slide[id="3d-pipe-raster"] .px-row { display: grid; grid-template-columns: 1.9rem 6.4rem 1fr 3.6rem; align-items: center; margin-top: 0.3rem; }
-.slide[id="3d-pipe-raster"] .px-row b { color: var(--color-ink); font-family: var(--font-outlier); font-size: 0.78rem; }
-.slide[id="3d-pipe-raster"] .px-row code { grid-column: 2 / -1; }
-.slide[id="3d-pipe-raster"] .px-val { text-align: right; }
-.slide[id="3d-pipe-raster"] .px-bar { position: relative; height: 0.95rem; background: var(--color-paper-3); }
-.slide[id="3d-pipe-raster"] .px-bar i { position: absolute; top: 0; bottom: 0; }
-.slide[id="3d-pipe-raster"] .px-bar::after { content: ""; position: absolute; left: 25%; top: -0.12rem; bottom: -0.12rem; border-left: 0.07rem solid var(--color-ink); }
-.slide[id="3d-pipe-raster"] .px-verdict { margin: 0.45rem 0 0.7rem; color: var(--color-ink); font-size: 0.82rem; font-weight: 600; }
-.slide[id="3d-pipe-raster"] .px-share { display: flex; height: 0.95rem; border: 0.06rem solid var(--color-ink); }
-.slide[id="3d-pipe-raster"] .px-thirds { margin: 0.2rem 0 0.7rem; }
-.slide[id="3d-pipe-raster"] .px-colour { display: flex; gap: 0.6rem; align-items: center; }
-.slide[id="3d-pipe-raster"] .px-colour > i { flex: none; width: 2.5rem; height: 2.5rem; border: 0.06rem solid var(--color-ink); }
-.slide[id="3d-pipe-raster"] .px-depth { margin-top: 0.5rem; }
-.slide[id="3d-pipe-raster"] .px-note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; font-size: 0.68rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-work p { margin: 0 0 0.2rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-work code { display: block; font-family: var(--font-outlier); font-size: 0.7rem; color: var(--color-ink-2); white-space: pre; background: none; padding: 0; border: 0; border-radius: 0; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-work sub { font-size: 0.75em; line-height: 0; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-head { color: var(--color-ink); font-size: 0.94rem; font-weight: 600; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-v0 { color: var(--channel-r); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-v1 { color: var(--channel-g); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-v2 { color: var(--channel-b); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-p { color: var(--color-ink); font-weight: 700; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-bg0 { background: var(--channel-r); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-bg1 { background: var(--channel-g); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-bg2 { background: var(--channel-b); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-row { display: grid; grid-template-columns: 1.9rem 6.4rem 1fr 3.6rem; align-items: center; margin-top: 0.3rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-row b { color: var(--color-ink); font-family: var(--font-outlier); font-size: 0.78rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-row code { grid-column: 2 / -1; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-val { text-align: right; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-bar { position: relative; height: 0.95rem; background: var(--color-paper-3); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-bar i { position: absolute; top: 0; bottom: 0; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-bar::after { content: ""; position: absolute; left: 25%; top: -0.12rem; bottom: -0.12rem; border-left: 0.07rem solid var(--color-ink); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-verdict { margin: 0.45rem 0 0.7rem; color: var(--color-ink); font-size: 0.82rem; font-weight: 600; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-share { display: flex; height: 0.95rem; border: 0.06rem solid var(--color-ink); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-thirds { margin: 0.2rem 0 0.7rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-colour { display: flex; gap: 0.6rem; align-items: center; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-colour > i { flex: none; width: 2.5rem; height: 2.5rem; border: 0.06rem solid var(--color-ink); }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-depth { margin-top: 0.5rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; font-size: 0.68rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-work p.px-gap { margin-top: 0.55rem; }
+.slide:is([id="3d-pipe-raster"], [id="3d-pipe-edge"]) .px-work b { color: var(--color-ink); }
+.slide[id="3d-pipe-edge"] .px-work { font-size: 0.92rem; }
+.slide[id="3d-pipe-edge"] .px-work code { font-size: 0.85rem; line-height: 1.5; }
+.slide[id="3d-pipe-edge"] .px-work p { white-space: normal; }

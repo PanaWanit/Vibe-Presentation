@@ -579,6 +579,151 @@ demo('3d-pipe-vertex', ({ root, views, controls, readouts }) => {
 /* ================================================================== */
 const GW = 18, GH = 20;
 const CORNER_TOKENS = ['--channel-r', '--channel-g', '--channel-b'];   // v0 red, v1 green, v2 blue
+/* ================================================================== */
+/* 3a. why the edge function works: a cross product and its sign        */
+/* ================================================================== */
+demo('3d-pipe-edge', ({ views, controls, readouts }) => {
+  const N = 12, SNAP = 4;                                   // a 12 x 12 patch of screen; points sit on quarter units
+  const tri = [[2, 2.5], [10, 4.5], [4.5, 10.5]];           // clockwise on a y-down screen, as the rasteriser walks it
+  let p = [6.5, 5.5], whole = false, grab = -1, geo = { x: 0, y: 0, s: 1 };
+  const num = (v, d = 2) => signed(v, d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  const V = (k, text) => `<span class="px-v${k}">${text}</span>`, P = (text) => `<span class="px-p">${text}</span>`;
+  const sym = (letter, index) => `${letter}<sub>${index}</sub>`;
+  const sGood = stat(readouts, { label: 'Edges with p on the right', hot: true });
+  const sSide = stat(readouts, { label: 'Verdict' });
+  // edge k is opposite corner k, as on the next slide; the single-edge view uses edge v0 -> v1
+  const ends = (k) => [(k + 1) % 3, (k + 2) % 3];
+  const E = (k) => { const [ia, ib] = ends(k); return edge(...tri[ia], ...tri[ib], ...p); };
+  const shown = () => (whole ? [0, 1, 2] : [2]);
+  /** The part of a convex polygon on the positive side of the line a -> b. */
+  function rightOf(poly, a, b) {
+    const out = [];
+    poly.forEach((q, i) => {
+      const r = poly[(i + 1) % poly.length], eq = edge(...a, ...b, ...q), er = edge(...a, ...b, ...r);
+      if (eq >= 0) out.push(q);
+      if ((eq > 0 && er < 0) || (eq < 0 && er > 0)) { const t = eq / (eq - er); out.push([q[0] + t * (r[0] - q[0]), q[1] + t * (r[1] - q[1])]); }
+    });
+    return out;
+  }
+  function arrow(ctx, a, b, color, width) {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, n = 11;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] - ux * n * 0.8, b[1] - uy * n * 0.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - ux * n - uy * n * 0.42, b[1] - uy * n + ux * n * 0.42); ctx.lineTo(b[0] - ux * n + uy * n * 0.42, b[1] - uy * n - ux * n * 0.42); ctx.closePath(); ctx.fill();
+  }
+
+  const left = canvasView(views[0], (ctx, w, h) => {
+    const s = Math.min((w - 16) / N, (h - 60) / N), x0 = (w - s * N) / 2, y0 = 34 + (h - 60 - s * N) / 2;
+    geo = { x: x0, y: y0, s };
+    const S = (q) => [x0 + q[0] * s, y0 + q[1] * s], ink = css('--color-ink'), good = '--color-success', bad = '--color-error';
+    const box = [[0, 0], [N, 0], [N, N], [0, N]];
+    ctx.fillStyle = css('--color-paper-2'); ctx.fillRect(x0, y0, N * s, N * s);
+    // the right-hand side of every shown edge, tinted: where all three overlap is the triangle
+    for (const k of shown()) {
+      const [ia, ib] = ends(k), side = rightOf(box, tri[ia], tri[ib]);
+      if (side.length > 2) { polyPath(ctx, side.map(S)); ctx.fillStyle = css(good, whole ? 0.1 : 0.14); ctx.fill(); }
+    }
+    gridLines(ctx, x0, y0, s, N, N, css('--color-muted', 0.25));
+    for (const k of shown()) {
+      const [ia, ib] = ends(k), a = tri[ia], b = tri[ib], e = E(k), ux = b[0] - a[0], uy = b[1] - a[1], len2 = ux * ux + uy * uy;
+      // the edge's whole line, dashed, clipped to the patch
+      const far = [[a[0] - ux * 9, a[1] - uy * 9], [a[0] + ux * 9, a[1] + uy * 9]];
+      const strip = rightOf(rightOf(rightOf(rightOf([far[0], far[1]], box[0], box[1]), box[1], box[2]), box[2], box[3]), box[3], box[0]);
+      if (strip.length === 2) { ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--color-muted'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...S(strip[0])); ctx.lineTo(...S(strip[1])); ctx.stroke(); ctx.setLineDash([]); }
+      // the distance from p to that line
+      const t = ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / len2, foot = [a[0] + t * ux, a[1] + t * uy], tone = e >= 0 ? good : bad;
+      if (!whole) {   // the triangle spanned by u and w: its area is |E| / 2
+        polyPath(ctx, [a, b, p].map(S)); ctx.fillStyle = css(tone, 0.2); ctx.fill();
+        ctx.strokeStyle = css(tone, 0.7); ctx.lineWidth = 1; ctx.stroke();
+      }
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = css(tone); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(...S(p)); ctx.lineTo(...S(foot)); ctx.stroke(); ctx.setLineDash([]);
+      const mid = S([(p[0] + foot[0]) / 2, (p[1] + foot[1]) / 2]);
+      label(ctx, whole ? (e >= 0 ? '+' : '−') : 'd', mid[0] + 6, mid[1] + 4, { color: css(tone), size: whole ? 16 : 13, weight: 700 });
+      arrow(ctx, S(a), S(b), ink, 2.2);
+      if (!whole) {
+        arrow(ctx, S(a), S(p), css('--color-ink-2'), 1.6);
+        const um = S([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), wm = S([(a[0] + p[0]) / 2, (a[1] + p[1]) / 2]);
+        label(ctx, 'u', um[0] + 4, um[1] - 8, { color: ink, size: 14, weight: 700 });
+        label(ctx, 'w', wm[0] - 14, wm[1] + 14, { color: ink, size: 14, weight: 700 });
+      }
+    }
+    const cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+    tri.forEach((q, k) => {
+      if (!whole && k === 2) return;
+      const c = S(q);
+      ctx.beginPath(); ctx.arc(c[0], c[1], 7, 0, 2 * Math.PI); ctx.fillStyle = css(CORNER_TOKENS[k]); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.stroke();
+      label(ctx, `v${k} (${num(q[0])}, ${num(q[1])})`, Math.min(x0 + N * s - 40, Math.max(x0 + 40, c[0])), c[1] + (q[1] < cy ? -13 : 23), { color: css(CORNER_TOKENS[k]), size: 12, weight: 600, align: 'center' });
+    });
+    const c = S(p);
+    ctx.beginPath(); ctx.arc(c[0], c[1], 6, 0, 2 * Math.PI); ctx.fillStyle = ink; ctx.fill(); ctx.strokeStyle = css('--color-paper'); ctx.lineWidth = 2; ctx.stroke();
+    label(ctx, `p (${num(p[0])}, ${num(p[1])})`, c[0] + 11, c[1] + 17, { color: ink, size: 12.5, weight: 700 });
+    label(ctx, 'Green side: E > 0, the right of the arrow (screen y points down)', x0, y0 + N * s + 16, { size: 11.5 });
+  }, { label: 'Drag p, or a corner', aria: 'A point p and an edge; the cross product of the edge and the arrow to p is positive on the right-hand side' });
+
+  canvasView(views[1], () => {}, { label: 'The same thing in numbers', aria: 'The working for the cross product, as text beside this canvas' });
+  const work = document.createElement('div');
+  work.className = 'px-work';
+  views[1].appendChild(work);
+  function paintWork() {
+    const es = [0, 1, 2].map(E);
+    if (!whole) {
+      const a = tri[0], b = tri[1], u = [b[0] - a[0], b[1] - a[1]], w = [p[0] - a[0], p[1] - a[1]], e = es[2];
+      const lu = Math.hypot(...u), lw = Math.hypot(...w), theta = (Math.atan2(e, u[0] * w[0] + u[1] * w[1]) * 180) / Math.PI;
+      work.innerHTML = `<p class="px-head">Which side of edge ${V(0, 'v0')} → ${V(1, 'v1')} is ${P('p')} on?</p>`
+        + `<p>Two arrows from ${V(0, 'v0')}: u runs along the edge, w goes to the point</p>`
+        + `<code>u = ${V(1, 'v1')} − ${V(0, 'v0')} = (${V(1, sym('x', 1))} − ${V(0, sym('x', 0))}, ${V(1, sym('y', 1))} − ${V(0, sym('y', 0))}) = (${num(u[0])}, ${num(u[1])})</code>`
+        + `<code>w = ${P('p')} − ${V(0, 'v0')}  = (${P(sym('p', 'x'))} − ${V(0, sym('x', 0))}, ${P(sym('p', 'y'))} − ${V(0, sym('y', 0))}) = (${num(w[0])}, ${num(w[1])})</code>`
+        + '<p class="px-gap">The edge function is their <b>2D cross product</b></p>'
+        + `<code>E = u × w = ${sym('u', 'x')}·${sym('w', 'y')} − ${sym('u', 'y')}·${sym('w', 'x')}</code>`
+        + `<code>  = ${num(u[0])}·${num(w[1])} − ${num(u[1])}·${num(w[0])} = <b>${num(e)}</b></code>`
+        + '<p class="px-gap">Why the sign means a side: a cross product is also</p>'
+        + '<code>u × w = |u|·|w|·sin θ      θ = turn from u to w</code>'
+        + (lw > 0 ? `<code>      = ${fmt(lu, 2)}·${fmt(lw, 2)}·sin(${num(theta, 1)}°) = ${num(e)}</code>` : '')
+        + '<p>Lengths are never negative, so only sin θ sets the sign: plus when w turns right of u, minus when it turns left</p>'
+        + '<p class="px-gap">And |w|·sin θ is the distance d from p to the edge\'s line</p>'
+        + `<code>d = E ÷ |u| = ${num(e)} ÷ ${fmt(lu, 2)} = ${num(e / lu)}</code>`
+        + `<p class="px-verdict">${e > 0 ? 'E > 0: p is on the right of the edge' : e < 0 ? 'E < 0: p is on the left of the edge' : 'E = 0: p is exactly on the line'}</p>`
+        + '<p class="px-note">|E| is also twice the area of the shaded triangle v0 v1 p</p>';
+    } else {
+      const rows = [0, 1, 2].map((k) => {
+        const [ia, ib] = ends(k), a = tri[ia], b = tri[ib], e = es[k];
+        return `<p class="px-gap"><b>E${sym('', k)}</b>, edge ${V(ia, `v${ia}`)} → ${V(ib, `v${ib}`)}: ${e >= 0 ? 'p on the right' : '<b>p on the left</b>'}</p>`
+          + `<code>= (${V(ib, sym('x', ib))} − ${V(ia, sym('x', ia))})(${P(sym('p', 'y'))} − ${V(ia, sym('y', ia))}) − (${V(ib, sym('y', ib))} − ${V(ia, sym('y', ia))})(${P(sym('p', 'x'))} − ${V(ia, sym('x', ia))})</code>`
+          + `<code>= (${V(ib, num(b[0]))} − ${V(ia, num(a[0]))})(${P(num(p[1]))} − ${V(ia, num(a[1]))}) − (${V(ib, num(b[1]))} − ${V(ia, num(a[1]))})(${P(num(p[0]))} − ${V(ia, num(a[0]))}) = <b>${num(e)}</b></code>`;
+      }).join('');
+      const inside = es.every((e) => e >= 0);
+      work.innerHTML = '<p class="px-head">Inside = on the right of all three edges</p>'
+        + `<p>Walk the corners in order, ${V(0, 'v0')} → ${V(1, 'v1')} → ${V(2, 'v2')} → ${V(0, 'v0')}: the inside stays on your right hand the whole way</p>`
+        + rows
+        + `<p class="px-verdict">${inside ? 'All three ≥ 0: p is inside the triangle' : `${es.filter((e) => e < 0).length} of 3 negative: p is outside`}</p>`
+        + '<p>A point outside is on the left of at least one edge, so one test fails</p>'
+        + '<p class="px-note">Next: run this test at the centre of every pixel</p>';
+    }
+  }
+  function refresh() {
+    const es = shown().map(E), ok = es.filter((e) => e >= 0).length;
+    sGood.set(fmtInt(ok), ` of ${es.length}`);
+    sSide.set(whole ? (ok === 3 ? 'inside' : 'outside') : es[0] > 0 ? 'right' : es[0] < 0 ? 'left' : 'on the line');
+    left.redraw(); paintWork();
+  }
+  segmented(controls, { label: 'Test against', options: ['One edge', 'Whole triangle'], value: 'One edge', onChange: (v) => { whole = v === 'Whole triangle'; refresh(); } });
+  left.onPointer(({ x, y, type, down }) => {
+    const q = [(x - geo.x) / geo.s, (y - geo.y) / geo.s], near = (c) => Math.hypot(c[0] - q[0], c[1] - q[1]) * geo.s < 16;
+    const handles = [p, ...tri.filter((_, k) => whole || k < 2)];
+    if (type === 'down') grab = handles.findIndex(near);
+    if (type === 'up' || type === 'leave') grab = -1;
+    if (grab >= 0 && down && type === 'move') {
+      const pin = (v) => Math.min(N - 0.25, Math.max(0.25, Math.round(v * SNAP) / SNAP)), next = [pin(q[0]), pin(q[1])];
+      if (grab === 0) p = next; else tri[grab - 1] = next;
+      // keep the corners clockwise: the "right-hand side" story needs it
+      if (edge(...tri[0], ...tri[1], ...tri[2]) <= 0 && grab > 0) tri[grab - 1] = handles[grab];
+      refresh();
+    }
+    left.canvas.style.cursor = grab >= 0 ? 'grabbing' : handles.some(near) ? 'grab' : 'default';
+  });
+  refresh();
+});
+
 demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
   // corners sit on quarter pixels: the working shown on the right then gives exactly the number beside it
   const tri = [[2.5, 2.25], [15.75, 6.5], [6.25, 17.5]], depth = [0.2, 0.55, 0.9], QUARTER = 4;
@@ -799,7 +944,7 @@ demo('3d-pipe-depth', ({ root, views, controls, readouts }) => {
         label(ctx, `Pixel (${sel.i}, ${sel.j}): its fragments in draw order`, tx0, y, { color: ink, size: 12.5, weight: 600 });
         label(ctx, 'click a pixel', tx1, y, { size: 12, align: 'right' });
         const mine = []; st.frags.forEach((f, k) => { if (f.i === sel.i && f.j === sel.j) mine.push(k); });
-        label(ctx, 'depth z = λ0·z0 + λ1·z1 + λ2·z2 of the triangle\'s corners, as on 2.4', tx0, y + 17, { size: 11.5, font: mono() });
+        label(ctx, 'depth z = λ0·z0 + λ1·z1 + λ2·z2 of the triangle\'s corners (the edge-test weights)', tx0, y + 17, { size: 11.5, font: mono() });
         label(ctx, 'test: write when z < stored depth (cleared to 1.000)', tx0, y + 32, { size: 11.5, font: mono() });
         y += 34;
         const lh = Math.min(22, (h - y - 10) / Math.max(1, mine.length));

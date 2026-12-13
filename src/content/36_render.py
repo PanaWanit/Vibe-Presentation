@@ -19,19 +19,25 @@ scene('3d-pipe-vertex', '2.3', 'Three matrices and a divide put each vertex on s
 
 subsection('Pixels')
 
-scene('3d-pipe-raster', '2.4', 'Three edge tests decide each pixel',
+scene('3d-pipe-edge', '2.4', 'A cross product says which side of an edge',
+      step('', ul('The edge function is a <b>2D cross product</b>',
+                  'Its sign: right or left of the edge',
+                  'Right of all three edges: inside')),
+      panel=PANEL_2)
+
+scene('3d-pipe-raster', '2.5', 'Three edge tests decide each pixel',
       step('', ul('Test the <b>pixel centre</b> against three edges',
                   'The same three numbers blend colour and depth',
                   'Drag a corner, click a pixel')),
       panel=PANEL_2)
 
-scene('3d-pipe-depth', '2.5', 'The depth buffer keeps the nearest fragment',
+scene('3d-pipe-depth', '2.6', 'The depth buffer keeps the nearest fragment',
       step('', ul('Each pixel remembers <b>how near</b> its colour is',
                   'A farther fragment is thrown away',
                   'Any draw order, same picture')),
       panel=PANEL_2)
 
-scene('3d-pipe-display', '2.6', 'The framebuffer holds numbers, the display makes light',
+scene('3d-pipe-display', '2.7', 'The framebuffer holds numbers, the display makes light',
       step('', ul('<b>Three bytes</b> per pixel in memory',
                   'Scan-out sends them row by row',
                   'Each byte sets one light, through the sRGB curve')),
