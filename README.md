@@ -44,6 +44,11 @@ Work like this instead:
 3. Build one slide at a time with the agent. It writes the canvas and Three.js code; you decide what the audience sees.
 4. Review every page yourself: check each number, cut words, rehearse out loud. Then go round again.
 
+> Simplicity is a great virtue but it requires hard work to achieve it and education to appreciate it. And to make
+> matters worse: complexity sells better.
+>
+> Edsger W. Dijkstra, [*On the nature of Computing Science*](https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD896.html) (EWD896, 1984)
+
 ## Docs
 
 | Page | Covers |
