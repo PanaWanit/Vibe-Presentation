@@ -6,6 +6,12 @@ SHORT = 'talk slides'                    # tab suffix: "<slide title> — <SHORT
 LANG = 'en'
 SLUG = 'talk'                            # single-file build goes to dist/<SLUG>.html
 
+# Link previews (Open Graph): the picture, title and description chat apps and social sites show when the link is
+# shared. SITE_URL is where the deck is hosted (link previews need a full URL for the picture); '' leaves the picture
+# out. PREVIEW_IMAGE is a 1280x640 picture in img/.
+SITE_URL = 'https://panawanit.github.io/Vibe-Presentation/'
+PREVIEW_IMAGE = 'img/preview.png'
+
 SPEAKER = 'Your Name'
 AFFILIATIONS = [
     'Your Team or Lab',

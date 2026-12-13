@@ -216,6 +216,15 @@ ICON_LINK = (f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;ba
              if _icon else '<link rel="icon" href="data:,">')
 FONTS = ''.join(f'\n  <link href="{html.escape(u, quote=True)}" rel="stylesheet">' for u in getattr(deck, 'FONT_LINKS', []))
 # css/blocks.css and js/blocks.js: styles and scripts of the api.py building blocks (pseudo, keys, stack), on every page
+# link previews (Open Graph / Twitter card) from deck.SITE_URL and deck.PREVIEW_IMAGE
+_site, _img = getattr(deck, 'SITE_URL', ''), getattr(deck, 'PREVIEW_IMAGE', '')
+_og = [('og:type', 'website'), ('og:title', deck.TITLE), ('og:description', deck.DESCRIPTION)]
+if _site:
+    _og.append(('og:url', _site))
+if _site and _img:
+    _og += [('og:image', _site.rstrip('/') + '/' + _img), ('og:image:width', '1280'), ('og:image:height', '640')]
+OG = ''.join(f'<meta property="{k}" content="{html.escape(v, quote=True)}">\n  ' for k, v in _og)
+OG += f'<meta name="twitter:card" content="{"summary_large_image" if _site and _img else "summary"}">\n  '
 extra_css = ''.join(f'\n  <link rel="stylesheet" href="{f.relative_to(ROOT).as_posix()}?v={VERSION}">' for f in [ROOT / 'css' / 'blocks.css', *CSS])
 PAGE = f'''<!doctype html>
 <html lang="{deck.LANG}" style="--aspect-w: {ASPECT_W}; --aspect-h: {ASPECT_H}">
@@ -224,7 +233,7 @@ PAGE = f'''<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(deck.TITLE)}</title>
   <meta name="description" content="{html.escape(deck.DESCRIPTION, quote=True)}">
-  {ICON_LINK}{FONTS}
+  {OG}{ICON_LINK}{FONTS}
   <link rel="stylesheet" href="css/site.css?v={VERSION}">
   <link rel="stylesheet" href="css/slides.css?v={VERSION}">{extra_css}
   <script>document.documentElement.classList.add('js'); (function () {{ var t = 'light'; try {{ t = localStorage.getItem('deck-theme') || 'light'; }} catch (e) {{}} document.documentElement.dataset.theme = t; var l = {LOCK}; try {{ var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; }} catch (e) {{}} document.documentElement.classList.toggle('is-locked', l); var b = {BAR_AUTO}; try {{ var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; }} catch (e) {{}} document.documentElement.classList.toggle('bar-auto', b); }})();</script>
