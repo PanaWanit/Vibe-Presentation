@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow"]
 # ///
-"""Record the animated README previews of the templates, docs/templates/<name>.gif.
+"""Record the animated previews of the templates (docs/templates.md), docs/templates/<name>.gif.
 
     uv run scripts/template_gifs.py slider twin        # just these
     uv run scripts/template_gifs.py                    # every template that has an action in plan() below

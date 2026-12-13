@@ -7,7 +7,7 @@ title('start', 'vibe-presentation',
 
 
 # Keycaps and what they do; each is a button that sends its key (keys() in src/api.py).
-# Keep in step with the keydown handler in js/deck.js and the README table.
+# Keep in step with the keydown handler in js/deck.js and the keys table in docs/controls.md.
 KEYS = keys(
     (['→', 'Space'], '<b>Next</b> step, then next slide', True),
     (['←'], 'Back', False),
