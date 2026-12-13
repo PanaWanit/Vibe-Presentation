@@ -648,7 +648,11 @@ demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
       const cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
       // name and position, above or below the corner (whichever points away from the triangle), kept on the grid
       const text = `v${k} (${num(p[0])}, ${num(p[1])})`, lx = Math.min(x0 + GW * s - 44, Math.max(x0 + 44, q[0]));
-      label(ctx, text, lx, q[1] + (p[1] < cy ? -13 : 22), { color: ink, size: 12, weight: 600, align: 'center' });
+      const ly = q[1] + (p[1] < cy ? -13 : 23);
+      ctx.font = `600 12px ${sans()}`;
+      const tw = ctx.measureText(text).width + 8;
+      ctx.fillStyle = css('--color-paper-2', 0.9); ctx.fillRect(lx - tw / 2, ly - 11, tw, 15);
+      label(ctx, text, lx, ly, { color: ink, size: 12, weight: 600, align: 'center' });
     });
   }, { label: `One triangle on ${GW} × ${GH} pixels`, aria: 'A triangle on a coarse pixel grid; pixel centres inside it become fragments' });
 
@@ -701,7 +705,9 @@ demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
       const lin = cur.l[0] * cornerLin[0][ch] + cur.l[1] * cornerLin[1][ch] + cur.l[2] * cornerLin[2][ch];
       label(ctx, `${name} = ${cur.l.map((l, k) => `${fmt(l, 3)}·${fmt(cornerLin[k][ch], 3)}`).join(' + ')} = ${fmt(lin, 3)} → ${cur.rgb[ch]}`, 24 + sw, y + 11 + ch * 14, small);
     });
-    y += sw + 24;
+    y += sw + 14;
+    label(ctx, 'byte = round(255·(1.055·c^(1/2.4) − 0.055)), or 255·12.92·c when c ≤ 0.0031', 14, y, small);
+    y += 24;
     label(ctx, `depth = ${cur.l.map((l, k) => `${fmt(l, 3)}·${fmt(depth[k], 2)}`).join(' + ')} = ${fmt(cur.z, 3)}`, 14, y, { color: ink2, size: 11, font: mono() });
     if (y + 34 < h - 24) {
       label(ctx, 'In 3D each colour weight is also divided by its corner\'s w', 14, h - 24, { size: 11 });
@@ -808,6 +814,9 @@ demo('3d-pipe-depth', ({ root, views, controls, readouts }) => {
         label(ctx, `Pixel (${sel.i}, ${sel.j}): its fragments in draw order`, tx0, y, { color: ink, size: 12.5, weight: 600 });
         label(ctx, 'click a pixel', tx1, y, { size: 12, align: 'right' });
         const mine = []; st.frags.forEach((f, k) => { if (f.i === sel.i && f.j === sel.j) mine.push(k); });
+        label(ctx, 'depth z = λ0·z0 + λ1·z1 + λ2·z2 of the triangle\'s corners, as on 2.4', tx0, y + 17, { size: 11.5, font: mono() });
+        label(ctx, 'test: write when z < stored depth (cleared to 1.000)', tx0, y + 32, { size: 11.5, font: mono() });
+        y += 34;
         const lh = Math.min(22, (h - y - 10) / Math.max(1, mine.length));
         y += 6;
         if (!mine.length) label(ctx, 'no triangle covers this pixel', tx0, y + 14, { size: 11.5 });
@@ -982,8 +991,8 @@ demo('3d-pipe-display', ({ root, views, controls, readouts }) => {
   const vb = canvasView(views[1], draw(1), { label: 'Display: three lights per pixel (RGB stripe)', aria: 'The same pixels on the display: red, green and blue subpixel stripes, refreshed row by row' });
   const refresh = () => {
     sPix.set(`${W} × ${H}`);
-    sBytes.set(fmtBytes(W * H * 3));
-    sSub.set(fmtInt(Math.min(row, H) * W * 3), ` of ${fmtInt(W * H * 3)}`);
+    sBytes.set(fmtBytes(W * H * 3), ` = ${W} × ${H} × 3 bytes`);
+    sSub.set(fmtInt(Math.min(row, H) * W * 3), ` of ${fmtInt(W * H * 3)} = ${Math.min(row, H)} rows × ${W} × 3`);
     va.redraw(); vb.redraw();
   };
   const clampFocus = (f) => { const vw = W / zoom, vh = H / zoom; return [Math.min(W - vw / 2, Math.max(vw / 2, f[0])), Math.min(H - vh / 2, Math.max(vh / 2, f[1]))]; };
