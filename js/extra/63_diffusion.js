@@ -180,6 +180,32 @@ function drawMoons(ctx, m) {
   }
   ctx.restore();
 }
+/**
+ * One line of maths on the canvas. Markup: _{..} subscript, ^{..} superscript, ~c the letter c with a hat.
+ * Drawn with plain fillText and two strokes for the hat, so no font needs subscript or combining glyphs.
+ * (x, y) is the left end of the baseline, or its centre with centre = true. Returns the width.
+ */
+function maths(ctx, text, x, y, size, color, { weight = 400, centre = false, measure = false } = {}) {
+  const parts = [...text.matchAll(/([_^])\{([^}]*)\}|~(.)|([^_^~]+)/g)].map((q) => (
+    q[1] ? { text: q[2], scale: 0.7, lift: q[1] === '_' ? 0.26 : -0.38 } : { text: q[3] ?? q[4], scale: 1, lift: 0, hat: !!q[3] }));
+  let width = 0;
+  for (const part of parts) { setFont(ctx, size * part.scale, weight); part.w = ctx.measureText(part.text).width; width += part.w; }
+  if (measure) return width;
+  let at = centre ? x - width / 2 : x;
+  ctx.save();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color;
+  for (const part of parts) {
+    setFont(ctx, size * part.scale, weight);
+    ctx.fillText(part.text, at, y + part.lift * size);
+    if (part.hat) {
+      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, size / 12); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(at + part.w * 0.14, y - size * 0.63); ctx.lineTo(at + part.w * 0.5, y - size * 0.8); ctx.lineTo(at + part.w * 0.86, y - size * 0.63); ctx.stroke();
+    }
+    at += part.w;
+  }
+  ctx.restore();
+  return width;
+}
 function dot(ctx, x, y, r, fill, ring = css('--color-paper')) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
   ctx.lineWidth = 1.5; ctx.strokeStyle = ring; ctx.stroke();
@@ -413,23 +439,40 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
     key('its data point', (x, y) => { ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TAU); ctx.stroke(); });
   }, { label: 'Image space as a 2D toy: one dot stands for one whole image' });
 
-  const NOTE = {
-    ddpm: 'DDPM: each step re-draws part of the noise; the start is soon forgotten',
-    ddim: 'DDIM: same noise all the way; weights trace a quarter circle (a² + b² = 1)',
-    flow: 'Flow matching: same noise, constant velocity, a straight line to one target',
-  };
+  // The update each sampler runs (stepMean / ddpmStep above), in the scene's own symbols, and why its path has that shape.
+  const STEP_RULE = 'x_{k+1} = a_{k+1}·~x + b_{k+1}·~ε';
+  const RULES = [
+    { id: 'ddpm', name: 'DDPM', rule: 'x_{k+1} = c_{1}·~x + c_{2}·x_{k} + σ_{k}·z,   z ∼ N(0, I)', why: () => 'a new z every step, so the path jitters' },
+    { id: 'ddim', name: 'DDIM', rule: `${STEP_RULE},   a = sin(πt/2),  b = cos(πt/2)`, why: () => 'no new noise;  a^{2} + b^{2} = 1, so the path is a quarter circle' },
+    { id: 'flow', name: 'Flow', rule: `${STEP_RULE},   a = t,  b = 1 − t`, why: () => '= x_{k} + Δt·(~x − ~ε):  constant velocity, so a straight line' },
+  ];
+  /** The DDPM coefficients of the step that produced the image on screen (step k - 1 to k; at k = 0, of the first step), as walk() uses them. */
+  function ddpmNow() {
+    const at = Math.max(1, k), [pa, pb] = level('ddpm', at - 1, STEPS), [a, b] = level('ddpm', at, STEPS), { c1, c2, sd } = ddpmStep(pa, pb, a, b);
+    return `;  this step: c_{1} = ${fmt(c1, 2)}, c_{2} = ${fmt(c2, 2)}, σ = ${fmt(sd, 2)}`;
+  }
   const picture = view2D(views[1], (ctx, w, h) => {
     setFont(ctx, 13); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (!data || !shown) { ctx.fillStyle = css('--color-muted'); ctx.fillText('Loading the photo…', w / 2, h / 2); return; }
-    const top = 40, bottom = 64, side = Math.max(10, Math.min(w - 32, h - top - bottom)), x = (w - side) / 2, y = top + (h - top - bottom - side) / 2;
+    const ROW = 40, top = 40, bottom = 66 + RULES.length * ROW, side = Math.max(10, Math.min(w - 32, h - top - bottom)), x = (w - side) / 2, y = top + (h - top - bottom - side) / 2;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(now, x, y, side, side);
     ctx.strokeStyle = css('--color-accent'); ctx.lineWidth = 2; ctx.strokeRect(x, y, side, side);
     const [a, b] = weights(method, k, STEPS);
-    setFont(ctx, 14, 500); ctx.fillStyle = css('--color-ink');
-    ctx.fillText(`image = ${fmt(a, 2)} × photo + ${fmt(b, 2)} × noise`, w / 2, y + side + 20);
-    setFont(ctx, 12); ctx.fillStyle = css('--color-muted');
-    ctx.fillText(NOTE[method], w / 2, y + side + 42);
+    maths(ctx, `x_{k} = ${fmt(a, 2)} × photo + ${fmt(b, 2)} × noise`, w / 2, y + side + 24, 14, css('--color-ink'), { weight: 500, centre: true });
+    maths(ctx, '~x, ~ε: the model’s guess of the photo and the noise (exact here);  t = k / steps', w / 2, y + side + 45, 12, css('--color-muted'), { centre: true });
+    // the three update rules, the chosen sampler's lit; the block is as wide as its widest line and centred
+    // (DDPM's numbers are always measured, shown only when it is the sampler, so the block does not shift)
+    const lines = RULES.map((r) => ({ ...r, full: r.why() + (r.id === 'ddpm' ? ddpmNow() : ''), why: r.why() + (r.id === 'ddpm' && method === 'ddpm' ? ddpmNow() : '') }));
+    const nameW = 52, inner = Math.max(...lines.map((r) => Math.max(maths(ctx, r.rule, 0, 0, 14, '', { measure: true }), maths(ctx, r.full, 0, 0, 12, '', { measure: true }))));
+    const size = Math.min(1, (w - 28) / (nameW + inner)), left = Math.max(14, (w - (nameW + inner) * size) / 2), y0 = y + side + 60;
+    lines.forEach((r, i) => {
+      const on = r.id === method, base = y0 + i * ROW + 15;
+      if (on) { ctx.fillStyle = css('--color-accent'); ctx.fillRect(left - 8, y0 + i * ROW + 2, 2.5, ROW - 6); }
+      maths(ctx, r.name, left, base, 13 * size, on ? css('--color-accent') : css('--color-muted'), { weight: 600 });
+      maths(ctx, r.rule, left + nameW * size, base, 14 * size, on ? css('--color-ink') : css('--color-muted'), { weight: on ? 500 : 400 });
+      maths(ctx, r.why, left + nameW * size, base + 17 * size, 12 * size, on ? css('--color-ink-2') : css('--color-muted'));
+    });
   }, { label: 'The dot’s image, every pixel moved by the same rule (oracle for this one photo)' });
 
   function update() {
