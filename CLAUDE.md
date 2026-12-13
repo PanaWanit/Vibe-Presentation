@@ -16,7 +16,7 @@ uv run src/pdf.py               # vector PDF, one page per slide -> dist/<SLUG>.
 - `index.html` must be served over http (ES modules are blocked on `file://`); the `--single` file is the exception: `src/bundle.py` inlines CSS (resolving `@import`), images and audio referenced from HTML (`<img>`, `<audio>`, `<source>` src) as data URIs, and every JS module as a data: URL in the import map, rewriting relative imports to `@deck/<path>` names. Any new module reached by `import` is picked up automatically. Keep imports static strings so the bundler can see them.
 - Always run scripts with `uv run` (never bare `python3`). Standard library only; if a dependency is ever needed, add it with `uv add` so `pyproject.toml` and `uv.lock` stay the source of truth. Exception: one-off asset tools in `scripts/` (not run by the build) may declare their own inline `# /// script` dependencies, as `scripts/align_audio.py` does.
 
-Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list, F full screen, A aspect lock, H bar pin/auto-hide, P export PDF, T theme (full table in README.md; keep it in sync with the keydown handler in js/deck.js). Light theme by default; switch it in the ☰ menu or with T (reloads the page).
+Deck keys: arrows / PageUp / PageDown / Space to move, swipe left/right on touch screens (touch handlers in js/deck.js), Home / End, M slide list, F full screen, A aspect lock, H bar pin/auto-hide, P export PDF, T theme (full table in README.md; keep it in sync with the keydown handler in js/deck.js). Light theme by default; switch it in the ☰ menu or with T (reloads the page).
 
 ## Layout
 
@@ -28,7 +28,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 - `js/core.js`: scene library (view3D, view2D, plot, slider, segmented, checkbox, button, stat, legend, theme colours, sample meshes).
 - `js/deck.js`: navigation, steps, timer, theme switch.
 - `css/tokens.css`: every colour and font (dark values); `css/slides.css` top: light-theme overrides. `css/site.css` + `css/base.css`: layout and controls. Per-slide styles go in `css/extra/*.css` (linked automatically), never in the shared files.
-- `img/`: logos and images; `audio/`: sound clips. Scenes get media from an `<img>` / `<audio>` in their panel markup (read it from the DOM, never `fetch()` a project path), so the single-file build inlines it. Record source and licence of each asset in the folder's `NOTICE.md`; only public-domain / permissively licensed media.
+- `img/`: logos and images (`favicon.svg` is inlined into the page head by the build); `audio/`: sound clips. Scenes get media from an `<img>` / `<audio>` in their panel markup (read it from the DOM, never `fetch()` a project path), so the single-file build inlines it. Record source and licence of each asset in the folder's `NOTICE.md`; only public-domain / permissively licensed media.
 
 ## Locked aspect ratio (scaling rules)
 

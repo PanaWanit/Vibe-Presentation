@@ -144,6 +144,35 @@ document.addEventListener('keydown', (e) => {
 // a slider dragged with the pointer gives the arrow keys back to the deck when released
 document.addEventListener('pointerup', (e) => { if (e.target.matches?.('input[type="range"]')) e.target.blur(); });
 
+/* ---- touch: swipe left for next, right for previous (one finger, mostly sideways, quick).
+   Left alone: sliders, scene views (they drag and orbit), anything that scrolls sideways, pinch zoom, open menus. ---- */
+let swipe = null;
+const scrollsX = (el) => {
+  for (; el && el !== document.body; el = el.parentElement) {
+    const ox = getComputedStyle(el).overflowX;
+    if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth) return true;
+  }
+  return false;
+};
+document.addEventListener('touchstart', (e) => {
+  swipe = null;
+  if (e.touches.length !== 1 || menu.open || tools?.matches(':popover-open') || exporting) return;
+  if ((window.visualViewport?.scale ?? 1) > 1.01) return; // zoomed in: a sideways drag pans the page
+  const t = e.target;
+  if (t.closest?.('input, textarea, select, .demo__panel .view, .demo__panel .controls') || scrollsX(t)) return;
+  const p = e.touches[0];
+  swipe = { x: p.clientX, y: p.clientY, t: performance.now() };
+}, { passive: true });
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) swipe = null; }, { passive: true });
+document.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!swipe) return;
+  const p = e.changedTouches[0], dx = p.clientX - swipe.x, dy = p.clientY - swipe.y, dt = performance.now() - swipe.t;
+  swipe = null;
+  if (dt > 800 || Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+  if (dx < 0) next(); else prev();
+}, { passive: true });
+
 $('#deck-prev').addEventListener('click', prev);
 $('#deck-next').addEventListener('click', next);
 menu.addEventListener('click', (e) => { if (e.target === menu || e.target.closest('a')) menu.close(); });

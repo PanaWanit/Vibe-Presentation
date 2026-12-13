@@ -5,29 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>vibe-presentation</title>
   <meta name="description" content="A simple presentation website that does what normal slides cannot: interactive 3D, live plots, code that runs step by step.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNlODU2MDAiLz4KICA8cGF0aCBkPSJNOSAzMiBDMTcgOSAyMyA5IDMyIDMyIFM0NyA1NSA1NSAzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmRmOWY0IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjIwLjUiIGN5PSIxNC44IiByPSI1LjUiIGZpbGw9IiMyMzE4MTMiLz4KPC9zdmc+Cg==">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=42">
-  <link rel="stylesheet" href="css/slides.css?v=42">
-  <link rel="stylesheet" href="css/extra/00_keys.css?v=42">
-  <link rel="stylesheet" href="css/extra/00_tex.css?v=42">
-  <link rel="stylesheet" href="css/extra/30_code.css?v=42">
-  <link rel="stylesheet" href="css/extra/31_trace.css?v=42">
-  <link rel="stylesheet" href="css/extra/36_render.css?v=42">
-  <link rel="stylesheet" href="css/extra/45_audio.css?v=42">
-  <link rel="stylesheet" href="css/extra/51_vision.css?v=42">
-  <link rel="stylesheet" href="css/extra/60_ml.css?v=42">
-  <link rel="stylesheet" href="css/extra/63_diffusion.css?v=42">
-  <link rel="stylesheet" href="css/extra/65_lstm.css?v=42">
-  <link rel="stylesheet" href="css/extra/67_attention.css?v=42">
-  <link rel="stylesheet" href="css/extra/68_kvcache.css?v=42">
-  <link rel="stylesheet" href="css/extra/71_3d.css?v=42">
-  <link rel="stylesheet" href="css/extra/75_voice.css?v=42">
-  <link rel="stylesheet" href="css/extra/76_terms.css?v=42">
-  <link rel="stylesheet" href="css/extra/77_asr.css?v=42">
-  <link rel="stylesheet" href="css/extra/78_rvq.css?v=42">
+  <link rel="stylesheet" href="css/site.css?v=48">
+  <link rel="stylesheet" href="css/slides.css?v=48">
+  <link rel="stylesheet" href="css/extra/00_keys.css?v=48">
+  <link rel="stylesheet" href="css/extra/00_tex.css?v=48">
+  <link rel="stylesheet" href="css/extra/30_code.css?v=48">
+  <link rel="stylesheet" href="css/extra/31_trace.css?v=48">
+  <link rel="stylesheet" href="css/extra/36_render.css?v=48">
+  <link rel="stylesheet" href="css/extra/45_audio.css?v=48">
+  <link rel="stylesheet" href="css/extra/51_vision.css?v=48">
+  <link rel="stylesheet" href="css/extra/60_ml.css?v=48">
+  <link rel="stylesheet" href="css/extra/63_diffusion.css?v=48">
+  <link rel="stylesheet" href="css/extra/65_lstm.css?v=48">
+  <link rel="stylesheet" href="css/extra/67_attention.css?v=48">
+  <link rel="stylesheet" href="css/extra/68_kvcache.css?v=48">
+  <link rel="stylesheet" href="css/extra/71_3d.css?v=48">
+  <link rel="stylesheet" href="css/extra/75_voice.css?v=48">
+  <link rel="stylesheet" href="css/extra/76_terms.css?v=48">
+  <link rel="stylesheet" href="css/extra/77_asr.css?v=48">
+  <link rel="stylesheet" href="css/extra/78_rvq.css?v=48">
   <script>document.documentElement.classList.add('js'); (function () { var t = 'light'; try { t = localStorage.getItem('deck-theme') || 'light'; } catch (e) {} document.documentElement.dataset.theme = t; var l = true; try { var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; } catch (e) {} document.documentElement.classList.toggle('is-locked', l); var b = false; try { var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; } catch (e) {} document.documentElement.classList.toggle('bar-auto', b); })();</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -267,412 +267,575 @@
   <div class="demo__panel well"><div class="view view--short"></div><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="audio__credit">Voice: LibriVox, public domain</p></div>
   <span class="slide__page" aria-hidden="true">23</span>
 </section>
-<section class="slide slide--divider" id="p4" data-title="Machine learning" data-where="Part 4: machine learning" data-sec="4" data-sub="">
+<section class="slide slide--divider" id="p4" data-title="Optimization" data-where="Part 4: optimization" data-sec="4" data-sub="">
   <div class="slide__big" aria-hidden="true">4</div>
+  <div>
+    <h2>Optimization</h2>
+    <p class="slide__meta">Find the lowest point</p>
+    <ul><li>Contours show the shape of the problem</li><li>Descent: which way, and how far</li><li>Constraints: where the best point must stop</li></ul>
+  </div>
+  <span class="slide__page" aria-hidden="true">24</span>
+</section>
+<section class="slide slide--scene" id="opt-contour" data-title="A contour map is the surface seen from above" data-where="Part 4: optimization, 4.1" data-sec="4" data-sub="0">
+  <div class="slide__text">
+    <span class="slide__num">4.1</span>
+    <h2>A contour map is the surface seen from above</h2>
+    <div class="steps">
+      <div class="step" data-set='{"Function": "Bowl"}'><ul><li>Each contour: <b>one height slice</b>, dropped flat</li><li>Slide the plane: its cut is a contour</li><li>Downhill crosses the contours at a right angle</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">25</span>
+</section>
+<section class="slide slide--scene" id="opt-convex" data-title="Convex: every local minimum is the global one" data-where="Part 4: optimization, 4.2" data-sec="4" data-sub="0">
+  <div class="slide__text">
+    <span class="slide__num">4.2</span>
+    <h2>Convex: every local minimum is the global one</h2>
+    <div class="steps">
+      <div class="step" data-set='{"Function": "Convex"}'><ul><li>Drag the two ends of the chord</li><li>Convex: every chord stays <b>above the curve</b></li><li>Non-convex: chords dip, a valley can trap you</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">26</span>
+</section>
+<section class="slide slide--scene" id="opt-cond" data-title="Long thin valleys are slow to descend" data-where="Part 4: optimization, 4.3" data-sec="4" data-sub="0">
+  <div class="slide__text">
+    <span class="slide__num">4.3</span>
+    <h2>Long thin valleys are slow to descend</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Axes: the Hessian’s eigen-directions</li><li><b>Condition number</b>: largest over smallest curvature</li><li>Raise it: gradient descent zig-zags for longer</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">27</span>
+</section>
+<section class="slide slide--scene" id="opt-step" data-title="The step size has a hard ceiling" data-where="Part 4: optimization, 4.4" data-sec="4" data-sub="1">
+  <div class="slide__text">
+    <span class="slide__num">4.4</span>
+    <h2>The step size has a hard ceiling</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Small η: safe but slow</li><li>Larger η: zig-zag across the valley</li><li>Past <b>η·λmax = 2</b> every step grows</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">28</span>
+</section>
+<section class="slide slide--scene" id="opt-race" data-title="Momentum carries you down the valley" data-where="Part 4: optimization, 4.5" data-sec="4" data-sub="1">
+  <div class="slide__text">
+    <span class="slide__num">4.5</span>
+    <h2>Momentum carries you down the valley</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Plain GD crawls along the curved floor</li><li><b>Momentum</b> keeps the speed it built</li><li>Adam adapts the step per direction</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">29</span>
+</section>
+<section class="slide slide--scene" id="opt-momentum" data-title="Momentum keeps a running velocity" data-where="Part 4: optimization, 4.6" data-sec="4" data-sub="1">
+  <div class="slide__text">
+    <span class="slide__num">4.6</span>
+    <h2>Momentum keeps a running velocity</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Each move: <b>old velocity</b> plus this push</li><li>Across, pushes flip and partly cancel</li><li>Along, they add up to 1/(1−β) times</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="view view--short"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">30</span>
+</section>
+<section class="slide slide--scene" id="opt-adam" data-title="Adam gives each axis its own step size" data-where="Part 4: optimization, 4.7" data-sec="4" data-sub="1">
+  <div class="slide__text">
+    <span class="slide__num">4.7</span>
+    <h2>Adam gives each axis its own step size</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Keeps a mean of gradients: direction</li><li>And a mean of squares: scale per axis</li><li>Steep and flat axes take <b>equal steps</b></li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="view view--short"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">31</span>
+</section>
+<section class="slide slide--scene" id="opt-linesearch" data-title="Try a big step, halve until f drops enough" data-where="Part 4: optimization, 4.8" data-sec="4" data-sub="1">
+  <div class="slide__text">
+    <span class="slide__num">4.8</span>
+    <h2>Try a big step, halve until f drops enough</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Downhill gives the line, not how far</li><li>Try t = 1, then ½, ¼, …</li><li>First trial that <b>drops enough</b> wins</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">32</span>
+</section>
+<section class="slide slide--scene" id="opt-newton" data-title="Newton fits a bowl and jumps to its bottom" data-where="Part 4: optimization, 4.9" data-sec="4" data-sub="1">
+  <div class="slide__text">
+    <span class="slide__num">4.9</span>
+    <h2>Newton fits a bowl and jumps to its bottom</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Fit f’s height, slope and curvature</li><li>Slope says which way, <b>curvature says how far</b></li><li>Near the bottom, each jump squares the error</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">33</span>
+</section>
+<section class="slide slide--scene" id="opt-lagrange" data-title="At the best point, the gradients line up" data-where="Part 4: optimization, 4.10" data-sec="4" data-sub="2">
+  <div class="slide__text">
+    <span class="slide__num">4.10</span>
+    <h2>At the best point, the gradients line up</h2>
+    <div class="steps">
+      <div class="step" data-set='{"Radius": 1.3}'><ul><li>Drag the circle: the dot is its best point</li><li>There the two arrows are <b>parallel</b></li><li>λ: how hard f pushes against the curve</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">34</span>
+</section>
+<section class="slide slide--scene" id="opt-kkt" data-title="A constraint pushes only when it touches" data-where="Part 4: optimization, 4.11" data-sec="4" data-sub="2">
+  <div class="slide__text">
+    <span class="slide__num">4.11</span>
+    <h2>A constraint pushes only when it touches</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Minimum inside: constraint idle, λ = 0</li><li>Outside: the best point sits on the edge, <b>λ &gt; 0</b></li><li>SVM margin (5.2): support vectors are the active ones</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">35</span>
+</section>
+<section class="slide slide--scene" id="opt-barrier" data-title="A barrier walks in from the inside" data-where="Part 4: optimization, 4.12" data-sec="4" data-sub="2">
+  <div class="slide__text">
+    <span class="slide__num">4.12</span>
+    <h2>A barrier walks in from the inside</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Wall off the edge: add minus μ log(−g)</li><li>Shrink μ: the <b>central path</b> reaches the optimum</li><li>A penalty gets there from outside</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">36</span>
+</section>
+<section class="slide slide--scene" id="opt-hull" data-title="A right turn throws the last point out" data-where="Part 4: optimization, 4.13" data-sec="4" data-sub="3">
+  <div class="slide__text">
+    <span class="slide__num">4.13</span>
+    <h2>A right turn throws the last point out</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Sweep left to right, keep a <b>stack</b></li><li>Right turn: pop the last point</li><li>Drag a point, click to add one</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">37</span>
+</section>
+<section class="slide slide--scene" id="opt-lp" data-title="A linear program peaks at a corner" data-where="Part 4: optimization, 4.14" data-sec="4" data-sub="3">
+  <div class="slide__text">
+    <span class="slide__num">4.14</span>
+    <h2>A linear program peaks at a corner</h2>
+    <div class="steps">
+      <div class="step"><ul><li>Straight walls cut out a <b>convex</b> region</li><li>Simplex: step to the better neighbour</li><li>Optimum is always a corner, like a hull</li></ul></div>
+    </div>
+  </div>
+  <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
+  <span class="slide__page" aria-hidden="true">38</span>
+</section>
+<section class="slide slide--divider" id="p5" data-title="Machine learning" data-where="Part 5: machine learning" data-sec="5" data-sub="">
+  <div class="slide__big" aria-hidden="true">5</div>
   <div>
     <h2>Machine learning</h2>
     <p class="slide__meta">Models you can push around</p>
     <ul><li>Drag a point, the line follows</li><li>Move a point, watch the margin</li><li>Swap the kernel, bend the boundary</li><li>Follow one number through a network</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">24</span>
+  <span class="slide__page" aria-hidden="true">39</span>
 </section>
-<section class="slide slide--scene" id="ml-linreg" data-title="The best line has the least squared error" data-where="Part 4: machine learning, 4.1" data-sec="4" data-sub="0">
+<section class="slide slide--scene" id="ml-linreg" data-title="The best line has the least squared error" data-where="Part 5: machine learning, 5.1" data-sec="5" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">4.1</span>
+    <span class="slide__num">5.1</span>
     <h2>The best line has the least squared error</h2>
     <div class="steps">
       <div class="step"><ul><li>Drag a point: the <b>line</b> follows</li><li>Each orange square: one point’s error, squared</li><li>By hand: can you beat the best fit?</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">25</span>
+  <span class="slide__page" aria-hidden="true">40</span>
 </section>
-<section class="slide slide--scene" id="ml-margin" data-title="The widest gap wins" data-where="Part 4: machine learning, 4.2" data-sec="4" data-sub="1">
+<section class="slide slide--scene" id="ml-margin" data-title="The widest gap wins" data-where="Part 5: machine learning, 5.2" data-sec="5" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">4.2</span>
+    <span class="slide__num">5.2</span>
     <h2>The widest gap wins</h2>
     <div class="steps">
       <div class="step"><ul><li>Click to add a point, drag to move one</li><li>Only the <b>ringed points</b> hold the line</li><li>Lower C: wider margin, more mistakes allowed</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">26</span>
+  <span class="slide__page" aria-hidden="true">41</span>
 </section>
-<section class="slide slide--scene" id="ml-kernel" data-title="A kernel bends the boundary" data-where="Part 4: machine learning, 4.3" data-sec="4" data-sub="2">
+<section class="slide slide--scene" id="ml-kernel" data-title="A kernel bends the boundary" data-where="Part 5: machine learning, 5.3" data-sec="5" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">4.3</span>
+    <span class="slide__num">5.3</span>
     <h2>A kernel bends the boundary</h2>
     <div class="steps">
       <div class="step" data-set='{"Data": "circles", "Kernel": "RBF", "Gamma": 0.6}'><ul><li>No straight line splits <b>rings</b></li><li>Swap the kernel: same solver, curved boundary</li><li>High gamma hugs every point</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">27</span>
+  <span class="slide__page" aria-hidden="true">42</span>
 </section>
-<section class="slide slide--scene" id="ml-network" data-title="A network is sums and bends" data-where="Part 4: machine learning, 4.4" data-sec="4" data-sub="3">
+<section class="slide slide--scene" id="ml-network" data-title="A network is sums and bends" data-where="Part 5: machine learning, 5.4" data-sec="5" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">4.4</span>
+    <span class="slide__num">5.4</span>
     <h2>A network is sums and bends</h2>
     <div class="steps">
       <div class="step"><div class="ml-cap"><h3>Inputs</h3><p>Two numbers go in.</p></div><div class="ml-cap" hidden><h3>Hidden unit 1</h3><p>Weigh, add the bias, <b>clip at zero</b>.</p></div><div class="ml-cap" hidden><h3>Hidden unit 2</h3><p>Same recipe, other weights.</p></div><div class="ml-cap" hidden><h3>Hidden unit 3</h3><p>Below zero? The unit outputs <b>zero</b>.</p></div><div class="ml-cap" hidden><h3>Output</h3><p>One more sum, <b>squashed</b> into 0..1.</p></div></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">28</span>
+  <span class="slide__page" aria-hidden="true">43</span>
 </section>
-<section class="slide slide--divider" id="p5" data-title="Image and vision" data-where="Part 5: image and vision" data-sec="5" data-sub="">
-  <div class="slide__big" aria-hidden="true">5</div>
+<section class="slide slide--divider" id="p6" data-title="Image and vision" data-where="Part 6: image and vision" data-sec="6" data-sub="">
+  <div class="slide__big" aria-hidden="true">6</div>
   <div>
     <h2>Image and vision</h2>
     <p class="slide__meta">Pixels you can poke</p>
     <ul><li>Filters and what a network sees</li><li>Boxes and segments around objects</li><li>Noise to image: diffusion and flow</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">29</span>
+  <span class="slide__page" aria-hidden="true">44</span>
 </section>
-<section class="slide slide--scene" id="cv-filter" data-title="A filter is a small window, slid everywhere" data-where="Part 5: image and vision, 5.1" data-sec="5" data-sub="0">
+<section class="slide slide--scene" id="cv-filter" data-title="A filter is a small window, slid everywhere" data-where="Part 6: image and vision, 6.1" data-sec="6" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">5.1</span>
+    <span class="slide__num">6.1</span>
     <h2>A filter is a small window, slid everywhere</h2>
     <div class="steps">
       <div class="step" data-set='{"Filter": "Gaussian", "Kernel size": 5}'><ul><li>Drag the <b>divider</b>: original left, filtered right</li><li>Right: the window slides, one output pixel per stop</li><li>Bigger kernel: stronger effect, more compute</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">30</span>
+  <span class="slide__page" aria-hidden="true">45</span>
 </section>
-<section class="slide slide--scene" id="cv-features" data-title="Each kernel sees one pattern" data-where="Part 5: image and vision, 5.2" data-sec="5" data-sub="1">
+<section class="slide slide--scene" id="cv-features" data-title="Each kernel sees one pattern" data-where="Part 6: image and vision, 6.2" data-sec="6" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">5.2</span>
+    <span class="slide__num">6.2</span>
     <h2>Each kernel sees one pattern</h2>
     <div class="steps">
       <div class="step"><div class="cv-cap"><h3>Start with brightness</h3><p>One grey image in. Each tile is a <b>3 × 3 kernel</b>.</p></div><div class="cv-cap" hidden><h3>Slide each kernel over it</h3><p>A map lights up where <b>its pattern</b> is.</p></div><div class="cv-cap" hidden><h3>Keep only the matches</h3><p><b>ReLU</b> sets every negative response to zero.</p></div><div class="cv-cap" hidden><h3>Shrink, keep the strongest</h3><p><b>Max-pooling</b> halves the map, keeps the peaks.</p></div></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">31</span>
+  <span class="slide__page" aria-hidden="true">46</span>
 </section>
-<section class="slide slide--scene" id="cv-boxes" data-title="A detection is scored by overlap" data-where="Part 5: image and vision, 5.3" data-sec="5" data-sub="2">
+<section class="slide slide--scene" id="cv-boxes" data-title="A detection is scored by overlap" data-where="Part 6: image and vision, 6.3" data-sec="6" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">5.3</span>
+    <span class="slide__num">6.3</span>
     <h2>A detection is scored by overlap</h2>
     <div class="steps">
       <div class="step"><ul><li>Solid boxes: hand-drawn ground truth</li><li>Drag the dashed box: <b>IoU</b> = overlap ÷ union</li><li>At or above the threshold, it is a hit</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">32</span>
+  <span class="slide__page" aria-hidden="true">47</span>
 </section>
-<section class="slide slide--scene" id="cv-segment" data-title="Segmentation labels every pixel" data-where="Part 5: image and vision, 5.4" data-sec="5" data-sub="3">
+<section class="slide slide--scene" id="cv-segment" data-title="Segmentation labels every pixel" data-where="Part 6: image and vision, 6.4" data-sec="6" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">5.4</span>
+    <span class="slide__num">6.4</span>
     <h2>Segmentation labels every pixel</h2>
     <div class="steps">
       <div class="step"><ul><li>k-means sorts pixels into <b>K clusters</b></li><li>Play the iterations until labels settle</li><li>Click a segment: its region gets a box</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">33</span>
+  <span class="slide__page" aria-hidden="true">48</span>
 </section>
-<section class="slide slide--scene" id="cv-diff-one" data-title="Generation is a walk from noise to data" data-where="Part 5: image and vision, 5.5" data-sec="5" data-sub="4">
+<section class="slide slide--scene" id="cv-diff-one" data-title="Generation is a walk from noise to data" data-where="Part 6: image and vision, 6.5" data-sec="6" data-sub="4">
   <div class="slide__text">
-    <span class="slide__num">5.5</span>
+    <span class="slide__num">6.5</span>
     <h2>Generation is a walk from noise to data</h2>
     <div class="steps">
       <div class="step"><ul><li>Start: one draw from a <b>Normal</b>, pure noise</li><li>Each step moves it a little toward the data</li><li>Toy: the exact answer stands in for the network</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><img class="cv-src" src="img/astronaut.jpg" alt="" hidden><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">34</span>
+  <span class="slide__page" aria-hidden="true">49</span>
 </section>
-<section class="slide slide--scene" id="cv-diff-many" data-title="Move every sample, and noise becomes the data" data-where="Part 5: image and vision, 5.6" data-sec="5" data-sub="4">
+<section class="slide slide--scene" id="cv-diff-many" data-title="Move every sample, and noise becomes the data" data-where="Part 6: image and vision, 6.6" data-sec="6" data-sub="4">
   <div class="slide__text">
-    <span class="slide__num">5.6</span>
+    <span class="slide__num">6.6</span>
     <h2>Move every sample, and noise becomes the data</h2>
     <div class="steps">
       <div class="step"><ul><li>Same noise points, real sampler steps in both</li><li>Arrows: mean step from the <b>exact denoiser</b> (toy target)</li><li>Too few sampler steps miss the data</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">35</span>
+  <span class="slide__page" aria-hidden="true">50</span>
 </section>
-<section class="slide slide--divider" id="p6" data-title="Natural language" data-where="Part 6: natural language processing" data-sec="6" data-sub="">
-  <div class="slide__big" aria-hidden="true">6</div>
+<section class="slide slide--divider" id="p7" data-title="Natural language" data-where="Part 7: natural language processing" data-sec="7" data-sub="">
+  <div class="slide__big" aria-hidden="true">7</div>
   <div>
     <h2>Natural language</h2>
     <p class="slide__meta">Words in, words out</p>
     <ul><li>Words as vectors</li><li>Predict the next word, feed it back</li><li>Attention and the KV cache</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">36</span>
+  <span class="slide__page" aria-hidden="true">51</span>
 </section>
-<section class="slide slide--scene" id="nlp-embed-lookup" data-title="A word becomes a row of numbers" data-where="Part 6: natural language processing, 6.1" data-sec="6" data-sub="0">
+<section class="slide slide--scene" id="nlp-embed-lookup" data-title="A word becomes a row of numbers" data-where="Part 7: natural language processing, 7.1" data-sec="7" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">6.1</span>
+    <span class="slide__num">7.1</span>
     <h2>A word becomes a row of numbers</h2>
     <div class="steps">
       <div class="step"><ul><li>Token id picks one <b>row</b> of the table</li><li>Similar rows: small angle, close to the centre</li><li>Click any word to put it in the middle</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><script type="application/json" class="embed-data">{"words":["king","queen","man","woman","prince","princess","boy","girl","france","paris","italy","rome","japan","tokyo","spain","madrid","walk","walked","swim","swam","run","ran","eat","ate"],"group":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2],"groups":["people","places","verbs"],"vecs":[[0.1756,0.6081,-0.0501,0.0095,-0.3927,0.3535,0.1709,0.2634,-0.049,-0.1782,0.3662,-0.2251],[0.1832,0.5964,-0.0523,-0.0126,-0.5722,0.3965,0.0407,-0.0154,-0.0907,0.0712,-0.2664,0.1926],[0.1867,0.5976,-0.0537,0.0327,-0.1078,-0.1836,-0.3263,-0.2773,0.198,-0.1949,0.442,-0.3206],[0.1661,0.6014,-0.0477,0.0162,-0.3518,-0.0821,-0.3861,-0.4905,0.1301,0.0787,-0.2425,0.078],[0.1968,0.5832,-0.0288,-0.0094,0.3146,0.1394,0.3691,0.4907,-0.1407,-0.0825,0.2914,-0.1157],[0.2007,0.5928,-0.0604,-0.0821,0.1481,0.1264,0.3258,0.2551,-0.1776,0.2246,-0.424,0.3565],[0.1963,0.6058,-0.0478,0.0163,0.6037,-0.385,0.0244,0.0483,0.0856,-0.0875,0.2077,-0.135],[0.1792,0.5994,-0.0324,-0.0055,0.4753,-0.3668,-0.1218,-0.2241,0.0452,0.1819,-0.3323,0.1911],[0.0672,0.0245,0.4986,0.0176,-0.1515,-0.2857,0.5272,-0.407,-0.4157,0.0237,0.1444,0.0598],[0.063,0.0247,0.4835,0.0174,-0.1562,-0.288,0.5004,-0.2779,-0.1102,-0.3942,-0.2547,-0.3066],[0.0741,0.0336,0.5513,-0.0139,0.294,0.4534,-0.2159,-0.2541,-0.3224,0.3233,0.2708,0.0651],[0.0934,0.018,0.5257,-0.0629,0.328,0.5051,-0.2663,-0.1036,-0.0453,-0.244,-0.2695,-0.3634],[0.0856,0.0383,0.526,0.0576,-0.2294,-0.3711,-0.3401,0.4325,-0.3096,0.2984,0.1254,0.1323],[0.0982,0.0374,0.5187,0.0769,-0.2094,-0.3566,-0.3892,0.5084,-0.1045,-0.1054,-0.2592,-0.2096],[0.0771,0.0159,0.5731,-0.0219,-0.0398,0.036,0.185,0.0074,0.5355,0.2315,0.262,0.4676],[0.0652,0.0305,0.5619,-0.0116,-0.0021,0.086,0.1093,0.1202,0.7559,-0.2368,-0.0855,0.1022],[0.5595,-0.1554,-0.0579,-0.5398,-0.0581,-0.0554,0.1174,0.0267,0.1333,0.4419,-0.0384,-0.3641],[0.5981,-0.1831,-0.0534,0.3212,-0.0566,-0.0082,0.1613,-0.0152,0.2212,0.5176,-0.0515,-0.3919],[0.6512,-0.2027,-0.0797,-0.453,-0.0675,-0.1339,-0.1511,-0.0907,-0.0712,-0.2618,0.3382,0.2859],[0.6849,-0.2185,-0.0946,0.5347,-0.0381,-0.0495,-0.1269,-0.0859,-0.0387,-0.1557,0.2888,0.2276],[0.6621,-0.1624,-0.0411,-0.4756,0.1144,0.0196,-0.0251,0.1549,-0.0935,-0.3953,-0.1689,0.2751],[0.6776,-0.1562,-0.0728,0.6102,0.1631,0.0851,0.0916,0.1218,-0.0623,-0.1615,-0.198,0.1123],[0.7267,-0.2309,-0.037,-0.5512,-0.0227,0.0727,-0.1001,-0.0666,-0.1304,-0.2359,-0.1078,0.0944],[0.7334,-0.1976,-0.0693,0.6107,-0.0125,0.1294,-0.0196,-0.0818,-0.0385,-0.058,-0.1281,-0.0087]],"sentences":960,"tokens":5221,"contexts":96,"dims":12,"kept":0.8680329731521373,"presets":[{"a":"king","b":"man","c":"woman","add":["woman","boy","girl"]},{"a":"king","b":"queen","c":"woman","add":["woman","princess","girl"]},{"a":"paris","b":"france","c":"italy","add":["italy","japan","spain"]},{"a":"walked","b":"walk","c":"swim","add":["swim","run","eat"]}]}</script><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">37</span>
+  <span class="slide__page" aria-hidden="true">52</span>
 </section>
-<section class="slide slide--scene" id="nlp-embed-analogy" data-title="Directions carry meaning" data-where="Part 6: natural language processing, 6.2" data-sec="6" data-sub="0">
+<section class="slide slide--scene" id="nlp-embed-analogy" data-title="Directions carry meaning" data-where="Part 7: natural language processing, 7.2" data-sec="7" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">6.2</span>
+    <span class="slide__num">7.2</span>
     <h2>Directions carry meaning</h2>
     <div class="steps">
       <div class="step"><ul><li>king − man + woman: <b>same offset</b>, lands on queen</li><li>Bars: nearest words by cosine, inputs left out</li><li>Swap the added word: king − man + girl?</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><script type="application/json" class="embed-data">{"words":["king","queen","man","woman","prince","princess","boy","girl","france","paris","italy","rome","japan","tokyo","spain","madrid","walk","walked","swim","swam","run","ran","eat","ate"],"group":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2],"groups":["people","places","verbs"],"vecs":[[0.1756,0.6081,-0.0501,0.0095,-0.3927,0.3535,0.1709,0.2634,-0.049,-0.1782,0.3662,-0.2251],[0.1832,0.5964,-0.0523,-0.0126,-0.5722,0.3965,0.0407,-0.0154,-0.0907,0.0712,-0.2664,0.1926],[0.1867,0.5976,-0.0537,0.0327,-0.1078,-0.1836,-0.3263,-0.2773,0.198,-0.1949,0.442,-0.3206],[0.1661,0.6014,-0.0477,0.0162,-0.3518,-0.0821,-0.3861,-0.4905,0.1301,0.0787,-0.2425,0.078],[0.1968,0.5832,-0.0288,-0.0094,0.3146,0.1394,0.3691,0.4907,-0.1407,-0.0825,0.2914,-0.1157],[0.2007,0.5928,-0.0604,-0.0821,0.1481,0.1264,0.3258,0.2551,-0.1776,0.2246,-0.424,0.3565],[0.1963,0.6058,-0.0478,0.0163,0.6037,-0.385,0.0244,0.0483,0.0856,-0.0875,0.2077,-0.135],[0.1792,0.5994,-0.0324,-0.0055,0.4753,-0.3668,-0.1218,-0.2241,0.0452,0.1819,-0.3323,0.1911],[0.0672,0.0245,0.4986,0.0176,-0.1515,-0.2857,0.5272,-0.407,-0.4157,0.0237,0.1444,0.0598],[0.063,0.0247,0.4835,0.0174,-0.1562,-0.288,0.5004,-0.2779,-0.1102,-0.3942,-0.2547,-0.3066],[0.0741,0.0336,0.5513,-0.0139,0.294,0.4534,-0.2159,-0.2541,-0.3224,0.3233,0.2708,0.0651],[0.0934,0.018,0.5257,-0.0629,0.328,0.5051,-0.2663,-0.1036,-0.0453,-0.244,-0.2695,-0.3634],[0.0856,0.0383,0.526,0.0576,-0.2294,-0.3711,-0.3401,0.4325,-0.3096,0.2984,0.1254,0.1323],[0.0982,0.0374,0.5187,0.0769,-0.2094,-0.3566,-0.3892,0.5084,-0.1045,-0.1054,-0.2592,-0.2096],[0.0771,0.0159,0.5731,-0.0219,-0.0398,0.036,0.185,0.0074,0.5355,0.2315,0.262,0.4676],[0.0652,0.0305,0.5619,-0.0116,-0.0021,0.086,0.1093,0.1202,0.7559,-0.2368,-0.0855,0.1022],[0.5595,-0.1554,-0.0579,-0.5398,-0.0581,-0.0554,0.1174,0.0267,0.1333,0.4419,-0.0384,-0.3641],[0.5981,-0.1831,-0.0534,0.3212,-0.0566,-0.0082,0.1613,-0.0152,0.2212,0.5176,-0.0515,-0.3919],[0.6512,-0.2027,-0.0797,-0.453,-0.0675,-0.1339,-0.1511,-0.0907,-0.0712,-0.2618,0.3382,0.2859],[0.6849,-0.2185,-0.0946,0.5347,-0.0381,-0.0495,-0.1269,-0.0859,-0.0387,-0.1557,0.2888,0.2276],[0.6621,-0.1624,-0.0411,-0.4756,0.1144,0.0196,-0.0251,0.1549,-0.0935,-0.3953,-0.1689,0.2751],[0.6776,-0.1562,-0.0728,0.6102,0.1631,0.0851,0.0916,0.1218,-0.0623,-0.1615,-0.198,0.1123],[0.7267,-0.2309,-0.037,-0.5512,-0.0227,0.0727,-0.1001,-0.0666,-0.1304,-0.2359,-0.1078,0.0944],[0.7334,-0.1976,-0.0693,0.6107,-0.0125,0.1294,-0.0196,-0.0818,-0.0385,-0.058,-0.1281,-0.0087]],"sentences":960,"tokens":5221,"contexts":96,"dims":12,"kept":0.8680329731521373,"presets":[{"a":"king","b":"man","c":"woman","add":["woman","boy","girl"]},{"a":"king","b":"queen","c":"woman","add":["woman","princess","girl"]},{"a":"paris","b":"france","c":"italy","add":["italy","japan","spain"]},{"a":"walked","b":"walk","c":"swim","add":["swim","run","eat"]}]}</script><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">38</span>
+  <span class="slide__page" aria-hidden="true">53</span>
 </section>
-<section class="slide slide--scene" id="ai-lstm" data-title="Guess one word, append it, repeat" data-where="Part 6: natural language processing, 6.3" data-sec="6" data-sub="1">
+<section class="slide slide--scene" id="ai-lstm" data-title="Guess one word, append it, repeat" data-where="Part 7: natural language processing, 7.3" data-sec="7" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">6.3</span>
+    <span class="slide__num">7.3</span>
     <h2>Guess one word, append it, repeat</h2>
     <div class="steps">
       <div class="step"><ul><li>In: the last word, plus a memory of the rest</li><li>Out: <b>odds for the next word</b></li><li>The pick is appended and read back in</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">39</span>
+  <span class="slide__page" aria-hidden="true">54</span>
 </section>
-<section class="slide slide--scene" id="ai-lstm-temp" data-title="Temperature flattens or sharpens the odds" data-where="Part 6: natural language processing, 6.4" data-sec="6" data-sub="1">
+<section class="slide slide--scene" id="ai-lstm-temp" data-title="Temperature flattens or sharpens the odds" data-where="Part 7: natural language processing, 7.4" data-sec="7" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">6.4</span>
+    <span class="slide__num">7.4</span>
     <h2>Temperature flattens or sharpens the odds</h2>
     <div class="steps">
       <div class="step"><ul><li>Divide the scores by <b>T</b>, then softmax</li><li>T near 0: always the top word</li><li>High T: rarer words, more variety</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">40</span>
+  <span class="slide__page" aria-hidden="true">55</span>
 </section>
-<section class="slide slide--scene" id="nlp-attn-idea" data-title="Each word asks, every word answers" data-where="Part 6: natural language processing, 6.5" data-sec="6" data-sub="2">
+<section class="slide slide--scene" id="nlp-attn-idea" data-title="Each word asks, every word answers" data-where="Part 7: natural language processing, 7.5" data-sec="7" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">6.5</span>
+    <span class="slide__num">7.5</span>
     <h2>Each word asks, every word answers</h2>
     <div class="steps">
       <div class="step"><ul><li>Query: what this word is looking for</li><li>Key: what each word offers</li><li>The best match’s <b>value</b> dominates the mix</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">41</span>
+  <span class="slide__page" aria-hidden="true">56</span>
 </section>
-<section class="slide slide--scene" id="nlp-attn-matrix" data-title="All words at once: five matrix products" data-where="Part 6: natural language processing, 6.6" data-sec="6" data-sub="2">
+<section class="slide slide--scene" id="nlp-attn-matrix" data-title="All words at once: five matrix products" data-where="Part 7: natural language processing, 7.6" data-sec="7" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">6.6</span>
+    <span class="slide__num">7.6</span>
     <h2>All words at once: five matrix products</h2>
     <div class="steps">
       <div class="step"><ul><li>One step at a time; rows are tokens</li><li><b>S</b> scores every pair; softmax makes weights</li><li>Hover a cell to see its sum</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">42</span>
+  <span class="slide__page" aria-hidden="true">57</span>
 </section>
-<section class="slide slide--scene" id="nlp-attn-mask" data-title="The mask lets each word see only the past" data-where="Part 6: natural language processing, 6.7" data-sec="6" data-sub="2">
+<section class="slide slide--scene" id="nlp-attn-mask" data-title="The mask lets each word see only the past" data-where="Part 7: natural language processing, 7.7" data-sec="7" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">6.7</span>
+    <span class="slide__num">7.7</span>
     <h2>The mask lets each word see only the past</h2>
     <div class="steps">
       <div class="step"><ul><li>New word: <b>one new row</b>, looking back only</li><li>Later words score −∞, so their weight is 0</li><li>Earlier rows never change as the text grows</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">43</span>
+  <span class="slide__page" aria-hidden="true">58</span>
 </section>
-<section class="slide slide--scene" id="nlp-kv" data-title="Old keys and values never change: keep them" data-where="Part 6: natural language processing, 6.8" data-sec="6" data-sub="3">
+<section class="slide slide--scene" id="nlp-kv" data-title="Old keys and values never change: keep them" data-where="Part 7: natural language processing, 7.8" data-sec="7" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">6.8</span>
+    <span class="slide__num">7.8</span>
     <h2>Old keys and values never change: keep them</h2>
     <div class="steps">
       <div class="step"><ul><li>Causal mask: earlier K, V rows are final</li><li>No cache: recompute all of them every step</li><li><b>KV cache</b>: compute one new row, append it</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">44</span>
+  <span class="slide__page" aria-hidden="true">59</span>
 </section>
-<section class="slide slide--scene" id="nlp-kv-cost" data-title="The cache trades memory for work" data-where="Part 6: natural language processing, 6.9" data-sec="6" data-sub="3">
+<section class="slide slide--scene" id="nlp-kv-cost" data-title="The cache trades memory for work" data-where="Part 7: natural language processing, 7.9" data-sec="7" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">6.9</span>
+    <span class="slide__num">7.9</span>
     <h2>The cache trades memory for work</h2>
     <div class="steps">
       <div class="step"><ul><li>Projections: 3 per token, not 3 × context</li><li>Attention still reads every cached row</li><li>Memory grows with <b>every token kept</b></li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">45</span>
+  <span class="slide__page" aria-hidden="true">60</span>
 </section>
-<section class="slide slide--divider" id="p7" data-title="Speech processing" data-where="Part 7: speech processing" data-sec="7" data-sub="">
-  <div class="slide__big" aria-hidden="true">7</div>
+<section class="slide slide--divider" id="p8" data-title="Speech processing" data-where="Part 8: speech processing" data-sec="8" data-sub="">
+  <div class="slide__big" aria-hidden="true">8</div>
   <div>
     <h2>Speech processing</h2>
     <p class="slide__meta">Sound in, text out</p>
     <ul><li>How a voice is made, and its vocabulary</li><li>Words and sounds, aligned in time</li><li>Residual VQ and neural codecs</li></ul>
   </div>
-  <span class="slide__page" aria-hidden="true">46</span>
+  <span class="slide__page" aria-hidden="true">61</span>
 </section>
-<section class="slide slide--scene" id="sp-voice-anatomy" data-title="Lungs push, folds chop, the tract shapes" data-where="Part 7: speech processing, 7.1" data-sec="7" data-sub="0">
+<section class="slide slide--scene" id="sp-voice-anatomy" data-title="Lungs push, folds chop, the tract shapes" data-where="Part 8: speech processing, 8.1" data-sec="8" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">7.1</span>
+    <span class="slide__num">8.1</span>
     <h2>Lungs push, folds chop, the tract shapes</h2>
     <div class="steps">
       <div class="step"><ul><li>Lungs: steady air pressure, no sound yet</li><li>Folds chop the air: <b>a buzz</b>; held apart: a hiss</li><li>Tongue and lips reshape the tube: another vowel</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">47</span>
+  <span class="slide__page" aria-hidden="true">62</span>
 </section>
-<section class="slide slide--scene" id="sp-voice-time" data-title="Each fold closure rings the vocal tract" data-where="Part 7: speech processing, 7.2" data-sec="7" data-sub="0">
+<section class="slide slide--scene" id="sp-voice-time" data-title="Each fold closure rings the vocal tract" data-where="Part 8: speech processing, 8.2" data-sec="8" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">7.2</span>
+    <span class="slide__num">8.2</span>
     <h2>Each fold closure rings the vocal tract</h2>
     <div class="steps">
       <div class="step"><ul><li>Source → tract → lips: one <b>linear filter chain</b></li><li>Every pulse gets the same response; they add</li><li>Tract shape is fixed only within a frame</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">48</span>
+  <span class="slide__page" aria-hidden="true">63</span>
 </section>
-<section class="slide slide--scene" id="sp-voice-lti" data-title="Pitch moves the comb, the vowel moves the envelope" data-where="Part 7: speech processing, 7.3" data-sec="7" data-sub="0">
+<section class="slide slide--scene" id="sp-voice-lti" data-title="Pitch moves the comb, the vowel moves the envelope" data-where="Part 8: speech processing, 8.3" data-sec="8" data-sub="0">
   <div class="slide__text">
-    <span class="slide__num">7.3</span>
+    <span class="slide__num">8.3</span>
     <h2>Pitch moves the comb, the vowel moves the envelope</h2>
     <div class="steps">
       <div class="step"><ul><li>Convolved in time is <b>multiplied in frequency</b></li><li>F0 slider: the comb slides, the peaks stay</li><li>Vowel: the peaks move, the comb stays</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">49</span>
+  <span class="slide__page" aria-hidden="true">64</span>
 </section>
-<section class="slide slide--scene" id="sp-terms-pitch" data-title="Pitch is how often the wave repeats" data-where="Part 7: speech processing, 7.4" data-sec="7" data-sub="1">
+<section class="slide slide--scene" id="sp-terms-pitch" data-title="Pitch is how often the wave repeats" data-where="Part 8: speech processing, 8.4" data-sec="8" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">7.4</span>
+    <span class="slide__num">8.4</span>
     <h2>Pitch is how often the wave repeats</h2>
     <div class="steps">
       <div class="step"><ul><li>Period T shrinks as F0 = 1/T grows</li><li>Harmonics at F0, 2F0, 3F0: <b>spacing = F0</b></li><li>Heard on a log scale: ×2 = one octave</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">50</span>
+  <span class="slide__page" aria-hidden="true">65</span>
 </section>
-<section class="slide slide--scene" id="sp-terms-loud" data-title="Level is how big the wave is; loudness, how big it sounds" data-where="Part 7: speech processing, 7.5" data-sec="7" data-sub="1">
+<section class="slide slide--scene" id="sp-terms-loud" data-title="Level is how big the wave is; loudness, how big it sounds" data-where="Part 8: speech processing, 8.5" data-sec="8" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">7.5</span>
+    <span class="slide__num">8.5</span>
     <h2>Level is how big the wave is; loudness, how big it sounds</h2>
     <div class="steps">
       <div class="step"><ul><li>Same shape: every harmonic scaled alike</li><li>Level in dB: <b>20 dB = ×10 in amplitude</b></li><li>Same level, lower pitch: sounds quieter</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">51</span>
+  <span class="slide__page" aria-hidden="true">66</span>
 </section>
-<section class="slide slide--scene" id="sp-terms-timbre" data-title="Same pitch, same level, different sound" data-where="Part 7: speech processing, 7.6" data-sec="7" data-sub="1">
+<section class="slide slide--scene" id="sp-terms-timbre" data-title="Same pitch, same level, different sound" data-where="Part 8: speech processing, 8.6" data-sec="8" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">7.6</span>
+    <span class="slide__num">8.6</span>
     <h2>Same pitch, same level, different sound</h2>
     <div class="steps">
       <div class="step"><ul><li>Harmonics stay put; the <b>envelope shape</b> changes</li><li>Vowels: formant peaks set by the vocal tract</li><li>Move F0 under a vowel: harmonics slide, formants stay</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">52</span>
+  <span class="slide__page" aria-hidden="true">67</span>
 </section>
-<section class="slide slide--scene" id="sp-terms-voice" data-title="In real speech, pitch and level never sit still" data-where="Part 7: speech processing, 7.7" data-sec="7" data-sub="1">
+<section class="slide slide--scene" id="sp-terms-voice" data-title="In real speech, pitch and level never sit still" data-where="Part 8: speech processing, 8.7" data-sec="8" data-sub="1">
   <div class="slide__text">
-    <span class="slide__num">7.7</span>
+    <span class="slide__num">8.7</span>
     <h2>In real speech, pitch and level never sit still</h2>
     <div class="steps">
       <div class="step"><ul><li>Line: F0 estimate; blank where no pitch is found</li><li>Its rise and fall is <b>intonation</b></li><li>Unvoiced, like /s/: noise up high, no F0</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="view view--short"></div><audio src="audio/voice.mp3" preload="auto" hidden data-words="[[&quot;This&quot;, 0.0, 0.5], [&quot;is&quot;, 0.5, 0.78], [&quot;a&quot;, 0.78, 0.9], [&quot;LibriVox&quot;, 0.9, 1.48], [&quot;recording.&quot;, 1.48, 2.0], [&quot;All&quot;, 2.3, 2.94], [&quot;LibriVox&quot;, 2.94, 3.52], [&quot;recordings&quot;, 3.52, 4.0], [&quot;are&quot;, 4.0, 4.36], [&quot;in&quot;, 4.36, 4.48], [&quot;the&quot;, 4.48, 4.58], [&quot;public&quot;, 4.58, 4.86], [&quot;domain.&quot;, 4.86, 5.18]]"></audio><div class="controls"></div><div class="readouts"></div><p class="terms__credit">Voice: LibriVox, public domain · word times: Whisper</p></div>
-  <span class="slide__page" aria-hidden="true">53</span>
+  <span class="slide__page" aria-hidden="true">68</span>
 </section>
-<section class="slide slide--scene" id="ai-asr" data-title="Every word, and every sound in it, has a time" data-where="Part 7: speech processing, 7.8" data-sec="7" data-sub="2">
+<section class="slide slide--scene" id="ai-asr" data-title="Every word, and every sound in it, has a time" data-where="Part 8: speech processing, 8.8" data-sec="8" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">7.8</span>
+    <span class="slide__num">8.8</span>
     <h2>Every word, and every sound in it, has a time</h2>
     <div class="steps">
       <div class="step" data-set='{"Speed": "1x"}'><ul><li>Press Play: words light up as spoken</li><li>Below it: <b>each sound</b> of each word</li><li>Loud columns: vowels; high hiss: s, z</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><p class="asr__text" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-ph="ð:fricative ɪ:vowel s:sibilant" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-ph="ɪ:vowel z:sibilant" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-ph="ə:vowel" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-ph="ɔː:vowel l:approximant" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal z:sibilant" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-ph="ɑː:vowel" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-ph="ɪ:vowel n:nasal" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-ph="ð:fricative ə:vowel" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-ph="p:stop ʌ:vowel b:vstop l:approximant ɪ:vowel k:stop" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-ph="d:vstop ə:vowel m:nasal eɪ:vowel n:nasal" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">Whisper word timestamps for reference · phoneme edges: estimated here from the spectrum, not a forced aligner · LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">54</span>
+  <span class="slide__page" aria-hidden="true">69</span>
 </section>
-<section class="slide slide--scene" id="ai-asr-zoom" data-title="Each sound has its own look" data-where="Part 7: speech processing, 7.9" data-sec="7" data-sub="2">
+<section class="slide slide--scene" id="ai-asr-zoom" data-title="Each sound has its own look" data-where="Part 8: speech processing, 8.9" data-sec="8" data-sub="2">
   <div class="slide__text">
-    <span class="slide__num">7.9</span>
+    <span class="slide__num">8.9</span>
     <h2>Each sound has its own look</h2>
     <div class="steps">
       <div class="step" data-set='{"Speed": "0.5x", "Window": "short"}'><ul><li>Vowels: broad <b>formant bands</b></li><li>s, z: noise high up</li><li>k, d: a gap, then a burst</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><p class="asr__text asr__text--pick" lang="en"><span class="asr__w" data-i="0" data-s="0.0" data-e="0.5" data-p="0.512" data-ph="ð:fricative ɪ:vowel s:sibilant" data-w="This">This</span> <span class="asr__w" data-i="1" data-s="0.5" data-e="0.78" data-p="0.971" data-ph="ɪ:vowel z:sibilant" data-w="is">is</span> <span class="asr__w" data-i="2" data-s="0.78" data-e="0.9" data-p="0.991" data-ph="ə:vowel" data-w="a">a</span> <span class="asr__w" data-i="3" data-s="0.9" data-e="1.48" data-p="0.968" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="4" data-s="1.48" data-e="2.0" data-p="0.957" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal" data-w="recording.">recording.</span> <span class="asr__w" data-i="5" data-s="2.3" data-e="2.94" data-p="0.999" data-ph="ɔː:vowel l:approximant" data-w="All">All</span> <span class="asr__w" data-i="6" data-s="2.94" data-e="3.52" data-p="0.999" data-ph="l:approximant ɪ:vowel b:vstop ɹ:approximant ə:vowel v:fricative ɒ:vowel k:stop s:sibilant" data-w="LibriVox">LibriVox</span> <span class="asr__w" data-i="7" data-s="3.52" data-e="4.0" data-p="1.0" data-ph="ɹ:approximant ɪ:vowel k:stop ɔː:vowel d:vstop ɪ:vowel ŋ:nasal z:sibilant" data-w="recordings">recordings</span> <span class="asr__w" data-i="8" data-s="4.0" data-e="4.36" data-p="1.0" data-ph="ɑː:vowel" data-w="are">are</span> <span class="asr__w" data-i="9" data-s="4.36" data-e="4.48" data-p="1.0" data-ph="ɪ:vowel n:nasal" data-w="in">in</span> <span class="asr__w" data-i="10" data-s="4.48" data-e="4.58" data-p="1.0" data-ph="ð:fricative ə:vowel" data-w="the">the</span> <span class="asr__w" data-i="11" data-s="4.58" data-e="4.86" data-p="0.993" data-ph="p:stop ʌ:vowel b:vstop l:approximant ɪ:vowel k:stop" data-w="public">public</span> <span class="asr__w" data-i="12" data-s="4.86" data-e="5.18" data-p="1.0" data-ph="d:vstop ə:vowel m:nasal eɪ:vowel n:nasal" data-w="domain.">domain.</span></p><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="asr__credit">IPA, broad transcription · phoneme edges: estimated here from the spectrum, not a forced aligner · LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">55</span>
+  <span class="slide__page" aria-hidden="true">70</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-vq" data-title="One codebook: each extra bit doubles the table" data-where="Part 7: speech processing, 7.10" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-vq" data-title="One codebook: each extra bit doubles the table" data-where="Part 8: speech processing, 8.10" data-sec="8" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.10</span>
+    <span class="slide__num">8.10</span>
     <h2>One codebook: each extra bit doubles the table</h2>
     <div class="steps">
       <div class="step"><ul><li>Send only the <b>index</b> of the nearest codeword</li><li>K codewords cost log<sub>2</sub> K bits</li><li>Finer cells need a table that doubles per bit</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">56</span>
+  <span class="slide__page" aria-hidden="true">71</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-stages" data-title="Residual VQ: quantise what is left, again" data-where="Part 7: speech processing, 7.11" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-stages" data-title="Residual VQ: quantise what is left, again" data-where="Part 8: speech processing, 8.11" data-sec="8" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.11</span>
+    <span class="slide__num">8.11</span>
     <h2>Residual VQ: quantise what is left, again</h2>
     <div class="steps">
       <div class="step"><ul><li>Each stage codes the <b>previous stage's error</b></li><li>The decoder adds up the chosen codewords</li><li>Bits add up; every table stays small</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">57</span>
+  <span class="slide__page" aria-hidden="true">72</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-bits" data-title="Same bits: more error, a far smaller table" data-where="Part 7: speech processing, 7.12" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-bits" data-title="Same bits: more error, a far smaller table" data-where="Part 8: speech processing, 8.12" data-sec="8" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.12</span>
+    <span class="slide__num">8.12</span>
     <h2>Same bits: more error, a far smaller table</h2>
     <div class="steps">
       <div class="step"><ul><li>One big codebook is <b>more accurate</b> at equal bits</li><li>RVQ stores N × K codewords, not K<sup>N</sup></li><li>Drop late stages: lower bitrate, same codebooks</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div></div>
-  <span class="slide__page" aria-hidden="true">58</span>
+  <span class="slide__page" aria-hidden="true">73</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-frame" data-title="A frame is stored as a short stack of indices" data-where="Part 7: speech processing, 7.13" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-frame" data-title="A frame is stored as a short stack of indices" data-where="Part 8: speech processing, 8.13" data-sec="8" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.13</span>
+    <span class="slide__num">8.13</span>
     <h2>A frame is stored as a short stack of indices</h2>
     <div class="steps">
       <div class="step"><ul><li>Each stage stores <b>one index</b>, nothing else</li><li>The decoder looks the codewords up and adds them</li><li>Cut the stack short: fewer bits, rougher frame</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><div class="view"></div><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="rvq__note">Toy codec: the codebooks are fitted to this clip, and a fixed transform stands in for the trained encoder. Voice: LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">59</span>
+  <span class="slide__page" aria-hidden="true">74</span>
 </section>
-<section class="slide slide--scene" id="sp-rvq-codec" data-title="A neural codec sends only codebook indices" data-where="Part 7: speech processing, 7.14" data-sec="7" data-sub="3">
+<section class="slide slide--scene" id="sp-rvq-codec" data-title="A neural codec sends only codebook indices" data-where="Part 8: speech processing, 8.14" data-sec="8" data-sub="3">
   <div class="slide__text">
-    <span class="slide__num">7.14</span>
+    <span class="slide__num">8.14</span>
     <h2>A neural codec sends only codebook indices</h2>
     <div class="steps">
       <div class="step"><ul><li>Encoder → <b>RVQ tokens</b> → decoder</li><li>EnCodec: 75 frames/s × 8 × 10 bits = 6 kbps</li><li>Speech language models predict these tokens</li></ul></div>
     </div>
   </div>
   <div class="demo__panel well"><p class="rvq__pipe"><span class="rvq__chip"><b>Waveform</b><i data-pipe="in">…</i></span><span class="rvq__to" aria-hidden="true">→</span><span class="rvq__chip"><b>Encoder*</b><i data-pipe="enc">…</i></span><span class="rvq__to" aria-hidden="true">→</span><span class="rvq__chip"><b>RVQ</b><i data-pipe="rvq">…</i></span><span class="rvq__to" aria-hidden="true">→</span><span class="rvq__chip"><b>Bitstream</b><i data-pipe="bits">…</i></span><span class="rvq__to" aria-hidden="true">→</span><span class="rvq__chip"><b>Decoder*</b><i data-pipe="dec">…</i></span><span class="rvq__to" aria-hidden="true">→</span><span class="rvq__chip"><b>Waveform</b><i data-pipe="out">…</i></span></p><div class="view"></div><div class="view"></div><div class="view"></div><audio src="audio/voice.mp3" preload="auto" hidden></audio><div class="controls"></div><div class="readouts"></div><p class="rvq__note">* Toy codec, not a trained EnCodec: a fixed transform + RVQ codebooks fitted to this clip. A real codec learns its codebooks once, on a large corpus, so only indices are sent. Voice: LibriVox, public domain</p></div>
-  <span class="slide__page" aria-hidden="true">60</span>
+  <span class="slide__page" aria-hidden="true">75</span>
 </section>
-<section class="slide slide--title" id="thanks" data-title="Thank you" data-where="Part 7: speech processing" data-sec="7" data-sub="">
+<section class="slide slide--title" id="thanks" data-title="Thank you" data-where="Part 8: speech processing" data-sec="8" data-sub="">
   <h1>Thank you</h1>
   <p class="lead">Questions?</p>
   <div class="slide__by"><p class="slide__speaker">Your Name</p><p>Your Organization</p></div>
-  <span class="slide__page" aria-hidden="true">61</span>
+  <span class="slide__page" aria-hidden="true">76</span>
 </section>
-  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">3D</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Signal</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">ML</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">Vision</a></li><li class="topnav__tab" data-sec="6"><a href="#p6">NLP</a></li><li class="topnav__tab" data-sec="7"><a href="#p7">Speech</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-pseudo">Pseudocode</a></li><li class="topnav__tab" data-sub="1"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="2"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="3"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="4"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-pipe">Pipeline</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-pipe-edge">Pixels</a></li><li class="topnav__tab" data-sub="3"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="4"><a href="#3d-nerf">NeRF</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#ml-linreg">Regression</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="3"><a href="#ml-network">Network</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-segment">Segments</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-diff-one">Diffusion</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#nlp-embed-lookup">Embedding</a></li><li class="topnav__tab" data-sub="1"><a href="#ai-lstm">Predict</a></li><li class="topnav__tab" data-sub="2"><a href="#nlp-attn-idea">Attention</a></li><li class="topnav__tab" data-sub="3"><a href="#nlp-kv">KV cache</a></li></ol><ol class="topnav__subs" data-sec="7"><li class="topnav__tab" data-sub="0"><a href="#sp-voice-anatomy">Voice</a></li><li class="topnav__tab" data-sub="1"><a href="#sp-terms-pitch">Terms</a></li><li class="topnav__tab" data-sub="2"><a href="#ai-asr">Align</a></li><li class="topnav__tab" data-sub="3"><a href="#sp-rvq-vq">Codec</a></li></ol></div></nav>
+  <nav class="topnav" aria-label="Sections"><ol class="topnav__secs"><li class="topnav__tab" data-sec="0"><a href="#howto">Introduction</a></li><li class="topnav__tab" data-sec="1"><a href="#p1">Algorithm</a></li><li class="topnav__tab" data-sec="2"><a href="#p2">3D</a></li><li class="topnav__tab" data-sec="3"><a href="#p3">Signal</a></li><li class="topnav__tab" data-sec="4"><a href="#p4">Optim</a></li><li class="topnav__tab" data-sec="5"><a href="#p5">ML</a></li><li class="topnav__tab" data-sec="6"><a href="#p6">Vision</a></li><li class="topnav__tab" data-sec="7"><a href="#p7">NLP</a></li><li class="topnav__tab" data-sec="8"><a href="#p8">Speech</a></li></ol><span class="topnav__sep" aria-hidden="true"></span><div class="topnav__right"><ol class="topnav__subs" data-sec="0"><li class="topnav__tab" data-sub="0"><a href="#howto">How to use</a></li></ol><ol class="topnav__subs" data-sec="1"><li class="topnav__tab" data-sub="0"><a href="#code-pseudo">Pseudocode</a></li><li class="topnav__tab" data-sub="1"><a href="#code-walk">Loop</a></li><li class="topnav__tab" data-sub="2"><a href="#code-queens">N-Queen</a></li><li class="topnav__tab" data-sub="3"><a href="#code-region">Region</a></li><li class="topnav__tab" data-sub="4"><a href="#code-sort">Sort</a></li></ol><ol class="topnav__subs" data-sec="2"><li class="topnav__tab" data-sub="0"><a href="#orbit">Mesh</a></li><li class="topnav__tab" data-sub="1"><a href="#3d-pipe">Pipeline</a></li><li class="topnav__tab" data-sub="2"><a href="#3d-pipe-edge">Pixels</a></li><li class="topnav__tab" data-sub="3"><a href="#3d-splats">Splats</a></li><li class="topnav__tab" data-sub="4"><a href="#3d-nerf">NeRF</a></li></ol><ol class="topnav__subs" data-sec="3"><li class="topnav__tab" data-sub="0"><a href="#sig-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#sig-conv">Convolve</a></li><li class="topnav__tab" data-sub="2"><a href="#sig-fourier">Fourier</a></li><li class="topnav__tab" data-sub="3"><a href="#sig-audio">Audio</a></li></ol><ol class="topnav__subs" data-sec="4"><li class="topnav__tab" data-sub="0"><a href="#opt-contour">Landscape</a></li><li class="topnav__tab" data-sub="1"><a href="#opt-step">Descent</a></li><li class="topnav__tab" data-sub="2"><a href="#opt-lagrange">Constraint</a></li><li class="topnav__tab" data-sub="3"><a href="#opt-hull">Linear</a></li></ol><ol class="topnav__subs" data-sec="5"><li class="topnav__tab" data-sub="0"><a href="#ml-linreg">Regression</a></li><li class="topnav__tab" data-sub="1"><a href="#ml-margin">Margin</a></li><li class="topnav__tab" data-sub="2"><a href="#ml-kernel">Kernel</a></li><li class="topnav__tab" data-sub="3"><a href="#ml-network">Network</a></li></ol><ol class="topnav__subs" data-sec="6"><li class="topnav__tab" data-sub="0"><a href="#cv-filter">Filter</a></li><li class="topnav__tab" data-sub="1"><a href="#cv-features">Features</a></li><li class="topnav__tab" data-sub="2"><a href="#cv-boxes">Boxes</a></li><li class="topnav__tab" data-sub="3"><a href="#cv-segment">Segments</a></li><li class="topnav__tab" data-sub="4"><a href="#cv-diff-one">Diffusion</a></li></ol><ol class="topnav__subs" data-sec="7"><li class="topnav__tab" data-sub="0"><a href="#nlp-embed-lookup">Embedding</a></li><li class="topnav__tab" data-sub="1"><a href="#ai-lstm">Predict</a></li><li class="topnav__tab" data-sub="2"><a href="#nlp-attn-idea">Attention</a></li><li class="topnav__tab" data-sub="3"><a href="#nlp-kv">KV cache</a></li></ol><ol class="topnav__subs" data-sec="8"><li class="topnav__tab" data-sub="0"><a href="#sp-voice-anatomy">Voice</a></li><li class="topnav__tab" data-sub="1"><a href="#sp-terms-pitch">Terms</a></li><li class="topnav__tab" data-sub="2"><a href="#ai-asr">Align</a></li><li class="topnav__tab" data-sub="3"><a href="#sp-rvq-vq">Codec</a></li></ol></div></nav>
   </main>
 
   
@@ -722,48 +885,63 @@
 <li><a href="#sig-conv"><span>3.2</span><span>Convolution is a sliding weighted sum</span></a></li>
 <li><a href="#sig-fourier"><span>3.3</span><span>A few circles draw the shape</span></a></li>
 <li><a href="#sig-audio"><span>3.4</span><span>Sharp in time or in frequency, not both</span></a></li>
-<li class="menu__head"><a href="#p4"><span>4</span><span>Machine learning</span></a></li>
-<li><a href="#ml-linreg"><span>4.1</span><span>The best line has the least squared error</span></a></li>
-<li><a href="#ml-margin"><span>4.2</span><span>The widest gap wins</span></a></li>
-<li><a href="#ml-kernel"><span>4.3</span><span>A kernel bends the boundary</span></a></li>
-<li><a href="#ml-network"><span>4.4</span><span>A network is sums and bends</span></a></li>
-<li class="menu__head"><a href="#p5"><span>5</span><span>Image and vision</span></a></li>
-<li><a href="#cv-filter"><span>5.1</span><span>A filter is a small window, slid everywhere</span></a></li>
-<li><a href="#cv-features"><span>5.2</span><span>Each kernel sees one pattern</span></a></li>
-<li><a href="#cv-boxes"><span>5.3</span><span>A detection is scored by overlap</span></a></li>
-<li><a href="#cv-segment"><span>5.4</span><span>Segmentation labels every pixel</span></a></li>
-<li><a href="#cv-diff-one"><span>5.5</span><span>Generation is a walk from noise to data</span></a></li>
-<li><a href="#cv-diff-many"><span>5.6</span><span>Move every sample, and noise becomes the data</span></a></li>
-<li class="menu__head"><a href="#p6"><span>6</span><span>Natural language</span></a></li>
-<li><a href="#nlp-embed-lookup"><span>6.1</span><span>A word becomes a row of numbers</span></a></li>
-<li><a href="#nlp-embed-analogy"><span>6.2</span><span>Directions carry meaning</span></a></li>
-<li><a href="#ai-lstm"><span>6.3</span><span>Guess one word, append it, repeat</span></a></li>
-<li><a href="#ai-lstm-temp"><span>6.4</span><span>Temperature flattens or sharpens the odds</span></a></li>
-<li><a href="#nlp-attn-idea"><span>6.5</span><span>Each word asks, every word answers</span></a></li>
-<li><a href="#nlp-attn-matrix"><span>6.6</span><span>All words at once: five matrix products</span></a></li>
-<li><a href="#nlp-attn-mask"><span>6.7</span><span>The mask lets each word see only the past</span></a></li>
-<li><a href="#nlp-kv"><span>6.8</span><span>Old keys and values never change: keep them</span></a></li>
-<li><a href="#nlp-kv-cost"><span>6.9</span><span>The cache trades memory for work</span></a></li>
-<li class="menu__head"><a href="#p7"><span>7</span><span>Speech processing</span></a></li>
-<li><a href="#sp-voice-anatomy"><span>7.1</span><span>Lungs push, folds chop, the tract shapes</span></a></li>
-<li><a href="#sp-voice-time"><span>7.2</span><span>Each fold closure rings the vocal tract</span></a></li>
-<li><a href="#sp-voice-lti"><span>7.3</span><span>Pitch moves the comb, the vowel moves the envelope</span></a></li>
-<li><a href="#sp-terms-pitch"><span>7.4</span><span>Pitch is how often the wave repeats</span></a></li>
-<li><a href="#sp-terms-loud"><span>7.5</span><span>Level is how big the wave is; loudness, how big it sounds</span></a></li>
-<li><a href="#sp-terms-timbre"><span>7.6</span><span>Same pitch, same level, different sound</span></a></li>
-<li><a href="#sp-terms-voice"><span>7.7</span><span>In real speech, pitch and level never sit still</span></a></li>
-<li><a href="#ai-asr"><span>7.8</span><span>Every word, and every sound in it, has a time</span></a></li>
-<li><a href="#ai-asr-zoom"><span>7.9</span><span>Each sound has its own look</span></a></li>
-<li><a href="#sp-rvq-vq"><span>7.10</span><span>One codebook: each extra bit doubles the table</span></a></li>
-<li><a href="#sp-rvq-stages"><span>7.11</span><span>Residual VQ: quantise what is left, again</span></a></li>
-<li><a href="#sp-rvq-bits"><span>7.12</span><span>Same bits: more error, a far smaller table</span></a></li>
-<li><a href="#sp-rvq-frame"><span>7.13</span><span>A frame is stored as a short stack of indices</span></a></li>
-<li><a href="#sp-rvq-codec"><span>7.14</span><span>A neural codec sends only codebook indices</span></a></li>
+<li class="menu__head"><a href="#p4"><span>4</span><span>Optimization</span></a></li>
+<li><a href="#opt-contour"><span>4.1</span><span>A contour map is the surface seen from above</span></a></li>
+<li><a href="#opt-convex"><span>4.2</span><span>Convex: every local minimum is the global one</span></a></li>
+<li><a href="#opt-cond"><span>4.3</span><span>Long thin valleys are slow to descend</span></a></li>
+<li><a href="#opt-step"><span>4.4</span><span>The step size has a hard ceiling</span></a></li>
+<li><a href="#opt-race"><span>4.5</span><span>Momentum carries you down the valley</span></a></li>
+<li><a href="#opt-momentum"><span>4.6</span><span>Momentum keeps a running velocity</span></a></li>
+<li><a href="#opt-adam"><span>4.7</span><span>Adam gives each axis its own step size</span></a></li>
+<li><a href="#opt-linesearch"><span>4.8</span><span>Try a big step, halve until f drops enough</span></a></li>
+<li><a href="#opt-newton"><span>4.9</span><span>Newton fits a bowl and jumps to its bottom</span></a></li>
+<li><a href="#opt-lagrange"><span>4.10</span><span>At the best point, the gradients line up</span></a></li>
+<li><a href="#opt-kkt"><span>4.11</span><span>A constraint pushes only when it touches</span></a></li>
+<li><a href="#opt-barrier"><span>4.12</span><span>A barrier walks in from the inside</span></a></li>
+<li><a href="#opt-hull"><span>4.13</span><span>A right turn throws the last point out</span></a></li>
+<li><a href="#opt-lp"><span>4.14</span><span>A linear program peaks at a corner</span></a></li>
+<li class="menu__head"><a href="#p5"><span>5</span><span>Machine learning</span></a></li>
+<li><a href="#ml-linreg"><span>5.1</span><span>The best line has the least squared error</span></a></li>
+<li><a href="#ml-margin"><span>5.2</span><span>The widest gap wins</span></a></li>
+<li><a href="#ml-kernel"><span>5.3</span><span>A kernel bends the boundary</span></a></li>
+<li><a href="#ml-network"><span>5.4</span><span>A network is sums and bends</span></a></li>
+<li class="menu__head"><a href="#p6"><span>6</span><span>Image and vision</span></a></li>
+<li><a href="#cv-filter"><span>6.1</span><span>A filter is a small window, slid everywhere</span></a></li>
+<li><a href="#cv-features"><span>6.2</span><span>Each kernel sees one pattern</span></a></li>
+<li><a href="#cv-boxes"><span>6.3</span><span>A detection is scored by overlap</span></a></li>
+<li><a href="#cv-segment"><span>6.4</span><span>Segmentation labels every pixel</span></a></li>
+<li><a href="#cv-diff-one"><span>6.5</span><span>Generation is a walk from noise to data</span></a></li>
+<li><a href="#cv-diff-many"><span>6.6</span><span>Move every sample, and noise becomes the data</span></a></li>
+<li class="menu__head"><a href="#p7"><span>7</span><span>Natural language</span></a></li>
+<li><a href="#nlp-embed-lookup"><span>7.1</span><span>A word becomes a row of numbers</span></a></li>
+<li><a href="#nlp-embed-analogy"><span>7.2</span><span>Directions carry meaning</span></a></li>
+<li><a href="#ai-lstm"><span>7.3</span><span>Guess one word, append it, repeat</span></a></li>
+<li><a href="#ai-lstm-temp"><span>7.4</span><span>Temperature flattens or sharpens the odds</span></a></li>
+<li><a href="#nlp-attn-idea"><span>7.5</span><span>Each word asks, every word answers</span></a></li>
+<li><a href="#nlp-attn-matrix"><span>7.6</span><span>All words at once: five matrix products</span></a></li>
+<li><a href="#nlp-attn-mask"><span>7.7</span><span>The mask lets each word see only the past</span></a></li>
+<li><a href="#nlp-kv"><span>7.8</span><span>Old keys and values never change: keep them</span></a></li>
+<li><a href="#nlp-kv-cost"><span>7.9</span><span>The cache trades memory for work</span></a></li>
+<li class="menu__head"><a href="#p8"><span>8</span><span>Speech processing</span></a></li>
+<li><a href="#sp-voice-anatomy"><span>8.1</span><span>Lungs push, folds chop, the tract shapes</span></a></li>
+<li><a href="#sp-voice-time"><span>8.2</span><span>Each fold closure rings the vocal tract</span></a></li>
+<li><a href="#sp-voice-lti"><span>8.3</span><span>Pitch moves the comb, the vowel moves the envelope</span></a></li>
+<li><a href="#sp-terms-pitch"><span>8.4</span><span>Pitch is how often the wave repeats</span></a></li>
+<li><a href="#sp-terms-loud"><span>8.5</span><span>Level is how big the wave is; loudness, how big it sounds</span></a></li>
+<li><a href="#sp-terms-timbre"><span>8.6</span><span>Same pitch, same level, different sound</span></a></li>
+<li><a href="#sp-terms-voice"><span>8.7</span><span>In real speech, pitch and level never sit still</span></a></li>
+<li><a href="#ai-asr"><span>8.8</span><span>Every word, and every sound in it, has a time</span></a></li>
+<li><a href="#ai-asr-zoom"><span>8.9</span><span>Each sound has its own look</span></a></li>
+<li><a href="#sp-rvq-vq"><span>8.10</span><span>One codebook: each extra bit doubles the table</span></a></li>
+<li><a href="#sp-rvq-stages"><span>8.11</span><span>Residual VQ: quantise what is left, again</span></a></li>
+<li><a href="#sp-rvq-bits"><span>8.12</span><span>Same bits: more error, a far smaller table</span></a></li>
+<li><a href="#sp-rvq-frame"><span>8.13</span><span>A frame is stored as a short stack of indices</span></a></li>
+<li><a href="#sp-rvq-codec"><span>8.14</span><span>A neural codec sends only codebook indices</span></a></li>
 <li><a href="#thanks"><span></span><span>Thank you</span></a></li>
     </ol>
   </dialog>
 
-  <script type="module" src="js/deck.js?v=42"></script>
-  <script type="module" src="js/scenes.js?v=42"></script>
+  <script type="module" src="js/deck.js?v=48"></script>
+  <script type="module" src="js/scenes.js?v=48"></script>
 </body>
 </html>

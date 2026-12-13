@@ -9,6 +9,7 @@ With a prefix argument (uv run src/build.py 20) it builds preview-20.html from c
 With --single it also packs the deck into one self-contained file, dist/<deck.SLUG>.html (src/bundle.py).
 For live reload while editing, run uv run src/dev.py instead.
 """
+import base64
 import html
 import re
 import runpy
@@ -21,7 +22,7 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 import deck  # noqa: E402
 
-VERSION = 43  # bump to defeat browser caches after a change
+VERSION = 48  # bump to defeat browser caches after a change
 
 # ---------------------------------------------------------------- content
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -171,6 +172,8 @@ if deck.MARK:
     light, dark = deck.MARK
     mark = f'<div class="deck__mark" aria-hidden="true"><img class="on-light" src="{light}" alt=""><img class="on-dark" src="{dark}" alt=""></div>'
 
+# favicon inlined as a data URI so the single-file build carries it too
+FAVICON = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'img' / 'favicon.svg').read_bytes()).decode()
 extra_css = ''.join(f'\n  <link rel="stylesheet" href="css/extra/{f.name}?v={VERSION}">' for f in sorted((ROOT / 'css' / 'extra').glob(f'{ONLY}*.css')))
 PAGE = f'''<!doctype html>
 <html lang="{deck.LANG}" style="--aspect-w: {ASPECT_W}; --aspect-h: {ASPECT_H}">
@@ -179,7 +182,7 @@ PAGE = f'''<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(deck.TITLE)}</title>
   <meta name="description" content="{html.escape(deck.DESCRIPTION, quote=True)}">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="{FAVICON}">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
