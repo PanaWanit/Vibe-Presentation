@@ -22,7 +22,7 @@ subsection('Pixels')
 scene('3d-pipe-edge', '2.4', 'A cross product says which side of an edge',
       step('', ul('The edge function is a <b>2D cross product</b>',
                   'Its sign: right or left of the edge',
-                  'Right of all three edges: inside')),
+                  'Right of all three: inside. Left of one: <b>outside</b>')),
       panel=PANEL_2)
 
 scene('3d-pipe-raster', '2.5', 'Three edge tests decide each pixel',

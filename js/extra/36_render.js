@@ -704,8 +704,12 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
     const es = shown().map(E), ok = es.filter((e) => e >= 0).length;
     sGood.set(fmtInt(ok), ` of ${es.length}`);
     sSide.set(whole ? (ok === 3 ? 'inside' : 'outside') : es[0] > 0 ? 'right' : es[0] < 0 ? 'left' : 'on the line');
+    example.value = [0, 1, 2].every((k) => E(k) >= 0) ? 'Inside' : 'Outside';   // follows p when it is dragged
     left.redraw(); paintWork();
   }
+  // two ready-made points: one inside, one left of edge v0 -> v1 (so the single-edge view goes negative too)
+  const EXAMPLE = { Inside: [6.5, 5.5], Outside: [8.5, 2.5] };
+  const example = segmented(controls, { label: 'Example point p', options: ['Inside', 'Outside'], value: 'Inside', onChange: (v) => { p = EXAMPLE[v].slice(); refresh(); } });
   segmented(controls, { label: 'Test against', options: ['One edge', 'Whole triangle'], value: 'One edge', onChange: (v) => { whole = v === 'Whole triangle'; refresh(); } });
   left.onPointer(({ x, y, type, down }) => {
     const q = [(x - geo.x) / geo.s, (y - geo.y) / geo.s], near = (c) => Math.hypot(c[0] - q[0], c[1] - q[1]) * geo.s < 16;
