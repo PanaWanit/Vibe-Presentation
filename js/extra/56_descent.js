@@ -286,7 +286,7 @@ function newton(fn, p) {
   return { pd: false, H, g, next: backtrack(fn, p).acc.q };
 }
 
-/* ---- 4.6 Newton's method ---- */
+/* ---- 4.8 Newton's method ---- */
 demo('opt-newton', ({ views, controls, readouts }) => {
   const FN = { Bowl: FUNCS.bowl(5), Rosenbrock: FUNCS.rosenbrock() };
   const START = { Bowl: [-2.4, 1.3], Rosenbrock: [-1, 0.9] };   // from here every Newton iterate stays on the map
@@ -357,7 +357,7 @@ demo('opt-newton', ({ views, controls, readouts }) => {
   restart();
 });
 
-/* ---- 4.7 backtracking line search ---- */
+/* ---- 4.9 backtracking line search ---- */
 demo('opt-linesearch', ({ views, controls, readouts }) => {
   const FN = { Bowl: FUNCS.bowl(5), Rosenbrock: FUNCS.rosenbrock() };
   const START = { Bowl: [-2.4, 1.3], Rosenbrock: [-1.2, 1] };

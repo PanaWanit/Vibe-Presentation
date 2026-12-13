@@ -154,7 +154,7 @@ function dragger(view, getFrame, handles, onMove) {
   view.canvas.style.cursor = 'grab';
 }
 
-/* ---- 4.8 Lagrange: equality constraint on a circle ---- */
+/* ---- 4.10 Lagrange: equality constraint on a circle ---- */
 demo('opt-lagrange', ({ views, controls, readouts }) => {
   const C = [1.3, 0.9], F = objective(C);
   const S = { o: [-0.7, -0.5], r: 1.3, x: null, fr: null };
@@ -191,7 +191,7 @@ demo('opt-lagrange', ({ views, controls, readouts }) => {
   solve();
 });
 
-/* ---- 4.9 KKT: inequality constraint, a disc ---- */
+/* ---- 4.11 KKT: inequality constraint, a disc ---- */
 demo('opt-kkt', ({ views, controls, readouts }) => {
   const O = [-0.4, -0.3], R = 1.5, G = disc(O, R), C0 = [1.9, 1.4];
   const S = { c: [...C0], fr: null };
@@ -237,7 +237,7 @@ demo('opt-kkt', ({ views, controls, readouts }) => {
   solve();
 });
 
-/* ---- 4.10 Barrier: central path from inside, penalty path from outside ---- */
+/* ---- 4.12 Barrier: central path from inside, penalty path from outside ---- */
 demo('opt-barrier', ({ root, views, controls, readouts }) => {
   const O = [-0.4, -0.3], R = 1.5, G = disc(O, R), C = [1.9, 1.4], F = objective(C);
   const LMAX = 1, LMIN = -5, STEP = 0.02;
