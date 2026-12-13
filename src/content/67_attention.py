@@ -12,7 +12,7 @@ scene('nlp-attn-idea', '6.5', 'Each word asks, every word answers',
       panel=PANEL_1, nav='Attention')
 
 scene('nlp-attn-matrix', '6.6', 'All words at once: five matrix products',
-      step('', ul('One product per step, rows are tokens',
+      step('', ul('One step at a time; rows are tokens',
                   '<b>S</b> scores every pair; softmax makes weights',
                   'Hover a cell to see its sum')),
       panel=PANEL_1, nav='Q K V')

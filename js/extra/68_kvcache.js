@@ -252,7 +252,7 @@ demo('nlp-kv', ({ root, views, controls, readouts }) => {
   show(T);
 });
 
-/* ---- 6.7: the cost, at real lengths ---- */
+/* ---- nlp-kv-cost: the cost, at real lengths ---- */
 // example shapes (layers x kv_heads x d_head, bytes per number); only the memory is computed from them
 const CONFIGS = {
   toy: { label: 'Toy (1×1×4)', layers: 1, kvHeads: 1, dHead: 4, bytes: 4 },

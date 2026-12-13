@@ -1,6 +1,6 @@
 from api import *
 
-# Part 6: NLP, right after the attention-matrix slides. Two slides on the KV cache.
+# Part 6: NLP, right after the attention slides (the causal-mask slide leads into it). Two slides on the KV cache.
 # The scenes are js/extra/68_kvcache.js: a toy one-layer, one-head attention really runs twice in the page, once
 # recomputing everything each step and once with a cache, and every number on screen is counted while it runs.
 subsection('KV cache')

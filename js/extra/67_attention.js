@@ -226,7 +226,7 @@ demo('nlp-attn-idea', ({ views, controls, readouts }) => {
 });
 
 /* ================================================================== */
-/* Slide 2: the same computation for all words at once, one product per step */
+/* Slide 2: the same computation for all words at once, one step at a time */
 /* ================================================================== */
 demo('nlp-attn-matrix', ({ root, views, controls, readouts }) => {
   const STAGES = 5;                                            // 1 X · 2 Q (K, V) · 3 scores S · 4 softmax A · 5 output Z
@@ -294,8 +294,8 @@ demo('nlp-attn-matrix', ({ root, views, controls, readouts }) => {
       [mat('X', 'X', X, { rows: names, cols: 'feats', scale: maxAbs(X), pick: (r) => ({ i: r }) }), op('·'),
         mat('W', 'W_Q', W_Q, { scale: scaleW, digits: 1 }), op('='), mat('Q', 'Q', m.Q, { scale: scaleQK, pick: (r) => ({ i: r }) }), { also: true, wide: 190 }],
       [mat('Q', 'Q', m.Q, { rows: names, scale: scaleQK, pick: (r) => ({ i: r }) }), op('·'),
-        mat('KT', 'Kᵀ', m.KT, { cols: names, colHot: j, scale: scaleQK, pick: (r, c) => ({ j: c }) }), op('=', 62, `÷ √${DK}`),
-        mat('S', 'S', m.S, { cols: names, colHot: j, scale: maxAbs(m.S), pick: (r, c) => ({ i: r, j: c }) })],
+        mat('KT', 'Kᵀ', m.KT, { cols: names, colHot: j, scale: scaleQK, pick: (r, c) => ({ j: c }) }), op('='),
+        mat('S', 'S = Q·Kᵀ ⁄ √d_k', m.S, { cols: names, colHot: j, scale: maxAbs(m.S), pick: (r, c) => ({ i: r, j: c }) })],
       [mat('S', 'S', m.S, { rows: names, cols: names, colHot: j, scale: maxAbs(m.S), pick: (r, c) => ({ i: r, j: c }) }), op('→', 96, 'softmax, row by row'),
         mat('A', 'A', m.A, { cols: names, colHot: j, kind: 'prob', pick: (r, c) => ({ i: r, j: c }) })],
       [mat('A', 'A', m.A, { rows: names, cols: names, colHot: j, kind: 'prob', pick: (r, c) => ({ i: r, j: c }) }), op('·'),
@@ -391,7 +391,7 @@ demo('nlp-attn-matrix', ({ root, views, controls, readouts }) => {
     let ws = 14;
     while (ws > 9 && rich(ctx, work, 0, 0, { size: ws, font: mono, draw: false }) > w - padL - padR - 4) ws -= 0.5;
     rich(ctx, work, padL + 2, yCap + 44, { size: ws, color: hot, font: mono, weight: '600' });
-  }, { label: 'Self-attention as matrices, one product per step (toy numbers, all computed here)' });
+  }, { label: 'Self-attention as matrices, one step at a time (toy numbers, all computed here)' });
 
   function update() {
     const { i, j } = hover || pin;
