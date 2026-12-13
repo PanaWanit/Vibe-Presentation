@@ -2,7 +2,7 @@
 // an isotropic world-to-screen frame, a banded heat map, contour lines and paths on a 2D canvas.
 // Pure exports only, no demo() here. Plain canvas calls only (rects, paths, arcs, text), so PDF export stays vector:
 // no ImageData, no gradients.
-import { css, heatCss } from './core.js';
+import { css, rgb, heatRgb } from './core.js';
 
 /* ---- test functions: f(x, y), its gradient [fx, fy] and Hessian [[fxx, fxy], [fxy, fyy]] ---- */
 // box: [[xmin, xmax], [ymin, ymax]] that frames the interesting part; min: known minimisers (for checks), if any.
@@ -76,8 +76,11 @@ export function levels(lo, hi, n = 10, { log = false } = {}) {
   return out;
 }
 
-/** Heat map in bands: each cell coloured by which level band it falls in; equal neighbours in a row share one rect. */
+/** Heat map in bands: each cell coloured by which level band it falls in; equal neighbours in a row share one rect.
+ * Colours are the heat ramp mixed over paper by alpha, drawn opaque and a hair oversized, so no seams show between rows. */
 export function heat(ctx, g, fr, lv, { alpha = 0.55 } = {}) {
+  const paper = rgb('--color-paper');
+  const fill = (t) => { const c = heatRgb(t); return `rgb(${c.map((v, i) => Math.round((paper[i] + (v - paper[i]) * alpha) * 255)).join(',')})`; };
   const band = (v) => { let b = 0; while (b < lv.length && v > lv[b]) b++; return b; };
   for (let j = 0; j < g.ny; j++) {
     let run = -1, start = 0;
@@ -85,10 +88,10 @@ export function heat(ctx, g, fr, lv, { alpha = 0.55 } = {}) {
       const q = i < g.nx ? band((g.at(i, j) + g.at(i + 1, j) + g.at(i, j + 1) + g.at(i + 1, j + 1)) / 4) : -2;
       if (q !== run) {
         if (run >= 0) {
-          ctx.fillStyle = heatCss(1 - run / lv.length, alpha);   // low values bright, high values dark
+          ctx.fillStyle = fill(1 - run / lv.length);   // low values bright, high values dark
           const xa = Math.round(fr.X(g.x0 + start * g.d)), xb = Math.round(fr.X(g.x0 + i * g.d));
           const ya = Math.round(fr.Y(g.y1 - j * g.d)), yb = Math.round(fr.Y(g.y1 - (j + 1) * g.d));
-          ctx.fillRect(xa, ya, xb - xa, yb - ya);
+          ctx.fillRect(xa, ya, xb - xa + 0.5, yb - ya + 0.5);
         }
         run = q; start = i;
       }
