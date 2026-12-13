@@ -1,0 +1,8 @@
+/* Template "code-step": the listing needs more room than the usual 30% text column */
+#tpl-code-step { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+#tpl-code-step .step h3, #tpl-code-step .step p { max-width: none; }
+/* what the lit line just did, written by the scene */
+#tpl-code-step .walk__cap { margin-top: 0.9rem; min-height: 1.6em; font-size: var(--text-lg); color: var(--heat-5); }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #tpl-code-step { grid-template-columns: minmax(0, 1fr); }
+}

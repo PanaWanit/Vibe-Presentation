@@ -35,6 +35,16 @@ LOCK_ASPECT = True
 # remembers its own choice.
 BAR_AUTOHIDE = False
 
+# Favicon (an SVG in img/, inlined into the page) or None for none.
+FAVICON = 'img/favicon.svg'
+
+# Web-font stylesheets loaded in the page head. The font families themselves are set in css/tokens.css
+# (--font-display, --font-body, --font-outlier), with system fallbacks for offline use.
+FONT_LINKS = [
+    'https://api.fontshare.com/v2/css?f[]=boska@500&display=swap',
+    'https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap',
+]
+
 # Navigation band along the top of every slide except title slides: section names (one per divider or
 # section()) with a dot per slide under each; click either to jump. False removes it and its top margin.
 TOP_NAV = True

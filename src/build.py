@@ -6,11 +6,15 @@ documents the helpers. Scene code lives in js/extra/*.js, extra styles in css/ex
 Run from the project root:  uv run src/build.py
 With a prefix argument (uv run src/build.py 20) it builds preview-20.html from content/20_*.py only
 (plus js/extra/20*.js and css/extra/20*.css).
-With --single it also packs the deck into one self-contained file, dist/<deck.SLUG>.html (src/bundle.py).
+With "templates" (uv run src/build.py templates) it builds preview-templates.html, a gallery of every template in
+templates/ (order and groups from templates/gallery.py); "templates zoom 3d" builds only those.
+With --single it also packs the page into one self-contained file, dist/<deck.SLUG>.html (src/bundle.py);
+with a prefix or "templates" too, as dist/<deck.SLUG>-<prefix>.html.
 For live reload while editing, run uv run src/dev.py instead.
 """
 import base64
 import html
+import os
 import re
 import runpy
 import sys
@@ -22,14 +26,51 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 import deck  # noqa: E402
 
-VERSION = 48  # bump to defeat browser caches after a change
+VERSION = 50  # bump to defeat browser caches after a change
 
 # ---------------------------------------------------------------- content
-ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+CONTENT = HERE / 'content'     # the deck's slides, read in file-name order
+TEMPLATES = ROOT / 'templates'  # one folder per template: slide.py, scene.js, style.css (both optional)
+ARGS = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('-') and sys.argv[i - 1] != '-o']  # -o <file> is bundle.py's
 SINGLE = '--single' in sys.argv
-ONLY = ARGS[0] if ARGS else ''
-for f in sorted((HERE / 'content').glob(f'{ONLY}*.py')):
-    runpy.run_path(str(f))
+ONLY = '-'.join(ARGS)           # '' for the whole deck; names the preview page otherwise
+if ARGS[:1] == ['templates']:
+    # template gallery: every folder in templates/ must be listed in gallery.py, so none is left unbuilt
+    groups = runpy.run_path(str(TEMPLATES / 'gallery.py'))['GROUPS']
+    listed = [n for _, names in groups for n in names]
+    found = sorted(d.name for d in TEMPLATES.iterdir() if (d / 'slide.py').exists())
+    pick = ARGS[1:]
+    if not pick and sorted(listed) != found:
+        raise SystemExit(f'templates/gallery.py and templates/ disagree: listed only {sorted(set(listed) - set(found))}, '
+                         f'unlisted {sorted(set(found) - set(listed))}')
+    unknown = sorted(set(pick) - set(found))
+    if unknown:
+        raise SystemExit(f'no such template: {unknown}; there are {found}')
+    if not pick:
+        api.title('templates', 'Templates',
+                  'Every slide kind and layout. Copy one into the deck with <code>uv run src/new.py &lt;template&gt; &lt;slide-id&gt;</code>.',
+                  by=api.byline())
+    names = []
+    for label, group in groups:
+        group = [n for n in group if not pick or n in pick]
+        if group and not pick:
+            api.section(label)
+        for n in group:
+            api.subsection(n)
+            runpy.run_path(str(TEMPLATES / n / 'slide.py'))
+            names.append(n)
+    JS = [TEMPLATES / n / 'scene.js' for n in names if (TEMPLATES / n / 'scene.js').exists()]
+    CSS = [TEMPLATES / n / 'style.css' for n in names if (TEMPLATES / n / 'style.css').exists()]
+else:
+    for f in sorted(CONTENT.glob(f'{ONLY}*.py')):
+        runpy.run_path(str(f))
+    JS = sorted((ROOT / 'js' / 'extra').glob('*.js'))
+    CSS = sorted((ROOT / 'css' / 'extra').glob('*.css'))
+    if ONLY:
+        # a preview loads the scene files whose demo('<id>') is on the page, whatever their file names; helper
+        # modules come along through their imports. Every css/extra file is linked (each is scoped to its slide ids).
+        page_ids = {s['id'] for s in api.S if 'id' in s}
+        JS = [f for f in JS if page_ids & set(re.findall(r'''\bdemo\(\s*['"]([^'"]+)['"]''', f.read_text()))]
 S = api.S
 if api.HELD and not ONLY:
     raise SystemExit(f'held slide groups never placed: {sorted(api.HELD)}')
@@ -48,9 +89,6 @@ def panel(s):
     if s.get('extra'):  # one more view for this slide only, placed before the controls
         assert '<div class="controls">' in inner
         inner = inner.replace('<div class="controls">', s['extra'] + '<div class="controls">', 1)
-    # two short plots in a row sit side by side on a slide
-    short = r'<div class="view view--short"></div>'
-    inner = re.sub(rf'({short})(\s*)({short})', r'<div class="pair">\1\2\3</div>', inner)
     return f'<div class="demo__panel well">{inner}</div>'
 
 
@@ -172,9 +210,13 @@ if deck.MARK:
     light, dark = deck.MARK
     mark = f'<div class="deck__mark" aria-hidden="true"><img class="on-light" src="{light}" alt=""><img class="on-dark" src="{dark}" alt=""></div>'
 
-# favicon inlined as a data URI so the single-file build carries it too
-FAVICON = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'img' / 'favicon.svg').read_bytes()).decode()
-extra_css = ''.join(f'\n  <link rel="stylesheet" href="css/extra/{f.name}?v={VERSION}">' for f in sorted((ROOT / 'css' / 'extra').glob(f'{ONLY}*.css')))
+# favicon inlined as a data URI so the single-file build carries it too; web fonts from deck.FONT_LINKS
+_icon = getattr(deck, 'FAVICON', 'img/favicon.svg')
+ICON_LINK = (f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{base64.b64encode((ROOT / _icon).read_bytes()).decode()}">'
+             if _icon else '<link rel="icon" href="data:,">')
+FONTS = ''.join(f'\n  <link href="{html.escape(u, quote=True)}" rel="stylesheet">' for u in getattr(deck, 'FONT_LINKS', []))
+# css/blocks.css and js/blocks.js: styles and scripts of the api.py building blocks (pseudo, keys, stack), on every page
+extra_css = ''.join(f'\n  <link rel="stylesheet" href="{f.relative_to(ROOT).as_posix()}?v={VERSION}">' for f in [ROOT / 'css' / 'blocks.css', *CSS])
 PAGE = f'''<!doctype html>
 <html lang="{deck.LANG}" style="--aspect-w: {ASPECT_W}; --aspect-h: {ASPECT_H}">
 <head>
@@ -182,10 +224,7 @@ PAGE = f'''<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(deck.TITLE)}</title>
   <meta name="description" content="{html.escape(deck.DESCRIPTION, quote=True)}">
-  <link rel="icon" type="image/svg+xml" href="{FAVICON}">
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
+  {ICON_LINK}{FONTS}
   <link rel="stylesheet" href="css/site.css?v={VERSION}">
   <link rel="stylesheet" href="css/slides.css?v={VERSION}">{extra_css}
   <script>document.documentElement.classList.add('js'); (function () {{ var t = 'light'; try {{ t = localStorage.getItem('deck-theme') || 'light'; }} catch (e) {{}} document.documentElement.dataset.theme = t; var l = {LOCK}; try {{ var v = localStorage.getItem('deck-lock'); if (v !== null) l = v === '1'; }} catch (e) {{}} document.documentElement.classList.toggle('is-locked', l); var b = {BAR_AUTO}; try {{ var w = localStorage.getItem('deck-bar'); if (w !== null) b = w === 'auto'; }} catch (e) {{}} document.documentElement.classList.toggle('bar-auto', b); }})();</script>
@@ -233,13 +272,16 @@ PAGE = f'''<!doctype html>
 '''
 SUFFIX = f'-{ONLY}' if ONLY else ''
 (ROOT / (f'preview{SUFFIX}.html' if ONLY else 'index.html')).write_text(PAGE.replace('js/scenes.js', f'js/scenes{SUFFIX}.js'))
-extras = ''.join(f"import './extra/{f.name}?v={VERSION}';\n" for f in sorted((ROOT / 'js' / 'extra').glob(f'{ONLY}*.js')))
+def module_path(f):  # import specifier of f from js/scenes.js: ./extra/x.js, or ../templates/x/scene.js
+    rel = Path(os.path.relpath(f, ROOT / 'js')).as_posix()
+    return rel if rel.startswith('../') else './' + rel
+
+
+extras = ''.join(f"import '{module_path(f)}?v={VERSION}';\n" for f in [ROOT / 'js' / 'blocks.js', *JS])
 (ROOT / 'js' / f'scenes{SUFFIX}.js').write_text(f'''// Generated by src/build.py. Every live scene in the deck; core mounts one when its slide is first shown.
 {extras}''')
 n_steps = sum(len(s.get('steps', [1])) for s in slides)
 print(f'{len(slides)} slides, {n_steps} key presses end to end, {sum(1 for s in slides if s["kind"] == "scene")} live scenes')
-if SINGLE:
-    if ONLY:
-        raise SystemExit('--single packs the whole deck: run it without a prefix')
+if SINGLE:  # dist/<SLUG>.html, or dist/<SLUG>-<prefix>.html for a preview (dist/<SLUG>-templates.html for the gallery)
     import bundle  # noqa: E402
-    bundle.main()
+    bundle.main(f'preview{SUFFIX}.html' if ONLY else 'index.html', ROOT / 'dist' / f'{deck.SLUG}{SUFFIX}.html')

@@ -11,26 +11,23 @@ from api import *
 # named in an <audio> element so the single-file build inlines it.
 subsection('Terms')
 
-TONE_PANEL = ('<div class="views"><div class="view"></div><div class="view"></div></div>'
-              '<div class="controls"></div><div class="readouts"></div>')
-
 scene('sp-terms-pitch', '8.4', 'Pitch is how often the wave repeats',
       step('', ul('Period T shrinks as F0 = 1/T grows',
                   'Harmonics at F0, 2F0, 3F0: <b>spacing = F0</b>',
                   'Heard on a log scale: ×2 = one octave')),
-      panel=TONE_PANEL, nav='Pitch')
+      panel=PANEL_TWIN, nav='Pitch')
 
 scene('sp-terms-loud', '8.5', 'Level is how big the wave is; loudness, how big it sounds',
       step('', ul('Same shape: every harmonic scaled alike',
                   'Level in dB: <b>20 dB = ×10 in amplitude</b>',
                   'Same level, lower pitch: sounds quieter')),
-      panel=TONE_PANEL, nav='Loudness')
+      panel=PANEL_TWIN, nav='Loudness')
 
 scene('sp-terms-timbre', '8.6', 'Same pitch, same level, different sound',
       step('', ul('Harmonics stay put; the <b>envelope shape</b> changes',
                   'Vowels: formant peaks set by the vocal tract',
                   'Move F0 under a vowel: harmonics slide, formants stay')),
-      panel=TONE_PANEL, nav='Timbre')
+      panel=PANEL_TWIN, nav='Timbre')
 
 WORDS = json.loads((Path(__file__).resolve().parents[2] / 'audio' / 'voice.words.json').read_text(encoding='utf-8'))['words']
 words_attr = html.escape(json.dumps([[w['w'], w['start'], w['end']] for w in WORDS]), quote=True)

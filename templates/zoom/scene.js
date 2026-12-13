@@ -1,9 +1,9 @@
-// Scene "zoom": a random colour pattern on the left with a small red box; the right view shows that box zoomed in.
+// Template "zoom" (templates/zoom/slide.py): a random colour pattern on the left with a small red box; the right view shows that box zoomed in.
 // Click or drag on the left to move the box; it stays where you leave it. Cell colours are random data, not theme colours;
 // the box, halo and grid lines use tokens.
-import { demo, view2D, slider, button, stat, css, fmt, mulberry32 } from '../core.js';
+import { demo, view2D, slider, button, stat, css, fmt, mulberry32 } from '../../js/core.js';
 
-demo('zoom', ({ views, controls, readouts }) => {
+demo('tpl-zoom', ({ views, controls, readouts }) => {
   const N = 40;                       // the pattern is N x N cells
   let seed = 1, cells = [], box = 5, bx = 22, by = 9;   // box: side in cells; bx, by: its top-left cell
   function generate() {

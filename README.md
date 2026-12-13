@@ -1,10 +1,72 @@
-# vibe-presentation
+# Vibe Presentation
 
-A simple presentation website that does what normal slides can't: code that runs line by line, 3D the audience
-can turn, signals you can filter and hear, optimizers you can race, models you can push around, images you can poke, and words and speech. Slides are generated from Python
-content files, with live Three.js / canvas scenes.
-Light and dark themes, locked 16:9 stage that scales to any screen, section navigation along
-the top, page numbers, slide list, full screen, vector PDF export, talk timer.
+Everyone makes slides with AI now. This project is for doing it with more care. You and a coding agent build slides
+about maths and computer science that do things normal slides can't: code that runs line by line, 3D the audience can
+turn, signals you can filter and hear, algorithms you can scrub through, models you can push around.
+
+Slides are short Python files, and live scenes are plain JavaScript (canvas and Three.js). The output is one web page
+with light and dark themes, a locked 16:9 stage that scales to any screen, and vector PDF export. It ships with a
+template for each slide kind and layout, and a full example talk built from them.
+
+## This is not a slide generator
+
+There is no "type a topic, get a deck" button here. You get a stage, building blocks (diagrams, plots, sliders, 2D
+and 3D scenes, code that steps line by line) and rules that keep slides clean. You make the slides.
+
+It is made for working with an AI coding agent, but don't stop at the first draft the agent hands you. Take your time
+with each slide:
+
+- Start from what the audience should see: a shape, a flow, a before and after, a number changing as you drag
+  something. Build that picture first and add words after.
+- Give them something to play with. A slider the audience watches you move often explains more than a paragraph
+  does. Keep to one idea per slide.
+- Keep reworking it. Change the layout, cut words, try another view, and rehearse out loud. A slide usually takes
+  several rounds before it reads well at a glance.
+- Check every number and every claim. An agent can draw a confident plot of something wrong, and you are the one
+  standing in front of the room.
+
+The agent writes the canvas and Three.js code so you don't have to. You still decide what to show, how to explain
+it, and whether the slide makes the idea easier to understand.
+
+## Outline
+
+- [This is not a slide generator](#this-is-not-a-slide-generator)
+- [What it can do](#what-it-can-do)
+- [Example talk](#example-talk)
+- [How to use](#how-to-use)
+  - [Install and run](#install-and-run)
+  - [Start a new talk](#start-a-new-talk)
+  - [Add a slide from a template](#add-a-slide-from-a-template)
+  - [Write the slide](#write-the-slide)
+  - [Present and share](#present-and-share)
+- [Templates](#templates)
+- [Controls](#controls)
+- [Project layout](#project-layout)
+- [License](#license)
+
+## What it can do
+
+A slide puts a few words on the left and a live panel on the right. The panel can hold 2D canvas plots, Three.js 3D
+views, sliders, switches and buttons, with readout tiles that show numbers computed from what is on screen.
+
+- A Play / Step / Reset player with a scrub slider walks through an algorithm, an optimiser or a simulation.
+  Scrubbing back and forth always shows a complete state.
+- Code listings light the line the scene is on. Pseudocode boxes take LaTeX maths, typeset as MathML, so it stays
+  selectable and copies back as LaTeX.
+- Diagrams are inline SVG coloured with theme tokens, so every figure works in light and dark.
+- Panels come in several layouts for comparing: one view, two side by side, two stacked, or a large view over a strip
+  or over a pair of small plots. Text slides can carry a figure instead.
+- The locked 16:9 stage scales text, plots and 3D together. Around it: top navigation with sections and subsections,
+  page numbers, a slide list, full screen, a talk timer and swipe on phones. The URL keeps your place.
+- While you write, a dev server rebuilds and reloads on every save. To present, build one self-contained HTML file
+  that runs offline, or a vector PDF where text stays selectable and plots are redrawn as SVG.
+- It needs only Python's standard library and the vendored three.js: no npm, no bundler. `uv` sets up Python for you.
+
+## Example talk
+
+The deck in `src/content/` is an example talk in eight parts: algorithms, 3D, signals, optimisation, machine
+learning, vision, language and speech. It uses the same templates and helpers you get. Read it for ideas, borrow its
+scenes, then replace it with your own talk. A few of its slides:
 
 | Title slide | Algorithm: step through code, the lit line drives the scene |
 |---|---|
@@ -30,25 +92,88 @@ the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 
 Image: NASA portrait of Eileen Collins (public domain). Voice: LibriVox recording (public domain). See `img/NOTICE.md` and `audio/NOTICE.md`.
 
-## This is not a slide generator
+## How to use
 
-There is no "type a topic, get a deck" button here. This repository gives you a stage, a set of building blocks
-(diagrams, plots, sliders, 2D and 3D scenes, code that steps line by line) and rules for keeping slides clean.
-The slides themselves are yours to make.
+### Install and run
 
-It is made for working with an AI coding agent, but please don't stop at the first draft the agent hands you. Take your time with each slide:
+Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) (`brew install uv` on macOS) and, for the PDF
+command, Google Chrome or Chromium. No Python packages: only the standard library, so the first `uv run` just sets up
+Python and a `.venv`.
 
-- **Start from the idea, not the text.** Ask what the audience should see: a shape, a flow, a before and after,
-  a number changing as you drag something. Then build that picture.
-- **Make it something you can play with.** A slider the audience watches you move often explains more than a
-  paragraph does. Keep to one idea per slide.
-- **Keep reworking it.** Change the layout, cut words, try another view, and rehearse it out loud.
-  A good slide usually takes several rounds before it reads well at a glance.
-- **Check every number and every claim.** An agent can draw a confident plot of something wrong. You are the one
-  standing in front of the room.
+    uv run src/dev.py              # example talk at http://localhost:8000, live reload
+    uv run src/dev.py templates    # every template, one slide each
 
-The agent saves you from writing canvas and Three.js code by hand. What to show, how to explain it, and whether a
-slide actually makes the idea easier to understand is still your call, so be creative with it.
+Every save in `src/`, `css/`, `js/`, `img/`, `audio/` or `templates/` rebuilds and reloads the page on the same slide.
+A build error shows as a red banner in the page. `uv run src/dev.py 40` previews `src/content/40_*.py` alone.
+
+### Start a new talk
+
+1. Copy this folder (or use it as a GitHub template).
+2. Edit `src/deck.py`: title, speaker, affiliations, logos (put logo files in `img/`), stage shape.
+3. Keep `src/content/00_intro.py` and `90_close.py` as your first and last slides, and move the example talk's other
+   files out of `src/content/`, `js/extra/` and `css/extra/` (keep them somewhere to borrow from).
+4. Add slides from templates (below), one idea per slide.
+
+### Add a slide from a template
+
+    uv run src/new.py                          # list the templates
+    uv run src/new.py slider learning-rate     # copy one, with your slide id
+    uv run src/new.py twin compare-sorts 42    # and choose its place in the running order
+
+`new.py` copies the template's `slide.py` to `src/content/<prefix>_<id>.py`, its `scene.js` to `js/extra/` and its
+`style.css` (if any) to `css/extra/`, and puts your id everywhere the template's id was, so the slide, its scene code
+and its styles stay matched. Content files are read in file-name order; without a prefix the new slide goes after the
+last one, before `90_close.py`. Nothing is overwritten.
+
+### Write the slide
+
+- Words go in the content file, written with the helpers in `src/api.py` (its docstring is the reference): `title`,
+  `divider`, `text(..., fig=svg)`, `scene(...)` with one `step(...)`, plus `ul`, `code`, `pseudo`, `stack`, `keys`.
+  Keep to a heading that states the point and at most three short bullets.
+- The panel layout is `panel=PANEL_1`, `PANEL_TWIN`, `PANEL_STACK`, `PANEL_MAIN_STRIP`, `PANEL_MAIN_PAIR`, or
+  `panel(...)` for any other arrangement.
+- The scene in `js/extra/<prefix>_<id>.js` calls `demo('<id>', ({ views, controls, readouts }) => {...})` and builds
+  it from `js/core.js` (`view2D`, `plot`, `view3D`, `slider`, `segmented`, `checkbox`, `button`, `stat`, `player`,
+  theme colours).
+- Styles, if the slide needs any, go in `css/extra/`, scoped to `#<id>`, sized in `rem` and coloured with tokens.
+
+`CLAUDE.md` holds the full rules (scaling, PDF-safe drawing, content budget) and is what an AI agent reads first.
+
+### Present and share
+
+    uv run src/build.py --single   # -> dist/talk.html, one self-contained file (name from SLUG in src/deck.py)
+    uv run src/pdf.py              # -> dist/talk.pdf, one 16:9 page per slide
+
+The single file has CSS, images, audio, three.js and every scene inlined: double-click to open, no server, works
+offline (web fonts fall back to system fonts). The PDF is vector: text stays selectable, SVG diagrams stay sharp and
+2D plots are redrawn as SVG; 3D views are embedded as images. **Export to PDF** in the ☰ menu (`P`) does the same
+from the browser's print dialog.
+
+## Templates
+
+One folder per template in `templates/`: `slide.py` (the slide), `scene.js` (its scene, if it has one) and sometimes
+`style.css`. See them all with `uv run src/dev.py templates`; the order is set in `templates/gallery.py`.
+
+| Slide kinds | |
+|---|---|
+| `3d` | A mesh the audience can turn: `view3D`, shape choice, detail slider, wireframe switch |
+| `slider` | A parameter drives the picture: a plotted curve that follows sliders, with computed readouts |
+| `signal` | Time on top, frequency below: a noisy signal, its spectrum and a low-pass cutoff |
+| `pointer` | Drag points and the model follows: a least-squares line through draggable points |
+| `zoom` | Click or drag on one view, the other enlarges the picked region |
+| `player` | An algorithm that unfolds frame by frame, with Play / Step / Reset and a scrub slider |
+| `code-step` | A code listing whose lit line drives the scene |
+| `pseudocode` | Algorithms as pseudocode boxes with real maths |
+
+| Layouts | |
+|---|---|
+| `text` | A heading and a few words (prefer a figure) |
+| `figure` | Words left, an inline SVG diagram right (`fig_wide=True` for more room) |
+| `twin` | `PANEL_TWIN`: the same thing under two settings, side by side |
+| `stack` | `PANEL_STACK`: two views that share an x axis |
+| `main-strip` | `PANEL_MAIN_STRIP`: a picture over a plot of its numbers |
+| `main-pair` | `PANEL_MAIN_PAIR`: a picture over two small plots |
+| `divider` | A section opener: big number, heading, a few bullets |
 
 ## Controls
 
@@ -70,7 +195,7 @@ auto-hide bar, dark theme) with its key and a check mark on the ones that are on
 The clock shows time since the first move (click it to restart), and **Back** / **Next** step through. Each slide after
 the first shows its page number bottom right.
 
-Along the top of every slide except title slides runs the **section navigation**: every section on the left, and
+Along the top of every slide except title slides runs the section navigation: every section on the left, and
 the subsections of the current section on the right (they change with the section). Each tab has a line above it:
 orange for where you are, dark for sections already covered, light for the rest. Click any tab to jump there.
 In the content files, each `divider(...)` or `section(...)` starts a section and each `subsection('Name')` a
@@ -91,42 +216,26 @@ On by default (`LOCK_ASPECT` and `ASPECT` in `src/deck.py`, 16:9). The deck is d
 and letterboxed, and text, images, plots and 3D views all scale with it, so a slide looks the same on a laptop, an
 external monitor or a projector. Unlocked, the slides fill the whole window and switch to a stacked layout on narrow screens.
 
-### Export to PDF
+## Project layout
 
-Choose **Export to PDF** in the ☰ menu (or press `P`), then choose **Save as PDF** in the print dialog. Or, without a browser window:
+| Path | What it is |
+|---|---|
+| `src/deck.py` | Talk title, speaker, logos, stage shape, navigation settings: edit first |
+| `src/content/*.py` | The slides, read in file-name order (the example talk until you replace it) |
+| `src/api.py` | Slide helpers and panel layouts; its docstring is the reference |
+| `src/build.py`, `bundle.py`, `dev.py`, `pdf.py`, `new.py` | Build, single-file packer, live-reload server, PDF, new slide from a template |
+| `js/core.js` | Scene library: views, plots, controls, player, theme colours, sample meshes |
+| `js/deck.js` | Navigation, keys, swipe, menu, theme, PDF export |
+| `js/blocks.js`, `css/blocks.css` | Scripts and styles of the `pseudo`, `keys` and `stack` helpers |
+| `js/extra/*.js`, `css/extra/*.css` | One scene / one stylesheet per slide, loaded automatically |
+| `css/tokens.css`, `css/slides.css` | Colours and fonts (dark values, light overrides), slide layout |
+| `templates/` | The templates and the gallery order |
+| `img/`, `audio/` | Media, each with a `NOTICE.md` for sources and licences |
+| `vendor/` | three.js r170 |
 
-    uv run src/pdf.py              # -> dist/talk.pdf (needs Google Chrome or Chromium)
+Do not edit `index.html`, `js/scenes.js`, `preview-*.html` or `dist/`: the build writes them.
 
-One 16:9 page per slide. The PDF is vector, not screenshots: text stays selectable and searchable, SVG diagrams
-stay sharp, and 2D plots are redrawn as SVG. 3D (WebGL) views are the one exception and are embedded as images.
-
-## Develop (live preview)
-
-    uv run src/dev.py             # http://localhost:8000, opens the browser
-
-Every save in `src/`, `css/`, `js/`, `img/` or `audio/` rebuilds the deck and reloads the page on the same slide.
-A build error shows as a red banner in the page. `uv run src/dev.py 40` previews `content/40_*.py` alone.
-
-## Build one file to present or share
-
-    uv run src/build.py --single  # -> dist/talk.html (name from SLUG in src/deck.py)
-
-One self-contained HTML file (CSS, images, three.js and all scenes inlined). Double-click to open; no server,
-works offline (web fonts fall back to system fonts without internet).
-
-Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) (`brew install uv` on macOS). No Python packages: only the standard library, so the first
-`uv run` just sets up Python 3.13 and a `.venv` for you.
-
-## Start a new talk
-
-1. Copy this folder (or use it as a GitHub template).
-2. Edit `src/deck.py`: title, speaker, affiliations, logos (put logo files in `img/`).
-3. Replace `src/content/*.py` (slide text) and `js/extra/*.js` (live scenes).
-4. Rebuild.
-
-`archive/` holds slides taken out of the deck but kept as templates (not built); each folder says how to restore it.
-
-See `CLAUDE.md` for the layout, the slide helpers and the content rules (few words per slide; use diagrams and scenes instead of text).
+Image: NASA portrait of Eileen Collins (public domain). Voice: LibriVox recording (public domain). See `img/NOTICE.md` and `audio/NOTICE.md`.
 
 ## License
 

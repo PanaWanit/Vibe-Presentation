@@ -1,0 +1,5 @@
+/* Template "pseudocode": the two boxes need more room than fig_wide gives, so the words take 30% and the figure 70%. */
+#tpl-pseudocode { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
+@media (max-width: 60rem) {
+  :root:not(.is-locked) #tpl-pseudocode { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,18 +1,21 @@
-# Presentation template
+# Vibe Presentation
 
-Interactive HTML slide deck, no build tools beyond Python 3, run through uv (`pyproject.toml`, `.python-version`). Three.js is vendored in `vendor/`, so live scenes work offline (only web fonts need a connection).
+A framework for interactive HTML slide decks (maths and computer science talks): templates for each slide kind and layout in `templates/`, and an example talk in `src/content/` built from them. No build tools beyond Python 3, run through uv (`pyproject.toml`, `.python-version`). Three.js is vendored in `vendor/`, so live scenes work offline (only web fonts need a connection).
 
 ## Run
 
 ```sh
 uv run src/dev.py              # dev server + live reload: http://localhost:8000
 uv run src/dev.py 40           # live preview of content/40_*.py alone
+uv run src/dev.py templates    # template gallery (templates/); "templates zoom" for one
+uv run src/new.py              # list templates; uv run src/new.py <template> <slide-id> [prefix] copies one into the deck
 uv run src/build.py            # one-off build of index.html and js/scenes.js
-uv run src/build.py --single   # also pack everything into dist/<SLUG>.html (one file, opens from file://)
+uv run src/build.py --single   # also pack everything into dist/<SLUG>.html (one file, opens from file://);
+                               # with a prefix or "templates [name]": dist/<SLUG>-<prefix>.html
 uv run src/pdf.py               # vector PDF, one page per slide -> dist/<SLUG>.pdf (headless Chrome)
 ```
 
-- `src/dev.py` watches `src/ css/ js/ img/ audio/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
+- `src/dev.py` watches `src/ css/ js/ img/ audio/ templates/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
 - `index.html` must be served over http (ES modules are blocked on `file://`); the `--single` file is the exception: `src/bundle.py` inlines CSS (resolving `@import`), images and audio referenced from HTML (`<img>`, `<audio>`, `<source>` src) as data URIs, and every JS module as a data: URL in the import map, rewriting relative imports to `@deck/<path>` names. Any new module reached by `import` is picked up automatically. Keep imports static strings so the bundler can see them.
 - Always run scripts with `uv run` (never bare `python3`). Standard library only; if a dependency is ever needed, add it with `uv add` so `pyproject.toml` and `uv.lock` stay the source of truth. Exception: one-off asset tools in `scripts/` (not run by the build) may declare their own inline `# /// script` dependencies, as `scripts/align_audio.py` does.
 
@@ -20,12 +23,15 @@ Deck keys: arrows / PageUp / PageDown / Space to move, swipe left/right on touch
 
 ## Layout
 
-- `src/deck.py`: talk title, speaker, affiliations, logos, corner mark. Edit first for a new talk.
-- `src/content/*.py`: slide text, read in file-name order (`00_intro`, `30_code`, `40_signal`, ..., `90_close`). Use the helpers in `src/api.py`; its docstring is the reference.
+- `src/deck.py`: talk title, speaker, affiliations, logos, corner mark, favicon, web-font links, stage and bar defaults. Edit first for a new talk.
+- `src/content/*.py`: slide text (the example talk until replaced), read in file-name order (`00_intro`, `30_code`, `40_signal`, ..., `90_close`). Use the helpers in `src/api.py`; its docstring is the reference.
 - `src/build.py`: generator. Do not hand-edit `index.html`, `js/scenes.js`, `preview-*.html` or `dist/`; they are overwritten.
-- `src/bundle.py`: single-file packer (run via `build.py --single`). `src/dev.py`: live-reload dev server.
-- `js/extra/*.js`: one file per live scene, `demo('<slide id>', ({ views, controls, readouts }) => {...})`. Imported automatically. Short patterns to copy: `js/extra/70_orbit.js` (3D), `js/extra/50_zoom.js` (2D canvas with pointer), `js/extra/30_code.js` (Step slider + Play all).
-- `js/core.js`: scene library (view3D, view2D, plot, slider, segmented, checkbox, button, stat, legend, theme colours, sample meshes).
+- `src/bundle.py`: single-file packer (run via `build.py --single`). `src/dev.py`: live-reload dev server. `src/new.py`: copies a template into the deck under a new id.
+- `js/extra/*.js`: one file per live scene, `demo('<slide id>', ({ views, controls, readouts }) => {...})`. Imported automatically.
+- `templates/<name>/`: one ready-to-copy slide per slide kind and layout: `slide.py` (docstring first line = summary shown by `new.py`; exactly one slide with id `tpl-<name>`), optional `scene.js` (imports via `'../../js/...'`, `demo('tpl-<name>', ...)`) and `style.css` (scoped to `#tpl-<name>`). `templates/gallery.py` sets the gallery order and must list every folder (the full gallery build checks it). Start a new slide with `uv run src/new.py <template> <id>` rather than from scratch; when adding a reusable pattern, add a template and list it in `gallery.py` and the README table.
+- `js/core.js`: scene library (view3D, view2D, plot, slider, segmented, checkbox, button, stat, legend, player, theme colours, sample meshes). `player(controls, { frames, onFrame })` is the standard Play / Step / Reset + scrub slider for anything that unfolds.
+- `js/blocks.js` + `css/blocks.css`: script and styles of the `pseudo()`, `keys()` and `stack()` helpers, loaded on every page. Shared building blocks go here, not in `js/extra` / `css/extra` (those belong to single slides).
+- `js/optim.js`: drawing helpers of the example talk's optimization part.
 - `js/deck.js`: navigation, steps, timer, theme switch.
 - `css/tokens.css`: every colour and font (dark values); `css/slides.css` top: light-theme overrides. `css/site.css` + `css/base.css`: layout and controls. Per-slide styles go in `css/extra/*.css` (linked automatically), never in the shared files.
 - `img/`: logos and images (`favicon.svg` is inlined into the page head by the build); `audio/`: sound clips. Scenes get media from an `<img>` / `<audio>` in their panel markup (read it from the DOM, never `fetch()` a project path), so the single-file build inlines it. Record source and licence of each asset in the folder's `NOTICE.md`; only public-domain / permissively licensed media.
@@ -47,6 +53,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, swipe left/right on touch
 - `title`, `divider` (section opener, sets the bottom-bar label), `section` (label only)
 - `text(..., fig=svg)`: few words left, figure right; `fig_wide=True` gives the figure more room
 - `code(src, hot=[...])` inside a `step(...)`: a listing with highlighted lines. For code on the left that drives the scene on the right, see `src/content/30_code.py` and `js/extra/30_code.js`: one slide, a `Step` slider and a `Play all` button in the panel; the scene lights the lines (`.code__line.is-hot`) and derives its whole state from the slider value.
+- Panel layouts (`panel=`): `PANEL_1` (one view), `PANEL_TWIN` / `PANEL_2` (side by side), `PANEL_STACK` (stacked), `PANEL_MAIN_STRIP` (large view over a short strip), `PANEL_MAIN_PAIR` (large view over two short ones), or `panel(...)` for others; views are numbered in reading order. New slides use these instead of hand-written panel markup (a few example-talk slides still hand-write theirs, for media and notes inside the panel).
 - `scene(...)`: live panel on the right, words on the left. **One step per slide**: the page number must match what the audience sees, so no key-press sub-steps. Something that unfolds goes in the panel (a Step slider + Play all); a genuinely different view is its own slide; never a preview step followed by the interactive one.
 
 ## Content rules (follow these when writing slides)

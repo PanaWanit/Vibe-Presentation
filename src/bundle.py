@@ -60,13 +60,14 @@ def css_text(path, seen=None):
 
 
 # ---------------------------------------------------------------- JS modules
-def main():
-    out = ROOT / 'dist' / f'{deck.SLUG}.html'
+def main(page_name='index.html', out=None):
+    """Pack page_name (index.html, or a preview-*.html page) into out (default dist/<deck.SLUG>.html)."""
+    out = out or ROOT / 'dist' / f'{deck.SLUG}.html'
     if '-o' in sys.argv:
         out = Path(sys.argv[sys.argv.index('-o') + 1]).resolve()
-    page_path = ROOT / 'index.html'
+    page_path = ROOT / page_name
     if not page_path.exists():
-        raise SystemExit('index.html not found: run uv run src/build.py first')
+        raise SystemExit(f'{page_name} not found: run uv run src/build.py first')
     page = page_path.read_text()
 
     # the page's import map: bare names (three, three/addons/) -> project files

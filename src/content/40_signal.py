@@ -7,7 +7,6 @@ divider('p3', '3', 'Signal processing', 'Hear it, see it, change it',
         where='Part 3: signal processing', nav='Signal')
 
 # two plots stacked (time on top, frequency or output below), then controls and readouts
-PANEL_STACK = '<div class="view"></div><div class="view"></div><div class="controls"></div><div class="readouts"></div>'
 
 subsection('Filter')
 

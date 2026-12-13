@@ -2,7 +2,7 @@
 // an isotropic world-to-screen frame, a banded heat map, contour lines and paths on a 2D canvas.
 // Pure exports only, no demo() here. Plain canvas calls only (rects, paths, arcs, text), so PDF export stays vector:
 // no ImageData, no gradients.
-import { css, rgb, heatRgb, button, slider } from './core.js';
+import { css, rgb, heatRgb } from './core.js';
 
 /* ---- test functions: f(x, y), its gradient [fx, fy] and Hessian [[fxx, fxy], [fxy, fyy]] ---- */
 // box: [[xmin, xmax], [ymin, ymax]] that frames the interesting part; min: known minimisers (for checks), if any.
@@ -147,35 +147,5 @@ export function dot(ctx, fr, x, y, { r = 6, color = css('--heat-4'), ring = true
   ctx.restore();
 }
 
-/**
- * A step player: Play / Pause, Step, Reset buttons and a scrub slider, all driving one frame index k in 0..frames.
- * The scene precomputes its whole sequence and draws frame k in onFrame(k), so scrubbing jumps instantly.
- * player(controls, { frames, onFrame, label: 'Iteration', fps: 12, step: true })
- *   .frames = n   change the length (e.g. after a drag recomputes the sequence); k is clamped and the slider rescaled
- *   .go(k)        jump to frame k (stops playback)     .k  current frame     .stop()
- */
-export function player(controls, { frames = 0, onFrame, label = 'Iteration', fps = 12, step = true }) {
-  let k = 0, n = frames, raf = 0, last = 0;
-  const show = (v) => { k = Math.max(0, Math.min(n, Math.round(v))); bar.value = k; onFrame(k); };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; play.textContent = 'Play'; };
-  const loop = (t) => {
-    if (t - last >= 1000 / fps) { last = t; show(k + 1); }
-    raf = k < n ? requestAnimationFrame(loop) : (stop(), 0);
-  };
-  const play = button(controls, { label: 'Play', primary: true, onClick: () => {
-    if (raf) return stop();
-    if (k >= n) show(0);
-    play.textContent = 'Pause'; last = 0; raf = requestAnimationFrame(loop);
-  } });
-  if (step) button(controls, { label: 'Step', onClick: () => { stop(); show(k + 1); } });
-  button(controls, { label: 'Reset', onClick: () => { stop(); show(0); } });
-  const bar = slider(controls, { label, min: 0, max: Math.max(1, n), step: 1, value: 0, format: (v) => `${Math.round(v)} / ${n}`,
-    onInput: (v) => { stop(); show(v); } });
-  return {
-    get k() { return k; },
-    get frames() { return n; },
-    set frames(m) { n = Math.max(0, m); bar.input.max = Math.max(1, n); show(Math.min(k, n)); },
-    go(v) { stop(); show(v); },
-    stop,
-  };
-}
+// the step player moved to js/core.js (every scene can use it); kept importable from here
+export { player } from './core.js';

@@ -1,5 +1,5 @@
 // LaTeX to MathML: the browser typesets the formulas as real text, no library and no images.
-// Pure exports only (this file may be evaluated more than once). Used by js/extra/63_diffusion.js, js/extra/30_pseudo.js and the optimization scenes.
+// Pure exports only (this file may be evaluated more than once). Used by js/blocks.js (pseudocode boxes) and scenes that typeset maths.
 const TEX_LETTER = { alpha: 'α', beta: 'β', varepsilon: 'ε', epsilon: 'ϵ', sigma: 'σ', pi: 'π', theta: 'θ', mu: 'μ', eta: 'η', ell: 'ℓ', lambda: 'λ', gamma: 'γ', kappa: 'κ', rho: 'ρ', tau: 'τ', delta: 'δ', partial: '∂' };
 const TEX_SIGN = { cdot: '⋅', times: '×', sim: '∼', approx: '≈', to: '→', le: '≤', ge: '≥', ne: '≠', neq: '≠', leftarrow: '←', gets: '←', in: '∈', dots: '…', '|': '‖', pm: '±', succeq: '⪰', top: '⊤', mid: '∣', geq: '≥', leq: '≤', cap: '∩', cup: '∪', subseteq: '⊆', forall: '∀', Rightarrow: '⇒', ldots: '…' };
 const TEX_FENCE = { lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉' };
@@ -69,7 +69,7 @@ export const prose = (text) => text.split('$').map((part, i) => (i % 2 ? tex(par
  * such as a new line after each row. An element with data-indent="n" starts its line with 2n spaces.
  *
  * Browsers paint a selection inside MathML unevenly (Firefox hides stretchy operators under a block, Chrome leaves them
- * unlit), so css/extra/00_tex.css makes the native paint transparent there and each formula the selection touches is
+ * unlit), so css/blocks.css makes the native paint transparent there and each formula the selection touches is
  * lit as one block instead (.is-picked). A click on a formula selects that formula.
  */
 export function copyAsTex(box, { drop = '', breaks = { div: '\n' } } = {}) {

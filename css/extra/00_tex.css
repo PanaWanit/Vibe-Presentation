@@ -1,9 +1,0 @@
-/* Formulas typeset by js/tex.js inside a box that copies as LaTeX (copyAsTex). Browsers paint a selection inside MathML
-   unevenly: Firefox covers stretchy operators (arrows, brackets, sums) with a system-coloured block that hides the glyph,
-   Chrome leaves them unlit. So operators opt out of selection, the native paint inside a formula is made transparent,
-   and js/tex.js lights each formula the selection touches as one block (.is-picked). Text around the formulas keeps
-   the normal highlight. */
-.tex-box math { border-radius: 0.15em; }
-.tex-box mo { user-select: none; -webkit-user-select: none; }
-.tex-box math::selection, .tex-box math *::selection { background: transparent; }
-.tex-box math.is-picked { background: color-mix(in oklab, var(--color-accent) 35%, transparent); }

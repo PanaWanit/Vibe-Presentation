@@ -19,7 +19,6 @@ scene('opt-race', '4.5', 'Momentum carries you down the valley',
       panel=PANEL_1, nav='Momentum')
 
 # map on top, a short strip of per-step bars below
-PANEL_MAP_BARS = '<div class="view"></div><div class="view view--short"></div><div class="controls"></div><div class="readouts"></div>'
 
 # heavy ball on a long sloped valley: push, carried velocity and their sum drawn tip to tail at the current step;
 # bars of the across and along parts per step; velocity / push along is measured against 1 / (1 - beta)
@@ -27,14 +26,14 @@ scene('opt-momentum', '4.6', 'Momentum keeps a running velocity',
       step('', ul('Each move: <b>old velocity</b> plus this push',
                   'Across, pushes flip and partly cancel',
                   'Along, they add up to 1/(1−β) times')),
-      panel=PANEL_MAP_BARS, nav='Velocity')
+      panel=PANEL_MAIN_STRIP, nav='Velocity')
 
 # Adam on a bowl with curvatures 1 and 100: m (mean gradient), sqrt(v) (RMS gradient) and the step m / sqrt(v) per axis
 scene('opt-adam', '4.7', 'Adam gives each axis its own step size',
       step('', ul('Keeps a mean of gradients: direction',
                   'And a mean of squares: scale per axis',
                   'Steep and flat axes take <b>equal steps</b>')),
-      panel=PANEL_MAP_BARS, nav='Adam')
+      panel=PANEL_MAIN_STRIP, nav='Adam')
 
 # backtracking line search on one page: the map shows the downhill line and where each trial lands, the slice shows f
 # along that line against the needed drop; the player walks try, reject, halve, accept, then the next point

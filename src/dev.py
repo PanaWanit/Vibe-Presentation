@@ -3,9 +3,10 @@
 
     uv run src/dev.py                 # build, serve http://localhost:8000, open the browser
     uv run src/dev.py 20              # work on content/20_*.py alone (serves preview-20.html)
+    uv run src/dev.py templates       # the template gallery (templates/); "templates zoom" for one template
     uv run src/dev.py --port 8080 --no-open
 
-Watches src/, css/, js/ and img/. Any change rebuilds the deck and reloads every open tab on the
+Watches src/, css/, js/, img/, audio/ and templates/. Any change rebuilds the deck and reloads every open tab on the
 same slide and step (the URL hash keeps the place). A build error shows as a banner in the page
 instead of reloading. Files are served with caching off, so VERSION never needs bumping here.
 Python standard library only.
@@ -23,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-WATCH = ['src', 'css', 'js', 'img', 'audio']
+WATCH = ['src', 'css', 'js', 'img', 'audio', 'templates']
 GENERATED = ('index.html', 'preview-', 'js/scenes')  # written by the build: never trigger a rebuild
 
 CLIENT = '''<script>
@@ -64,7 +65,7 @@ class State:
 
 def build(only):
     t = time.time()
-    r = subprocess.run([sys.executable, str(HERE / 'build.py')] + ([only] if only else []), cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(HERE / 'build.py')] + only, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         print(f'build failed:\n{r.stderr or r.stdout}', flush=True)
         return (r.stderr or r.stdout).strip()
@@ -150,7 +151,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('only', nargs='?', default='', help='content file prefix to preview alone, e.g. 20')
+    ap.add_argument('only', nargs='*', default=[], help='content file prefix to preview alone (e.g. 20), or templates [name ...]')
     ap.add_argument('--port', type=int, default=8000)
     ap.add_argument('--no-open', action='store_true', help='do not open the browser')
     args = ap.parse_args()
@@ -158,7 +159,7 @@ def main():
     state = State()
     state.error = build(args.only)
     Handler.state = state
-    Handler.page = f'preview-{args.only}.html' if args.only else 'index.html'
+    Handler.page = f'preview-{"-".join(args.only)}.html' if args.only else 'index.html'
     threading.Thread(target=watch, args=(state, args.only), daemon=True).start()
 
     # the page opens ~40 files at once on one connection each (HTTP/1.0); the default listen backlog of 5

@@ -1,0 +1,43 @@
+/* Building blocks behind the helpers in src/api.py, shared by every slide (linked by src/build.py after slides.css).
+   pseudo(): pseudocode boxes. keys(): clickable keycaps. stack(): figures stacked in the figure column.
+   Formulas from js/tex.js (.tex-box). Per-slide tweaks still go in css/extra/. */
+
+/* stack(): several figures one above the other in a text slide's figure column */
+.fig-stack { display: grid; gap: 1.1rem; width: 100%; justify-items: stretch; }
+
+/* pseudo(): "Algorithm n: name" box. Real text with MathML maths, so it can be selected and copied as LaTeX. */
+.pseudo { margin: 0; padding: 0 0 0.5rem; border-block: 0.12rem solid var(--color-ink); background: var(--color-paper);
+  color: var(--color-ink); font-family: var(--font-body); font-size: 1.25rem; line-height: 1.5;
+  cursor: text; user-select: text; -webkit-user-select: text; }
+.pseudo figcaption { padding: 0.3rem 0.5rem; margin-bottom: 0.4rem; border-bottom: var(--rule-hair) solid var(--color-ink); }
+.pseudo__line { padding-left: calc(3rem + var(--indent, 0) * 1.6rem); padding-right: 0.5rem; position: relative; }
+.pseudo__line--io { padding-left: 0.5rem; color: var(--color-ink-2); }
+.pseudo__no { position: absolute; left: 0; width: 2.2rem; text-align: right; color: var(--color-muted); font-size: 0.85em;
+  user-select: none; -webkit-user-select: none; }
+.pseudo__no::after { content: ':'; }
+.pseudo math { font-family: 'Latin Modern Math', 'STIX Two Math', 'Cambria Math', math; font-size: 1.06em; }
+.pseudo span.tex { font-family: var(--font-outlier); font-size: 0.85em; }
+
+/* keys(): a grid of keycaps and what each one does; each keycap is a button that sends its key (js/blocks.js) */
+.keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.9rem 1.5rem; align-items: center; width: 100%; margin: 0; font-size: 1.25rem; }
+.keys dt { display: flex; gap: 0.4rem; justify-content: flex-end; }
+.keys dd { margin: 0; color: var(--color-ink-2); }
+.keys dd b { color: var(--color-ink); font-weight: 500; }
+.keys kbd { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.6rem; padding: 0 0.7rem; font-family: var(--font-outlier); font-size: 1.05rem; color: var(--color-ink); background: var(--color-paper-2); border: 0.06rem solid var(--color-rule); border-bottom-width: 0.22rem; border-radius: 0.6rem; }
+.keys button { all: unset; cursor: pointer; border-radius: 0.6rem; }
+.keys button kbd { transition: transform var(--dur-micro) var(--ease-out), background var(--dur-micro), border-color var(--dur-micro); }
+.keys button:hover kbd { border-color: var(--color-accent); background: var(--color-paper-3); transform: translateY(-0.1rem); }
+.keys button:active kbd { transform: translateY(0.12rem); border-bottom-width: 0.06rem; }
+.keys button:focus-visible { outline: 0.15rem solid var(--color-focus); outline-offset: 0.15rem; }
+.keys .is-main button:hover kbd { background: var(--color-accent); filter: brightness(1.1); }
+.keys .is-main kbd { background: var(--color-accent); color: var(--color-accent-ink); border-color: transparent; }
+
+/* Formulas typeset by js/tex.js inside a box that copies as LaTeX (copyAsTex). Browsers paint a selection inside MathML
+   unevenly: Firefox covers stretchy operators (arrows, brackets, sums) with a system-coloured block that hides the glyph,
+   Chrome leaves them unlit. So operators opt out of selection, the native paint inside a formula is made transparent,
+   and js/tex.js lights each formula the selection touches as one block (.is-picked). Text around the formulas keeps
+   the normal highlight. */
+.tex-box math { border-radius: 0.15em; }
+.tex-box mo { user-select: none; -webkit-user-select: none; }
+.tex-box math::selection, .tex-box math *::selection { background: transparent; }
+.tex-box math.is-picked { background: color-mix(in oklab, var(--color-accent) 35%, transparent); }

@@ -38,7 +38,7 @@ return $\theta$
 text('code-pseudo', 'Pseudocode: the steps, before any language',
      ul('Plain words, <b>real maths</b>',
         'Drag to select; a copy gives the LaTeX'),
-     num='1.1', fig=f'<div class="pseudo-pair">{BINARY}{DESCENT}</div>', fig_wide=True)
+     num='1.1', fig=stack(BINARY, DESCENT), fig_wide=True)
 
 subsection('Loop')
 

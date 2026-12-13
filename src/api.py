@@ -10,18 +10,20 @@ subsection(label)                                  start a subsection: a tab on 
                                                    (without any, each slide is its own tab, named by nav= or its title)
 section(label)                                     start a section without a divider slide: bottom-bar label and
                                                    a top-navigation entry for the slides that follow
-text(id, heading, body_html, num='', fig=None, fig_wide=False)
+text(id, heading, body_html, num='', fig=None, fig_wide=False, nav=None)
                                                    words only; fig is optional HTML/SVG shown beside
                                                    the words; fig_wide gives the figure more room
-scene(id, num, heading, step_or_bullets, panel=None, use=None, extra=None)
+scene(id, num, heading, step_or_bullets, panel=None, use=None, extra=None, nav=None)
                                                    a live scene; id must match demo('<id>', ...) in js/extra
 step(head, body_html, show=None, controls=None, readouts=None, set=None, press=None, wide=False)
 hold(name) / hold()                                slides after hold('x') are kept aside as group x; hold() ends it
 place(name)                                        puts group x here, in the running order
 
-Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), c_code(src), by_theme(dark, light),
-code(src, hot=[line numbers], lang='js') for a listing with highlighted lines.
-pseudo(n, name, src) for a pseudocode box with $..$ LaTeX maths (typeset as MathML, selectable; subset in js/tex.js).
+Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), by_theme(dark, light),
+code(src, hot=[line numbers], lang='js' or 'c') for a listing with highlighted lines,
+pseudo(n, name, src) for a pseudocode box with $..$ LaTeX maths (typeset as MathML, selectable; subset in js/tex.js),
+keys(*(keys, what, main)) for clickable keycaps, stack(*figs) for figures one above the other in a text slide.
+Their styles are in css/blocks.css and their scripts in js/blocks.js, both loaded on every page.
 
 A scene slide is one page: words on the left, its panel on the right, ONE step, no key-press sub-steps
 (the page number must match what the audience sees; build fails on a second step). Anything that
@@ -34,9 +36,15 @@ unfolds plays inside the panel (Play / Step / a scrub slider). The single step m
   press     list of button labels to click when the slide is entered
   wide      True hides the panel so the words take the whole slide
 
-panel is the inner markup of the scene panel. PANEL_1 and PANEL_2 below cover most scenes; the
-scene code itself lives in js/extra/<name>.js (every file there is imported automatically, and
-every css/extra/*.css is linked).
+panel is the inner markup of the scene panel: views (in order: views[0], views[1], ... in the scene code), then
+controls, then readout tiles. The named layouts below cover most scenes (each has a template in templates/):
+  PANEL_1           one view                                    [ A ]
+  PANEL_TWIN        two views side by side, to compare          [ A | B ]       (PANEL_2 is the same)
+  PANEL_STACK       two views, one above the other              [ A / B ]
+  PANEL_MAIN_STRIP  a large view over a short strip             [ A / b ]       (a map over a plot of its numbers)
+  PANEL_MAIN_PAIR   a large view over two short ones side by side [ A / b | c ]
+panel(...) builds any other arrangement. The scene code itself lives in js/extra/<name>.js (every file there is
+imported automatically, and every css/extra/*.css is linked).
 """
 import html as _html
 import json
@@ -48,9 +56,33 @@ S = []
 HELD = {}       # group name -> slides kept aside until a later content file places them
 _into = [S]
 
-# common panel layouts: one view, or two views side by side; controls and readout tiles below
-PANEL_1 = '<div class="view"></div><div class="controls"></div><div class="readouts"></div>'
-PANEL_2 = '<div class="views"><div class="view"></div><div class="view"></div></div><div class="controls"></div><div class="readouts"></div>'
+
+
+def panel(*rows, controls=True, readouts=True):
+    """Scene panel markup. Each row is a view kind, or a tuple/list of kinds placed side by side.
+    Kinds: 'view' (takes the free height), 'short' (a low strip, 16:6), 'tall' (4:3), 'square'.
+    panel('view') is PANEL_1; panel(('view', 'view')) is PANEL_TWIN; panel('view', 'short') is PANEL_MAIN_STRIP.
+    Views are numbered in reading order (left to right, top to bottom): views[0], views[1], ... in the scene code."""
+    def one(kind):
+        if kind not in ('view', 'short', 'tall', 'square'):
+            raise ValueError(f'unknown view kind {kind!r}: use view, short, tall or square')
+        return '<div class="view"></div>' if kind == 'view' else f'<div class="view view--{kind}"></div>'
+    out = []
+    for row in rows:
+        if isinstance(row, (tuple, list)):
+            inner = ''.join(one(k) for k in row)
+            # side-by-side full views share the free height; a row of short strips stays short
+            out.append(f'<div class="pair">{inner}</div>' if all(k == 'short' for k in row) else f'<div class="views">{inner}</div>')
+        else:
+            out.append(one(row))
+    return ''.join(out) + ('<div class="controls"></div>' if controls else '') + ('<div class="readouts"></div>' if readouts else '')
+
+
+PANEL_1 = panel('view')
+PANEL_TWIN = PANEL_2 = panel(('view', 'view'))
+PANEL_STACK = panel('view', 'view')
+PANEL_MAIN_STRIP = panel('view', 'short')
+PANEL_MAIN_PAIR = panel('view', ('short', 'short'))
 
 
 def hold(name=None):
@@ -62,23 +94,15 @@ def place(name):
     S.extend(HELD.pop(name))
 
 
-def c_code(src):
-    """A highlighted C fragment for a step: comments, keywords, numbers and called functions get a class."""
-    out = []
-    for m in _re.finditer(r'(?P<com>//[^\n]*)|(?P<kw>\b(?:int|float|void|return|for|if|else|const)\b)|(?P<fn>\b[A-Za-z_]\w*(?=\())|(?P<num>\b\d+\b)|(?P<other>[\s\S])', src):
-        kind, text_ = m.lastgroup, _html.escape(m.group(0))
-        out.append(text_ if kind == 'other' else f'<span class="c-{kind}">{text_}</span>')
-    return '<pre class="step__code step__code--c">' + ''.join(out) + '</pre>'
-
-
-_JS_KW = 'const|let|var|new|function|return|for|if|else|import|from|export|true|false|null'
+_KW = {'js': 'const|let|var|new|function|return|for|if|else|import|from|export|true|false|null',
+       'c': 'int|float|void|return|for|if|else|const'}
 
 
 def code(src, hot=(), lang='js'):
     """A numbered listing with some lines lit: hot is the 1-based line numbers to highlight, the rest are dimmed.
     For code that drives a scene, see src/content/30_code.py: one step, and the scene relights the lines from a Step slider.
     lang: 'js' or 'c' (keyword set only)."""
-    kw = _JS_KW if lang == 'js' else 'int|float|void|return|for|if|else|const'
+    kw = _KW[lang]
     pat = _re.compile(rf"""(?P<com>//.*)|(?P<str>'[^']*'|"[^"]*")|(?P<kw>\b(?:{kw})\b)|(?P<fn>\b[A-Za-z_]\w*(?=\())|(?P<num>\b\d+\b)|(?P<other>[\s\S])""")
     rows = []
     for n, line in enumerate(src.split('\n'), 1):
@@ -93,7 +117,7 @@ _PSEUDO_KW = 'for each|for|while|do|if|then|else|repeat|until|return|to|and|or|n
 def pseudo(n, name, src):
     """A pseudocode box, "Algorithm n: name". src: one step per line, two spaces of indent per level; lines that start
     with "Input:" or "Output:" are the unnumbered header. $..$ is LaTeX maths and $$..$$ the same in display style;
-    js/extra/30_pseudo.js typesets it as MathML (the subset is listed in js/tex.js), so it stays selectable text.
+    js/blocks.js typesets it as MathML (the subset is listed in js/tex.js), so it stays selectable text.
     Keywords in the numbered steps are set bold."""
     def words(t):
         return _re.sub(rf'\b({_PSEUDO_KW})\b', r'<b>\1</b>', _html.escape(t))
@@ -120,6 +144,26 @@ def pseudo(n, name, src):
         depth = (len(raw) - len(t)) // 2
         rows.append(f'<div class="pseudo__line" data-indent="{depth}" style="--indent: {depth}"><span class="pseudo__no">{no}</span>{line(t)}</div>')
     return f'<figure class="pseudo"><figcaption><b>Algorithm {n}</b> {_html.escape(name)}</figcaption>{"".join(rows)}</figure>'
+
+
+_KEY_NAMES = {'→': 'ArrowRight', '←': 'ArrowLeft', '↑': 'ArrowUp', '↓': 'ArrowDown', 'Space': ' ', 'Esc': 'Escape'}
+
+
+def keys(*rows):
+    """Keycaps and what they do, as a figure. rows: (labels, what, main), e.g. (['→', 'Space'], '<b>Next</b>', True);
+    main=True paints the keys in the accent colour. Each keycap is a button that sends its key to the deck
+    (js/blocks.js), so a click does exactly what the key does."""
+    plain = lambda t: _re.sub(r'<[^>]+>', '', t)  # noqa: E731
+    body = ''.join(
+        f'<dt{" class=is-main" if main else ""}>'
+        + ''.join(f'<button type="button" data-key="{_KEY_NAMES.get(k, k)}" aria-label="{plain(what)}"><kbd>{k}</kbd></button>' for k in ks)
+        + f'</dt><dd>{what}</dd>' for ks, what, main in rows)
+    return f'<dl class="keys" aria-label="Keyboard shortcuts">{body}</dl>'
+
+
+def stack(*figs):
+    """Several figures (SVG, pseudo() boxes, images) one above the other in a text slide's figure column."""
+    return '<div class="fig-stack">' + ''.join(figs) + '</div>'
 
 
 def by_theme(dark, light):

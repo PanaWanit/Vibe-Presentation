@@ -133,6 +133,7 @@ export const psnr = (mseValue, peak = 1) => (mseValue <= 0 ? Infinity : 10 * Mat
 /* ------------------------------------------------------------------ */
 export function fmt(value, digits = 2) {
   if (!isFinite(value)) return value > 0 ? '∞' : '–';
+  if (Math.abs(value) < 0.5 * 10 ** -digits) value = 0;   // no "-0.00" for a tiny negative
   return Number(value).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits });
 }
 export function fmtBytes(bytes) {
@@ -214,6 +215,42 @@ export function checkbox(parent, { label, checked = false, onChange }) {
   parent.append(wrap);
   return input;
 }
+/**
+ * A step player: Play / Pause, Step, Reset buttons and a scrub slider, all driving one frame index k in 0..frames.
+ * The scene precomputes its whole sequence and draws frame k in onFrame(k), so scrubbing jumps instantly.
+ * player(controls, { frames, onFrame, label: 'Iteration', fps: 12, step: true })
+ *   .frames = n   change the length (e.g. after a drag recomputes the sequence); k is clamped and the slider rescaled
+ *   .go(k)        jump to frame k (stops playback)     .k  current frame     .stop()
+ * Playback stops by itself when the slide is left. With step: true there is a "Step" button, so do not also label
+ * the scrub slider "Step" (step(controls=[...]) and press=[...] match controls by label).
+ */
+export function player(controls, { frames = 0, onFrame, label = 'Iteration', fps = 12, step = true }) {
+  let k = 0, n = frames, raf = 0, last = 0;
+  const show = (v) => { k = Math.max(0, Math.min(n, Math.round(v))); bar.value = k; onFrame(k); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; play.textContent = 'Play'; };
+  const loop = (t) => {
+    if (!controls.offsetParent) return stop();   // slide left (or hidden): stop instead of running on unseen
+    if (t - last >= 1000 / fps) { last = t; show(k + 1); }
+    raf = k < n ? requestAnimationFrame(loop) : (stop(), 0);
+  };
+  const play = button(controls, { label: 'Play', primary: true, onClick: () => {
+    if (raf) return stop();
+    if (k >= n) show(0);
+    play.textContent = 'Pause'; last = 0; raf = requestAnimationFrame(loop);
+  } });
+  if (step) button(controls, { label: 'Step', onClick: () => { stop(); show(k + 1); } });
+  button(controls, { label: 'Reset', onClick: () => { stop(); show(0); } });
+  const bar = slider(controls, { label, min: 0, max: Math.max(1, n), step: 1, value: 0, format: (v) => `${Math.round(v)} / ${n}`,
+    onInput: (v) => { stop(); show(v); } });
+  return {
+    get k() { return k; },
+    get frames() { return n; },
+    set frames(m) { n = Math.max(0, m); bar.input.max = Math.max(1, n); show(Math.min(k, n)); },
+    go(v) { stop(); show(v); },
+    stop,
+  };
+}
+
 /** Readout tile. Returns {set(text, unit)}. hot=true tints the figure to mark the key number. */
 export function stat(parent, { label, hot = false }) {
   const value = el('div', { class: 'stat__value', text: '–' });
@@ -479,20 +516,21 @@ export function view2D(mount, draw, { label } = {}) {
       const handle = (type) => (e) => {
         const r = canvas.getBoundingClientRect();
         if (type === 'down') { down = true; canvas.setPointerCapture(e.pointerId); }
-        if (type === 'up') down = false;
+        if (type === 'up' || type === 'cancel') down = false;
         fn({ x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k, type, down, event: e });
       };
       canvas.addEventListener('pointerdown', handle('down'));
       canvas.addEventListener('pointermove', handle('move'));
       canvas.addEventListener('pointerup', handle('up'));
       canvas.addEventListener('pointerleave', handle('leave'));
+      canvas.addEventListener('pointercancel', handle('cancel'));   // a touch the browser took over: the drag ends
     },
   };
 }
 
 /**
  * Plot helper for a 2D canvas context. Call inside a view2D draw function.
- * const p = plot(ctx, w, h, {x:[0,10], y:[0,1], xLabel, yLabel, xTicks:5, yTicks:4, logX:false});
+ * const p = plot(ctx, w, h, {x:[0,10], y:[0,1], xLabel, yLabel, xTicks:5, yTicks:4});
  * p.line(points, {color, width, dash}); p.dots(points, {color, r}); p.area(points, {color}); p.bars(...)
  * p.sx(x), p.sy(y) map data to pixels; p.ix(px), p.iy(py) map back. points are [[x,y],...].
  */
@@ -835,12 +873,12 @@ export function clearGroup(group) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Demo registration and page chrome                                    */
+/* Demo registration                                                    */
 /* ------------------------------------------------------------------ */
 /**
- * Mount a demo when its section first scrolls near the viewport.
- * demo('entropy', ({root, view, views, controls, readouts, panel}) => { ... })
- * - root: the <section id="entropy">
+ * Register the scene of a slide; it is set up once, when the deck first shows that slide (or it nears the viewport).
+ * demo('my-slide', ({root, view, views, controls, readouts, panel}) => { ... })
+ * - root: the <section id="my-slide">
  * - view: first .view element; views: all .view elements (array)
  * - controls: .controls element; readouts: .readouts element; panel: .demo__panel
  */
@@ -871,25 +909,3 @@ export function demo(id, setup) {
   // the slide deck asks directly when it shows a slide, so a scene never waits on the observer alone
   root.addEventListener('deck:show', mount);
 }
-
-function initChrome() {
-  // current page in the top bar
-  const here = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav__links a').forEach((a) => { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); });
-  // in-page index from demo headings
-  const toc = document.querySelector('.toc');
-  if (toc) {
-    document.querySelectorAll('main section[id]').forEach((s) => {
-      const h = s.querySelector('h2');
-      if (h) toc.append(el('li', {}, [el('a', { href: `#${s.id}`, text: s.dataset.short || h.textContent })]));
-    });
-  }
-  // reading checklists persist in this browser
-  document.querySelectorAll('input[data-reading]').forEach((box) => {
-    const key = `reading:${box.dataset.reading}`;
-    try { box.checked = localStorage.getItem(key) === '1'; } catch { /* storage may be blocked */ }
-    box.addEventListener('change', () => { try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch { /* ignore */ } });
-  });
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initChrome);
-else initChrome();
