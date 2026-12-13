@@ -8,7 +8,7 @@
 //   opt-barrier   damped Newton on f - mu log(-g) for a sweep of mu (central path, warm started), and the
 //                 quadratic penalty f + rho max(0, g)^2 for rho = 1 / mu (path from outside)
 import { demo, view2D, slider, button, checkbox, stat, css, fmt } from '../core.js';
-import { FUNCS, frame, grid, levels, heat, contours, path, arrow, dot } from '../optim.js';
+import { FUNCS, frame, grid, levels, heat, contours, path, arrow, dot, player } from '../optim.js';
 
 const BOWL = FUNCS.bowl(3);
 const H = BOWL.hess();
@@ -238,9 +238,9 @@ demo('opt-kkt', ({ views, controls, readouts }) => {
 });
 
 /* ---- 4.12 Barrier: central path from inside, penalty path from outside ---- */
-demo('opt-barrier', ({ root, views, controls, readouts }) => {
+demo('opt-barrier', ({ views, controls, readouts }) => {
   const O = [-0.4, -0.3], R = 1.5, G = disc(O, R), C = [1.9, 1.4], F = objective(C);
-  const LMAX = 1, LMIN = -5, STEP = 0.02;
+  const LMAX = 1, LMIN = -5, STEP = 0.05;   // frame k of the player is log10(mu) = LMAX - k STEP
   const xStar = circleMin(F, O, R), fStar = F.f(...xStar);
 
   // damped Newton on f - mu log(-g); every trial point must stay strictly inside (g < 0)
@@ -279,8 +279,8 @@ demo('opt-barrier', ({ root, views, controls, readouts }) => {
     }
     return p;
   }
-  // both paths on the slider grid of log10(mu), warm started from the previous point; the penalty weight is
-  // rho = K / mu, so one slider drives both (K = 0.01 lets the penalty path start near the free minimum)
+  // both paths on the player's grid of log10(mu), warm started from the previous point; the penalty weight is
+  // rho = K / mu, so one frame index drives both (K = 0.01 lets the penalty path start near the free minimum)
   const K = 0.01;
   const steps = Math.round((LMAX - LMIN) / STEP);
   const central = [], penalty = [];
@@ -291,16 +291,17 @@ demo('opt-barrier', ({ root, views, controls, readouts }) => {
     pp = penaltyMin(K * 10 ** -e, pp); penalty.push(pp);
   }
 
-  const S = { e: 0, fr: null, showPen: true };
+  const S = { k: 0, fr: null, showPen: true };
   const sMu = stat(readouts, { label: 'μ' });
   const sD = stat(readouts, { label: 'Distance to optimum', hot: true });
   const sG = stat(readouts, { label: 'g at barrier min (< 0)' });
   const sGap = stat(readouts, { label: 'f gap (≤ μ)' });
-  const idx = () => Math.max(0, Math.min(steps, Math.round((LMAX - S.e) / STEP)));
 
-  function update() {
-    const i = idx(), mu = 10 ** S.e, p = barrierMin(mu, central[i]);
-    S.p = p; S.q = penaltyMin(K / mu, penalty[i]);
+  // frame k: everything comes from the precomputed paths, so Play, Step and the scrub slider show the same state
+  function show(k) {
+    S.k = k;
+    const mu = 10 ** (LMAX - k * STEP), p = central[k];
+    S.p = p; S.q = penalty[k];
     sMu.set(num(mu));
     sD.set(num(Math.hypot(p[0] - xStar[0], p[1] - xStar[1])));
     sG.set(num(G.g(...p)));
@@ -312,7 +313,7 @@ demo('opt-barrier', ({ root, views, controls, readouts }) => {
     S.fr = fr;
     drawCircle(ctx, fr, O, R, { fill: 0.08 });
     freeMin(ctx, fr, C);
-    const i = idx();
+    const i = S.k;
     path(ctx, fr, central, { color: css('--color-ink', 0.3), width: 2 });
     path(ctx, fr, central.slice(0, i + 1), { color: css('--color-accent'), width: 3.5 });
     if (S.showPen) {
@@ -330,26 +331,12 @@ demo('opt-barrier', ({ root, views, controls, readouts }) => {
     keys(ctx, w, ks);
   }, { label: 'Barrier minimiser for the current μ' });
 
-  const mu = slider(controls, { label: 'Barrier μ', min: LMIN, max: LMAX, step: STEP, value: S.e, format: (e) => num(10 ** e), onInput: (e) => { run.stop(); S.e = e; update(); } });
-  const play = button(controls, { label: 'Play', primary: true, onClick: () => {
-    if (run.on) { run.stop(); return; }
-    if (S.e <= LMIN + 1e-9) { S.e = LMAX; mu.value = S.e; update(); }
-    run.start();
-  } });
+  // Play shrinks mu by 1.5 decades a second (30 frames of 0.05 decade); the slider scrubs to any mu
+  const pl = player(controls, { frames: steps, onFrame: show, label: 'Shrink μ', fps: 30 });
+  // stop Play when the presenter leaves the slide mid-animation
+  const slide = document.getElementById('opt-barrier');
+  if (slide) new MutationObserver(() => { if (!slide.classList.contains('is-current')) pl.stop(); })
+    .observe(slide, { attributes: true, attributeFilter: ['class'] });
   checkbox(controls, { label: 'Penalty path', checked: S.showPen, onChange: (v) => { S.showPen = v; view.redraw(); } });
-  // Play: mu shrinks by 1.5 decades a second; stops at the smallest value or when the slide is left
-  const run = (() => {
-    let id = 0, last = 0, clock = 0;
-    const stop = () => { cancelAnimationFrame(id); id = 0; play.textContent = 'Play'; };
-    const loop = (now) => {
-      id = 0;
-      if (!root.classList.contains('is-current')) { stop(); return; }
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      clock = Math.max(LMIN, clock - 1.5 * dt); mu.value = clock; S.e = mu.value; update();   // tile and slider show the same (snapped) mu
-      if (clock <= LMIN) { stop(); return; }
-      id = requestAnimationFrame(loop);
-    };
-    return { stop, start() { play.textContent = 'Stop'; clock = S.e; last = performance.now(); id = requestAnimationFrame(loop); }, get on() { return id !== 0; } };
-  })();
-  update();
+  show(0);
 });

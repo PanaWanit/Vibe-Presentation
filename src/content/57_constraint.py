@@ -20,6 +20,5 @@ scene('opt-kkt', '4.11', 'A constraint pushes only when it touches',
 scene('opt-barrier', '4.12', 'A barrier walks in from the inside',
       step('', ul('Wall off the edge: add minus μ log(−g)',
                   'Shrink μ: the <b>central path</b> reaches the optimum',
-                  'A penalty gets there from outside'),
-           set={'Barrier μ': 0}),
+                  'A penalty gets there from outside')),
       panel=PANEL_1)

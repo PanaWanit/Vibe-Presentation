@@ -1,48 +1,16 @@
 // Scenes "opt-hull" and "opt-lp": convex hull by Andrew's monotone chain, and a two-variable linear program solved by
 // a simplex walk along the vertices of its feasible polygon. Both animations are index-driven: the whole trace is computed
-// up front, Play / Step / Reset only move an index through it, and any drag recomputes the trace.
+// up front, the shared player() (Play / Step / Reset and a scrub slider) only moves an index through it, and any drag
+// recomputes the trace and jumps to its end.
 // All geometry runs in world coordinates (y up), so the sign of a cross product means the same turn it shows on screen.
-import { demo, view2D, button, stat, css, fmt, fmtInt, mulberry32 } from '../core.js';
-import { frame, path, arrow, dot } from '../optim.js';
+import { demo, view2D, stat, css, fmt, fmtInt, mulberry32 } from '../core.js';
+import { frame, path, arrow, dot, player } from '../optim.js';
 
-// Play loop (as in 40_conv.js): frame(dt) returns false to end; it also ends when the slide is no longer the current one
-function player(root, btn, label, frameFn) {
-  let id = 0, last = 0;
-  const stop = () => { cancelAnimationFrame(id); id = 0; btn.textContent = label; };
-  const loop = (now) => {
-    id = 0;
-    if (!root.classList.contains('is-current')) { stop(); return; }
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (frameFn(dt) === false) { stop(); return; }
-    id = requestAnimationFrame(loop);
-  };
-  return { stop, start() { btn.textContent = 'Pause'; last = performance.now(); id = requestAnimationFrame(loop); }, get on() { return id !== 0; } };
-}
-
-// Play / Step / Reset over frames 0..count()-1; show(k) paints frame k
 // paper-coloured plate behind a left-aligned, alphabetic-baseline label so lines under it do not cross the text
 function plate(ctx, text, x, y) {
   const m = ctx.measureText(text), up = m.actualBoundingBoxAscent || 10, down = m.actualBoundingBoxDescent || 3;
   ctx.save(); ctx.fillStyle = css('--color-paper', 0.85);
   ctx.fillRect(x - 5, y - up - 5, m.width + 10, up + down + 8); ctx.restore();
-}
-function stepper(root, controls, count, show, pace) {
-  let k = 0, acc = 0;
-  const go = (n) => { k = Math.max(0, Math.min(count() - 1, n)); show(k); };
-  const play = button(controls, { label: 'Play', primary: true, onClick: () => {
-    if (run.on) { run.stop(); return; }
-    if (k >= count() - 1) go(0);
-    acc = 0; run.start();
-  } });
-  button(controls, { label: 'Step', onClick: () => { run.stop(); go(k + 1); } });
-  button(controls, { label: 'Reset', onClick: () => { run.stop(); go(0); } });
-  const run = player(root, play, 'Play', (dt) => {
-    acc += dt;
-    if (acc < pace) return true;
-    acc -= pace; go(k + 1);
-    return k < count() - 1;
-  });
-  return { go, stop: () => run.stop(), get k() { return k; } };
 }
 
 // cross product of (a - o) and (b - o): > 0 is a left (counter-clockwise) turn, < 0 a right turn
@@ -94,10 +62,10 @@ function seedPoints(n = 20, seed = 7) {
   return out;
 }
 
-demo('opt-hull', ({ root, views, controls, readouts }) => {
+demo('opt-hull', ({ views, controls, readouts }) => {
   const BOX = [[-1.7, 1.7], [-1.12, 1.12]], MAXP = 40;
   let pts = seedPoints(), T = hullTrace(pts);
-  let S = null;   // the stepper, made once the view exists
+  let S = null;   // the player, made once the view exists
   const sHull = stat(readouts, { label: 'Hull vertices', hot: true });
   const sTest = stat(readouts, { label: 'Points tested' });
   const sPop = stat(readouts, { label: 'Pops' });
@@ -155,8 +123,8 @@ demo('opt-hull', ({ root, views, controls, readouts }) => {
     sCheck.set(done ? (allInside(pts, T.hull) ? 'yes' : 'NO') : '–');
     view.redraw();
   }
-  S = stepper(root, controls, () => T.frames.length, show, 0.1);
-  const recompute = () => { S.stop(); T = hullTrace(pts); S.go(T.frames.length - 1); };
+  S = player(controls, { frames: T.frames.length - 1, onFrame: show, label: 'Frame', fps: 10 });
+  const recompute = () => { S.stop(); T = hullTrace(pts); S.frames = T.frames.length - 1; S.go(S.frames); };
 
   let grabbed = -1;
   view.onPointer(({ x, y, type, down }) => {
@@ -175,7 +143,7 @@ demo('opt-hull', ({ root, views, controls, readouts }) => {
   });
   view.canvas.style.touchAction = 'none';
   view.canvas.style.cursor = 'crosshair';
-  S.go(T.frames.length - 1);   // open on the finished hull; Play replays the sweep
+  S.go(S.frames);   // open on the finished hull; Play replays the sweep
 });
 
 /* ---- linear program: maximise c·x over a polygon cut out by half-planes a·x <= b ---- */
@@ -222,13 +190,13 @@ function bruteMax(c) {
   return best;
 }
 
-demo('opt-lp', ({ root, views, controls, readouts }) => {
+demo('opt-lp', ({ views, controls, readouts }) => {
   const BOX = [[-0.7, 4.5], [-0.7, 4.5]], LAY = { top: 30, pad: 16 };
   const poly = feasible();
   const start = poly.reduce((bi, p, i) => (Math.hypot(...p) < Math.hypot(...poly[bi]) ? i : bi), 0);   // the origin
   const cen = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
   let ang = (30 * Math.PI) / 180, c, walk;
-  let S = null;   // the stepper, made once the view exists
+  let S = null;   // the player, made once the view exists
   const solve = () => { c = [Math.cos(ang), Math.sin(ang)]; walk = simplexWalk(poly, c, start); };
   solve();
   const val = (p) => c[0] * p[0] + c[1] * p[1];
@@ -291,16 +259,16 @@ demo('opt-lp', ({ root, views, controls, readouts }) => {
     sCheck.set(done ? (Math.abs(bruteMax(c) - val(p)) < 1e-9 ? 'yes' : 'NO') : '–', done ? ` (${fmt(bruteMax(c), 3)})` : '');
     view.redraw();
   }
-  S = stepper(root, controls, () => walk.length, show, 0.7);
+  S = player(controls, { frames: walk.length - 1, onFrame: show, label: 'Pivot', fps: 1 / 0.7 });
 
   view.onPointer(({ x, y, type, down }) => {
     if (!(type === 'down' || (type === 'move' && down))) return;
     const { width, height } = view.size(), fr = frame(width, height, BOX, LAY);
     const dx = fr.ix(x) - cen[0], dy = fr.iy(y) - cen[1];
     if (Math.hypot(dx, dy) < 0.15) return;
-    ang = Math.atan2(dy, dx); S.stop(); solve(); S.go(walk.length - 1);
+    ang = Math.atan2(dy, dx); S.stop(); solve(); S.frames = walk.length - 1; S.go(S.frames);
   });
   view.canvas.style.touchAction = 'none';
   view.canvas.style.cursor = 'grab';
-  S.go(walk.length - 1);   // open on the finished walk; Play replays it
+  S.go(S.frames);   // open on the finished walk; Play replays it
 });
