@@ -1,4 +1,4 @@
-// Part 5, last topic: diffusion and flow matching, from noise to data.
+// Part 6, last topic: diffusion and flow matching, from noise to data.
 //   cv-diff-one   one sample: a dot walks from a Normal draw to a data point, and the image it stands for is
 //                 computed per pixel with the same schedule (img/astronaut.jpg, credit in img/NOTICE.md)
 //   cv-diff-many  many samples moved together through the exact field of a 2D toy target, diffusion beside flow matching

@@ -7,13 +7,13 @@ PHOTO_63 = '<img class="cv-src" src="img/astronaut.jpg" alt="" hidden>'
 
 subsection('Diffusion')
 
-scene('cv-diff-one', '5.5', 'Generation is a walk from noise to data',
+scene('cv-diff-one', '6.5', 'Generation is a walk from noise to data',
       step('', ul('Start: one draw from a <b>Normal</b>, pure noise',
                   'Each step moves it a little toward the data',
                   'Toy: the exact answer stands in for the network')),
       panel=PHOTO_63 + PANEL_2)
 
-scene('cv-diff-many', '5.6', 'Move every sample, and noise becomes the data',
+scene('cv-diff-many', '6.6', 'Move every sample, and noise becomes the data',
       step('', ul('Same noise points, real sampler steps in both',
                   'Arrows: mean step from the <b>exact denoiser</b> (toy target)',
                   'Too few sampler steps miss the data')),

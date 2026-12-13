@@ -1,4 +1,4 @@
-// Part 7, the vocabulary of sound. Four scenes:
+// Part 8, the vocabulary of sound. Four scenes:
 //   sp-terms-pitch    one synthesised harmonic tone; only F0 moves   (period on the left, harmonic spacing on the right)
 //   sp-terms-loud     the same tone; only the level moves            (every harmonic shifts by the same number of dB)
 //   sp-terms-timbre   same F0, same RMS level; only the spectral envelope changes (instrument-like presets, two vowels)

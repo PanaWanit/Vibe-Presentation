@@ -1,4 +1,4 @@
-// Part 5 scenes on one photo (img/astronaut.jpg, 256 x 256, credit in img/NOTICE.md):
+// Part 6 scenes on one photo (img/astronaut.jpg, 256 x 256, credit in img/NOTICE.md):
 //   cv-filter    before / after filter with a draggable divider, and a zoomed patch where the window slides step by step
 //   cv-features  what 3 x 3 convolution kernels respond to: input > convolve > ReLU > max-pool
 //   cv-boxes     hand-annotated boxes, one draggable prediction, live IoU

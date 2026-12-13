@@ -1,10 +1,10 @@
 from api import *
 
-divider('p5', '5', 'Image and vision', 'Pixels you can poke',
+divider('p6', '6', 'Image and vision', 'Pixels you can poke',
         'Filters and what a network sees',
         'Boxes and segments around objects',
         'Noise to image: diffusion and flow',
-        where='Part 5: image and vision', nav='Vision')
+        where='Part 6: image and vision', nav='Vision')
 
 # the four scenes below share one photo and one file, js/extra/51_vision.js; the hidden <img> is how the scene
 # gets its pixels (and how the single-file build inlines the photo)
@@ -12,7 +12,7 @@ PHOTO = '<img class="cv-src" src="img/astronaut.jpg" alt="" hidden>'
 
 subsection('Filter')
 
-scene('cv-filter', '5.1', 'A filter is a small window, slid everywhere',
+scene('cv-filter', '6.1', 'A filter is a small window, slid everywhere',
       step('', ul('Drag the <b>divider</b>: original left, filtered right', 'Right: the window slides, one output pixel per stop', 'Bigger kernel: stronger effect, more compute'), set={'Filter': 'Gaussian', 'Kernel size': 5}),
       panel=PHOTO + PANEL_2)
 
@@ -27,18 +27,18 @@ STAGES = [
 ]
 caps = ''.join(f'<div class="cv-cap"{"" if i == 0 else " hidden"}><h3>{h}</h3><p>{w}</p></div>' for i, (h, w) in enumerate(STAGES))
 
-scene('cv-features', '5.2', 'Each kernel sees one pattern',
+scene('cv-features', '6.2', 'Each kernel sees one pattern',
       step('', caps),
       panel=PHOTO + PANEL_2)
 
 subsection('Boxes')
 
-scene('cv-boxes', '5.3', 'A detection is scored by overlap',
+scene('cv-boxes', '6.3', 'A detection is scored by overlap',
       step('', ul('Solid boxes: hand-drawn ground truth', 'Drag the dashed box: <b>IoU</b> = overlap ÷ union', 'At or above the threshold, it is a hit')),
       panel=PHOTO + PANEL_1)
 
 subsection('Segments')
 
-scene('cv-segment', '5.4', 'Segmentation labels every pixel',
+scene('cv-segment', '6.4', 'Segmentation labels every pixel',
       step('', ul('k-means sorts pixels into <b>K clusters</b>', 'Play the iterations until labels settle', 'Click a segment: its region gets a box')),
       panel=PHOTO + PANEL_2)

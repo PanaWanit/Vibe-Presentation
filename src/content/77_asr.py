@@ -4,7 +4,7 @@ from pathlib import Path
 
 from api import *
 
-# Part 7: speech. Two slides on one clip.
+# Part 8: speech. Two slides on one clip.
 #   ai-asr       a transcript that lights up word by word while the clip plays, over the waveform, the spectrogram,
 #                one band per phoneme, one per word (from its phonemes) and Whisper's word timings for reference.
 #   ai-asr-zoom  one word at a time, large: its phonemes over the spectrogram, so each sound's look can be read.
@@ -61,7 +61,7 @@ ASR_PANEL = (transcript('asr__text')
              + '<div class="controls"></div><div class="readouts"></div>'
              + f'<p class="asr__credit">Whisper word timestamps for reference · {HONEST} · LibriVox, public domain</p>')
 
-scene('ai-asr', '7.8', 'Every word, and every sound in it, has a time',
+scene('ai-asr', '8.8', 'Every word, and every sound in it, has a time',
       step('', ul('Press Play: words light up as spoken', 'Below it: <b>each sound</b> of each word', 'Loud columns: vowels; high hiss: s, z'), set={'Speed': '1x'}),
       panel=ASR_PANEL, nav='Align')
 
@@ -70,6 +70,6 @@ ZOOM_PANEL = (transcript('asr__text asr__text--pick')
               + '<div class="controls"></div><div class="readouts"></div>'
               + f'<p class="asr__credit">IPA, broad transcription · {HONEST} · LibriVox, public domain</p>')
 
-scene('ai-asr-zoom', '7.9', 'Each sound has its own look',
+scene('ai-asr-zoom', '8.9', 'Each sound has its own look',
       step('', ul('Vowels: broad <b>formant bands</b>', 's, z: noise high up', 'k, d: a gap, then a burst'), set={'Speed': '0.5x', 'Window': 'short'}),
       panel=ZOOM_PANEL, nav='Sounds')

@@ -1,4 +1,4 @@
-// Part 6 scenes on one set of toy word vectors (built and learned in src/content/64_embed.py, passed in as JSON
+// Part 7 scenes on one set of toy word vectors (built and learned in src/content/64_embed.py, passed in as JSON
 // in the panel: words, vectors, word groups, corpus sizes):
 //   nlp-embed-lookup   token -> id -> row of the embedding table; on the right every other word placed at its angle
 //                      from the selected one (cosine similarity, computed here in the full 12-D)

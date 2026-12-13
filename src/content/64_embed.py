@@ -4,7 +4,7 @@ import json
 import math
 import random
 
-# Part 6, NLP: word embeddings. Two slides on one set of toy vectors, scene code in js/extra/64_embed.js.
+# Part 7, NLP: word embeddings. Two slides on one set of toy vectors, scene code in js/extra/64_embed.js.
 #
 # The vectors are learned here at build time, not typed in: a made-up corpus is generated from a few word traits
 # (gender / royalty / age for people, city-or-country / nation for places, tense / verb for verbs), then the classic
@@ -167,13 +167,13 @@ def check_presets():
 check_presets()
 DATA = f'<script type="application/json" class="embed-data">{json.dumps(EMB, separators=(",", ":"))}</script>'
 
-scene('nlp-embed-lookup', '6.1', 'A word becomes a row of numbers',
+scene('nlp-embed-lookup', '7.1', 'A word becomes a row of numbers',
       step('', ul('Token id picks one <b>row</b> of the table',
                   'Similar rows: small angle, close to the centre',
                   'Click any word to put it in the middle')),
       panel=DATA + PANEL_2, nav='Lookup')
 
-scene('nlp-embed-analogy', '6.2', 'Directions carry meaning',
+scene('nlp-embed-analogy', '7.2', 'Directions carry meaning',
       step('', ul('king − man + woman: <b>same offset</b>, lands on queen',
                   'Bars: nearest words by cosine, inputs left out',
                   'Swap the added word: king − man + girl?')),

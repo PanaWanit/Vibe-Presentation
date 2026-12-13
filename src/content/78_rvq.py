@@ -1,23 +1,23 @@
 from api import *
 
-# Part 7, last topic: vector quantisation, residual VQ and neural audio codecs. Scenes: js/extra/78_rvq.js
+# Part 8, last topic: vector quantisation, residual VQ and neural audio codecs. Scenes: js/extra/78_rvq.js
 # (numeric core in js/extra/78_rvq_core.js). Every codebook is trained in the page; the 2-D errors are measured on
 # held-out points, the codec numbers on the clip. The last two slides are a toy (fixed transform + RVQ), labelled so.
 subsection('Codec')
 
-scene('sp-rvq-vq', '7.10', 'One codebook: each extra bit doubles the table',
+scene('sp-rvq-vq', '8.10', 'One codebook: each extra bit doubles the table',
       step('', ul('Send only the <b>index</b> of the nearest codeword',
                   'K codewords cost log<sub>2</sub> K bits',
                   'Finer cells need a table that doubles per bit')),
       panel=PANEL_2, nav='VQ')
 
-scene('sp-rvq-stages', '7.11', 'Residual VQ: quantise what is left, again',
+scene('sp-rvq-stages', '8.11', 'Residual VQ: quantise what is left, again',
       step('', ul('Each stage codes the <b>previous stage\'s error</b>',
                   'The decoder adds up the chosen codewords',
                   'Bits add up; every table stays small')),
       panel=PANEL_2, nav='Residual')
 
-scene('sp-rvq-bits', '7.12', 'Same bits: more error, a far smaller table',
+scene('sp-rvq-bits', '8.12', 'Same bits: more error, a far smaller table',
       step('', ul('One big codebook is <b>more accurate</b> at equal bits',
                   'RVQ stores N × K codewords, not K<sup>N</sup>',
                   'Drop late stages: lower bitrate, same codebooks')),
@@ -46,13 +46,13 @@ FRAME_PANEL = ('<div class="view"></div><div class="view"></div>'
                '<p class="rvq__note">Toy codec: the codebooks are fitted to this clip, and a fixed transform stands in for the trained encoder. '
                'Voice: LibriVox, public domain</p>')
 
-scene('sp-rvq-frame', '7.13', 'A frame is stored as a short stack of indices',
+scene('sp-rvq-frame', '8.13', 'A frame is stored as a short stack of indices',
       step('', ul('Each stage stores <b>one index</b>, nothing else',
                   'The decoder looks the codewords up and adds them',
                   'Cut the stack short: fewer bits, rougher frame')),
       panel=FRAME_PANEL, nav='Frame')
 
-scene('sp-rvq-codec', '7.14', 'A neural codec sends only codebook indices',
+scene('sp-rvq-codec', '8.14', 'A neural codec sends only codebook indices',
       step('', ul('Encoder → <b>RVQ tokens</b> → decoder',
                   f'EnCodec: {REF_FPS} frames/s × {REF_NQ} × {REF_BITS} bits = {ref_kbps:g} kbps',
                   'Speech language models predict these tokens')),
