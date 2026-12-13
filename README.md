@@ -3,7 +3,7 @@
 A simple presentation website that does what normal slides can't: code that runs line by line, 3D the audience
 can turn, signals you can filter and hear, models you can push around, images you can poke, and words and speech. Slides are generated from Python
 content files, with live Three.js / canvas scenes.
-Light and dark themes, locked 16:9 stage that scales to any screen, step-by-step reveals, section navigation along
+Light and dark themes, locked 16:9 stage that scales to any screen, section navigation along
 the top, page numbers, slide list, full screen, vector PDF export, talk timer.
 
 | Title slide | Code: step through code, the lit line drives the scene |
@@ -26,8 +26,8 @@ Image: NASA portrait of Eileen Collins (public domain). Voice: LibriVox recordin
 
 | Key | Action |
 |---|---|
-| `→` `↓` `Space` `PageDown` | Next step, then next slide |
-| `←` `↑` `Shift`+`Space` `PageUp` | Previous step, then previous slide |
+| `→` `↓` `Space` `PageDown` | Next slide |
+| `←` `↑` `Shift`+`Space` `PageUp` | Previous slide |
 | `Home` / `End` | First / last slide |
 | `M` | Open or close the slide list (`Esc` also closes it) |
 | `F` | Toggle full screen |
@@ -48,7 +48,7 @@ In the content files, each `divider(...)` or `section(...)` starts a section and
 subsection; a section without `subsection()` calls gets one tab per slide (named by `nav=` or the slide title).
 `TOP_NAV = False` in `src/deck.py` removes the band and its top margin.
 Arrow keys go to a slider while you drag it; release and they control the deck again. The URL hash keeps
-the current slide and step (`#slide-id/2`), so a reload or a shared link opens at the same place.
+the current slide (`#slide-id`), so a reload or a shared link opens at the same place.
 
 ### Auto-hide bar
 
@@ -68,7 +68,7 @@ Choose **Export to PDF** in the ☰ menu (or press `P`), then choose **Save as P
 
     uv run src/pdf.py              # -> dist/talk.pdf (needs Google Chrome or Chromium)
 
-One 16:9 page per slide step. The PDF is vector, not screenshots: text stays selectable and searchable, SVG diagrams
+One 16:9 page per slide. The PDF is vector, not screenshots: text stays selectable and searchable, SVG diagrams
 stay sharp, and 2D plots are redrawn as SVG. 3D (WebGL) views are the one exception and are embedded as images.
 
 ## Develop (live preview)

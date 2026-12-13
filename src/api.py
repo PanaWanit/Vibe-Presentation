@@ -13,25 +13,26 @@ section(label)                                     start a section without a div
 text(id, heading, body_html, num='', fig=None, fig_wide=False)
                                                    words only; fig is optional HTML/SVG shown beside
                                                    the words; fig_wide gives the figure more room
-scene(id, num, heading, *steps, panel=None, use=None, extra=None)
+scene(id, num, heading, step_or_bullets, panel=None, use=None, extra=None)
                                                    a live scene; id must match demo('<id>', ...) in js/extra
 step(head, body_html, show=None, controls=None, readouts=None, set=None, press=None, wide=False)
 hold(name) / hold()                                slides after hold('x') are kept aside as group x; hold() ends it
 place(name)                                        puts group x here, in the running order
 
 Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), c_code(src), by_theme(dark, light),
-code(src, hot=[line numbers], lang='js') for a listing with highlighted lines (one per step walks through code).
+code(src, hot=[line numbers], lang='js') for a listing with highlighted lines.
 pseudo(n, name, src) for a pseudocode box with $..$ LaTeX maths (typeset as MathML, selectable; subset in js/tex.js).
 
-A scene slide keeps its panel on screen while the words on the left advance one step per key press.
-Each step may narrow what is visible so that it explains one thing:
+A scene slide is one page: words on the left, its panel on the right, ONE step, no key-press sub-steps
+(the page number must match what the audience sees; build fails on a second step). Anything that
+unfolds plays inside the panel (Play / Step / a scrub slider). The single step may still set up the panel:
   show      list of view indexes to keep (order of `.view` elements in the panel); None keeps all
   controls  list of label substrings to keep; [] hides all controls; None keeps all
   readouts  the same for the readout tiles
-  set       {control label: value} applied when the step is entered. Slider: number. Segmented: the
+  set       {control label: value} applied when the slide is entered. Slider: number. Segmented: the
             button text. Checkbox: True/False.
-  press     list of button labels to click when the step is entered
-  wide      True hides the panel for this step so the words take the whole slide
+  press     list of button labels to click when the slide is entered
+  wide      True hides the panel so the words take the whole slide
 
 panel is the inner markup of the scene panel. PANEL_1 and PANEL_2 below cover most scenes; the
 scene code itself lives in js/extra/<name>.js (every file there is imported automatically, and
@@ -183,6 +184,9 @@ def scene(sid, num, h, *steps, panel=None, use=None, extra=None, nav=None):
     extra: one more view for this slide only, placed before the controls."""
     if steps and isinstance(steps[0], str):  # short form: bullets, one step
         steps = [step('', ul(*steps))]
+    if len(steps) != 1:
+        raise ValueError(f"scene '{sid}' has {len(steps)} steps; a slide is one page with exactly one step "
+                         "(play sequences inside the panel, or make a new slide)")
     _into[0].append(dict(kind='scene', id=sid, num=num, title=h, steps=list(steps), panel=panel, use=use, extra=extra, nav=nav))
 
 

@@ -9,7 +9,7 @@ uv run src/dev.py              # dev server + live reload: http://localhost:8000
 uv run src/dev.py 40           # live preview of content/40_*.py alone
 uv run src/build.py            # one-off build of index.html and js/scenes.js
 uv run src/build.py --single   # also pack everything into dist/<SLUG>.html (one file, opens from file://)
-uv run src/pdf.py               # vector PDF, one page per step -> dist/<SLUG>.pdf (headless Chrome)
+uv run src/pdf.py               # vector PDF, one page per slide -> dist/<SLUG>.pdf (headless Chrome)
 ```
 
 - `src/dev.py` watches `src/ css/ js/ img/ audio/`, rebuilds on save, and reloads open tabs via server-sent events (`/__reload`); the reload script is injected by the server only, never written into the build. Build errors appear as a banner in the page. Caching is off, so `VERSION` only matters for the served/hosted build.
@@ -55,7 +55,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, Home / End, M slide list,
 
 - Prefer a diagram, chart, live scene, or annotated figure over words whenever an idea has structure (a flow, a comparison, a trend, a shape, a before/after). If a slide is mostly text, first ask what picture would replace it.
 - Text budget per slide: a heading plus at most ~3 short bullets or one sentence. Bullets are phrases, not paragraphs. No bullet over ~10 words.
-- One idea per slide or per step. If a slide needs more words, split it into steps or slides, or move the detail to speaker notes / the talk itself.
+- One idea per slide. If a slide needs more words, split it into slides, or move the detail to speaker notes / the talk itself.
 - Headings say the point ("Fewer levels, more error"), not the topic ("Quantization").
 - Numbers on screen should be measured or computed (in the build script or the scene), not typed in by hand.
 - Diagrams: inline SVG built in the content file (a Python function in the content file that returns the `<svg>` markup), coloured only with CSS tokens (`var(--heat-4)`, `var(--color-ink)`, ...) so they work in both themes. No hard-coded hex colours. Every SVG gets `role="img"` and an `aria-label`.
