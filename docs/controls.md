@@ -19,7 +19,7 @@
 Arrow keys go to a slider while you drag it; release it and they control the deck again. The URL hash keeps the current
 slide (`#slide-id`), so a reload or a shared link opens at the same place.
 
-On the first visit from a touch screen, a hint shows how to swipe. Add `?hint` to the address to see it again.
+On the first visit from a touch screen, a hint shows how to swipe.
 
 ## Bottom bar
 

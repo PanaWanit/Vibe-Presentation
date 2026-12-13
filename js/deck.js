@@ -322,17 +322,14 @@ paintTools();
 
 /* ---- first visit on a touch screen: a dimmed cover with a hand that swipes, showing how to move through the deck.
    A tap closes it; a swipe closes it and turns the slide (the document swipe handler still sees the touch).
-   Shown once per browser (localStorage 'deck-hint'); add ?hint to the address to show it again, on any screen. ---- */
+   Shown once per browser (localStorage 'deck-hint'). ---- */
 const HAND = '<svg class="coach__finger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M10 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M16 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.3 15.6a1.5 1.5 0 0 1 2.2-2L10 16.5"/>'
   + '<circle cx="11.5" cy="3" r="2.6" stroke-width="1" opacity="0.55"/></svg>';
 const TRAIL = '<svg class="coach__trail" viewBox="0 0 180 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 12H20M30 4l-10 8 10 8"/></svg>';
 function coachMarks() {
-  const forced = new URLSearchParams(location.search).has('hint');
-  if (!forced) {
-    try { if (localStorage.getItem('deck-hint') === 'seen') return; } catch {}
-    if (!matchMedia('(pointer: coarse)').matches) return;
-  }
+  try { if (localStorage.getItem('deck-hint') === 'seen') return; } catch {}
+  if (!matchMedia('(pointer: coarse)').matches) return;
   const el = document.createElement('div');
   el.className = 'coach';
   el.setAttribute('role', 'dialog');
