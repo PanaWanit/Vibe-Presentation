@@ -8,6 +8,38 @@ divider('p1', '1', 'Algorithm', 'Code and its effect, side by side',
 
 CAP = '<p class="trace__cap" aria-live="polite"></p>'   # what the lit line just did, written by the scene
 
+subsection('Pseudocode')
+
+# Two textbook algorithms as pseudocode. $..$ is LaTeX, typeset by the browser (js/tex.js lists the subset): the text
+# can be drag-selected, and copying gives the LaTeX source back.
+BINARY = pseudo(1, 'Binary search', r'''
+Input: sorted array $A[0 \dots n-1]$, target $x$
+Output: index of $x$ in $A$, or $-1$
+$l \leftarrow 0$, $r \leftarrow n - 1$
+while $l \le r$ do
+  $m \leftarrow \lfloor (l + r) / 2 \rfloor$
+  if $A[m] = x$ then return $m$
+  else if $A[m] < x$ then $l \leftarrow m + 1$
+  else $r \leftarrow m - 1$
+return $-1$
+''')
+
+DESCENT = pseudo(2, 'Gradient descent', r'''
+Input: data $(x_i, y_i)$, $i = 1 \dots n$; step size $\eta$; tolerance $\varepsilon$
+Output: weights $\theta$ with a small loss
+$\theta \leftarrow 0$
+repeat
+  $$g \leftarrow \frac{1}{n} \sum_{i=1}^{n} \nabla_\theta\, \ell(f_\theta(x_i), y_i)$$
+  $\theta \leftarrow \theta - \eta\, g$
+until $\| g \| < \varepsilon$
+return $\theta$
+''')
+
+text('code-pseudo', 'Pseudocode: the steps, before any language',
+     ul('Plain words, <b>real maths</b>',
+        'Drag to select; a copy gives the LaTeX'),
+     num='1.1', fig=f'<div class="pseudo-pair">{BINARY}{DESCENT}</div>', fig_wide=True)
+
 subsection('Loop')
 
 # a plain loop on the left, its variables on the right. One slide, no key-press steps: js/extra/30_code.js runs the
@@ -20,7 +52,7 @@ for (let i = 0; i < prices.length; i++) {
 }
 console.log(total);'''
 
-scene('code-walk', '1.1', 'One line at a time, round and round',
+scene('code-walk', '1.2', 'One line at a time, round and round',
       step('', code(LOOP, hot=[1]) + CAP),
       panel=PANEL_1)
 
@@ -50,7 +82,7 @@ function place(row) {
   return false;  // no column works
 }'''
 
-scene('code-queens', '1.2', 'Dead end? Step back, try the next',
+scene('code-queens', '1.3', 'Dead end? Step back, try the next',
       step('', code(QUEENS, hot=[9]) + CAP),
       panel=PANEL_1)
 
@@ -69,7 +101,7 @@ for (let r = 0; r < rows; r++)
   for (let c = 0; c < cols; c++)
     if (grid[r][c] === 1) best = Math.max(best, size(r, c));'''
 
-scene('code-region', '1.3', 'Flood each island, keep the biggest',
+scene('code-region', '1.4', 'Flood each island, keep the biggest',
       step('', code(REGION, hot=[9]) + CAP),
       panel=PANEL_1)
 
@@ -86,6 +118,6 @@ SORT = '''function insertionSort(a) {
   return a;
 }'''
 
-scene('code-sort', '1.4', 'Each value slides left into place',
+scene('code-sort', '1.5', 'Each value slides left into place',
       step('', code(SORT, hot=[1]) + CAP),
       panel=PANEL_1)

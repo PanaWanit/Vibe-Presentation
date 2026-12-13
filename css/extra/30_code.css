@@ -4,3 +4,18 @@
 @media (max-width: 60rem) {
   :root:not(.is-locked) #code-walk { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* code-pseudo slide: two pseudocode boxes (pseudo() in src/api.py). Real text with MathML maths, so it can be selected. */
+#code-pseudo { grid-template-columns: minmax(0, 30fr) minmax(0, 70fr); }
+#code-pseudo .pseudo-pair { display: grid; gap: 1.1rem; width: 100%; justify-items: stretch; }
+#code-pseudo .pseudo { margin: 0; padding: 0 0 0.5rem; border-block: 0.12rem solid var(--color-ink); background: var(--color-paper);
+  color: var(--color-ink); font-family: var(--font-body); font-size: 1.25rem; line-height: 1.5;
+  cursor: text; user-select: text; -webkit-user-select: text; }
+#code-pseudo .pseudo figcaption { padding: 0.3rem 0.5rem; margin-bottom: 0.4rem; border-bottom: var(--rule-hair) solid var(--color-ink); }
+#code-pseudo .pseudo__line { padding-left: calc(3rem + var(--indent, 0) * 1.6rem); padding-right: 0.5rem; position: relative; }
+#code-pseudo .pseudo__line--io { padding-left: 0.5rem; color: var(--color-ink-2); }
+#code-pseudo .pseudo__no { position: absolute; left: 0; width: 2.2rem; text-align: right; color: var(--color-muted); font-size: 0.85em;
+  user-select: none; -webkit-user-select: none; }
+#code-pseudo .pseudo__no::after { content: ':'; }
+#code-pseudo .pseudo math { font-family: 'Latin Modern Math', 'STIX Two Math', 'Cambria Math', math; font-size: 1.06em; }
+#code-pseudo .pseudo span.tex { font-family: var(--font-outlier); font-size: 0.85em; }

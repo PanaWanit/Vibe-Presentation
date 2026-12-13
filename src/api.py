@@ -21,6 +21,7 @@ place(name)                                        puts group x here, in the run
 
 Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), c_code(src), by_theme(dark, light),
 code(src, hot=[line numbers], lang='js') for a listing with highlighted lines (one per step walks through code).
+pseudo(n, name, src) for a pseudocode box with $..$ LaTeX maths (typeset as MathML, selectable; subset in js/tex.js).
 
 A scene slide keeps its panel on screen while the words on the left advance one step per key press.
 Each step may narrow what is visible so that it explains one thing:
@@ -83,6 +84,41 @@ def code(src, hot=(), lang='js'):
         toks = ''.join(_html.escape(m.group(0)) if m.lastgroup == 'other' else f'<span class="c-{m.lastgroup}">{_html.escape(m.group(0))}</span>' for m in pat.finditer(line))
         rows.append(f'<span class="code__line{" is-hot" if n in hot else ""}"><span class="code__no">{n}</span>{toks or " "}</span>')
     return '<pre class="step__code step__code--c step__code--lines">' + ''.join(rows) + '</pre>'
+
+
+_PSEUDO_KW = 'for each|for|while|do|if|then|else|repeat|until|return|to|and|or|not'
+
+
+def pseudo(n, name, src):
+    """A pseudocode box, "Algorithm n: name". src: one step per line, two spaces of indent per level; lines that start
+    with "Input:" or "Output:" are the unnumbered header. $..$ is LaTeX maths and $$..$$ the same in display style;
+    js/extra/30_pseudo.js typesets it as MathML (the subset is listed in js/tex.js), so it stays selectable text.
+    Keywords in the numbered steps are set bold."""
+    def words(t):
+        return _re.sub(rf'\b({_PSEUDO_KW})\b', r'<b>\1</b>', _html.escape(t))
+
+    def line(t, bold=True):
+        out = []
+        for i, part in enumerate(_re.split(r'(\$\$.+?\$\$|\$.+?\$)', t)):
+            if i % 2 == 0:
+                out.append(words(part) if bold else _html.escape(part))
+            elif part.startswith('$$'):
+                out.append(f'<span class="tex tex--display">{_html.escape(part[2:-2])}</span>')
+            else:
+                out.append(f'<span class="tex">{_html.escape(part[1:-1])}</span>')
+        return ''.join(out)
+
+    rows, no = [], 0
+    for raw in src.strip('\n').split('\n'):
+        t = raw.lstrip(' ')
+        head = _re.match(r'(Input|Output):\s*(.*)', t)
+        if head:
+            rows.append(f'<div class="pseudo__line pseudo__line--io"><b>{head.group(1)}:</b> {line(head.group(2), bold=False)}</div>')
+            continue
+        no += 1
+        depth = (len(raw) - len(t)) // 2
+        rows.append(f'<div class="pseudo__line" data-indent="{depth}" style="--indent: {depth}"><span class="pseudo__no">{no}</span>{line(t)}</div>')
+    return f'<figure class="pseudo"><figcaption><b>Algorithm {n}</b> {_html.escape(name)}</figcaption>{"".join(rows)}</figure>'
 
 
 def by_theme(dark, light):

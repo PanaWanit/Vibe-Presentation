@@ -13,6 +13,7 @@
 //   - cv-diff-many: for a mixture of Gaussians, where it has the closed form in denoise() below.
 // The photo is drawn with drawImage, so those views go into the PDF export as images, not vectors.
 import { demo, view2D, slider, segmented, button, stat, css, fmt, fmtInt, mulberry32, gaussian } from '../core.js';
+import { tex, prose, copyAsTex } from '../tex.js';
 
 const N = 256, NN = N * N, CH = NN * 3;
 const TAU = Math.PI * 2;
@@ -180,79 +181,6 @@ function drawMoons(ctx, m) {
   }
   ctx.restore();
 }
-/* ---- LaTeX to MathML: the browser typesets the formulas as real text, no library and no images ---- */
-const TEX_LETTER = { alpha: 'α', beta: 'β', varepsilon: 'ε', epsilon: 'ϵ', sigma: 'σ', pi: 'π', theta: 'θ', mu: 'μ' };
-const TEX_SIGN = { cdot: '⋅', times: '×', sim: '∼', approx: '≈', to: '→', le: '≤', ge: '≥' };
-const TEX_SPACE = { ',': 0.17, ';': 0.28, quad: 1, qquad: 2 };
-const TEX_NAME = new Set(['sin', 'cos', 'exp', 'log']);
-const escapeXml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-/**
- * The subset used on these slides: letters, numbers, signs, _ and ^ (with {groups}), \hat, \frac / \tfrac, \text{..},
- * \mathcal{N}, \Delta, Greek letters, \sin / \cos, \cdot, \sim, and the spaces \, \; \quad. Returns a <math> string.
- */
-function tex(source) {
-  const tokens = source.match(/\\text\{[^}]*\}|\\[a-zA-Z]+|\\.|[0-9]+(?:\.[0-9]+)?|\s+|./g) ?? [];
-  let at = 0;
-  const row = (nodes) => (nodes.length === 1 ? nodes[0] : `<mrow>${nodes.join('')}</mrow>`);
-  function atom() {
-    let tk = tokens[at++];
-    while (tk !== undefined && /^\s+$/.test(tk)) tk = tokens[at++];
-    if (tk === undefined) return '<mrow></mrow>';
-    if (tk === '{') { const inner = sequence('}'); at++; return row(inner); }
-    if (tk.startsWith('\\text{')) return `<mtext>${escapeXml(tk.slice(6, -1))}</mtext>`;
-    if (tk[0] === '\\') {
-      const name = tk.slice(1);
-      if (name === 'hat') return `<mover accent="true">${atom()}<mo stretchy="false">^</mo></mover>`;
-      if (name === 'frac' || name === 'tfrac') { const top = atom(), under = atom(); return `<mfrac>${top}${under}</mfrac>`; }
-      if (name === 'mathcal') { atom(); return '<mi mathvariant="normal">𝒩</mi>'; }   // only \mathcal{N} is needed
-      if (name === 'Delta') return '<mi mathvariant="normal">Δ</mi>';
-      if (name in TEX_LETTER) return `<mi>${TEX_LETTER[name]}</mi>`;
-      if (name in TEX_SIGN) return `<mo>${TEX_SIGN[name]}</mo>`;
-      if (name in TEX_SPACE) return `<mspace width="${TEX_SPACE[name]}em"></mspace>`;
-      if (TEX_NAME.has(name)) return `<mrow><mi mathvariant="normal">${name}</mi><mo>&#x2061;</mo></mrow>`;
-      throw new Error(`tex(): unknown command ${tk}`);
-    }
-    if (/^[0-9]/.test(tk)) return `<mn>${tk}</mn>`;
-    if (/^[a-zA-Z]$/.test(tk)) return `<mi>${tk}</mi>`;
-    if (tk === '(' || tk === ')') return `<mo stretchy="false">${tk}</mo>`;
-    return `<mo>${tk === '-' ? '−' : escapeXml(tk)}</mo>`;
-  }
-  function sequence(end) {
-    const out = [];
-    for (;;) {
-      while (at < tokens.length && /^\s+$/.test(tokens[at])) at++;
-      if (at >= tokens.length || tokens[at] === end) return out;
-      let node = atom(), sub = '', sup = '';
-      while (tokens[at] === '_' || tokens[at] === '^') { if (tokens[at++] === '_') sub = atom(); else sup = atom(); }
-      if (sub && sup) node = `<msubsup>${node}${sub}${sup}</msubsup>`;
-      else if (sub) node = `<msub>${node}${sub}</msub>`;
-      else if (sup) node = `<msup>${node}${sup}</msup>`;
-      out.push(node);
-    }
-  }
-  return `<math data-tex="${escapeXml(source).replace(/"/g, '&quot;')}">${sequence().join('')}</math>`;
-}
-/** Copying a selection inside `box` puts the LaTeX source of each formula on the clipboard, not its loose glyphs. */
-function copyAsTex(box) {
-  box.addEventListener('copy', (e) => {
-    const sel = getSelection();
-    if (!sel.rangeCount || sel.isCollapsed) return;
-    const range = sel.getRangeAt(0), top = range.commonAncestorContainer;
-    const inside = (top.nodeType === 1 ? top : top.parentElement)?.closest('math');
-    let text;
-    if (inside) text = inside.dataset.tex;                       // the selection is within one formula: all of it
-    else {
-      const part = range.cloneContents();
-      for (const hidden of part.querySelectorAll('.eq-row:not(.is-on) .eq-live')) hidden.remove();   // laid out but not shown
-      for (const m of part.querySelectorAll('math')) m.replaceWith(`$${m.dataset.tex}$`);
-      for (const row of part.querySelectorAll('div, span.eq-name')) row.append(row.matches('span') ? ' ' : '\n');
-      text = part.textContent.replace(/[ \t]*\n\s*/g, '\n').trim();
-    }
-    e.clipboardData.setData('text/plain', text); e.preventDefault();
-  });
-}
-/** A sentence with $..$ maths in it, as HTML. */
-const prose = (text) => text.split('$').map((part, i) => (i % 2 ? tex(part) : escapeXml(part))).join('');
 function dot(ctx, x, y, r, fill, ring = css('--color-paper')) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
   ctx.lineWidth = 1.5; ctx.strokeStyle = ring; ctx.stroke();
@@ -500,7 +428,7 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
     <div class="eq-legend">${prose('$\\hat{x}$, $\\hat{\\varepsilon}$: the model’s guess of photo and noise (exact here); $t = k / \\text{steps}$')}</div>
     ${RULES.map((r) => `<div class="eq-row" data-id="${r.id}"><span class="eq-name">${r.name}</span><div><div class="eq-rule">${tex(r.rule)}</div><div class="eq-why">${prose(r.why)}${r.id === 'ddpm' ? '<span class="eq-live"></span>' : ''}</div></div></div>`).join('')}`;
   views[1].append(card);
-  copyAsTex(card);
+  copyAsTex(card, { drop: '.eq-row:not(.is-on) .eq-live', breaks: { div: '\n', 'span.eq-name': ' ' } });   // .eq-live: laid out but not shown
   const eqNow = card.querySelector('.eq-now'), eqLive = card.querySelector('.eq-live');
   /** The card's live parts: the mix on screen, which sampler is lit, and the DDPM coefficients of the step that made this image. */
   function paintCard() {
