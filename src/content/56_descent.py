@@ -1,7 +1,7 @@
 from api import *
 
 # Part 4, descent: how far to step and which way. Scenes in js/extra/56_descent.js; every number on screen is
-# computed there by running the method (steps to converge, eta * lambda_max, the Armijo check).
+# computed there by running the method (steps to converge, eta * lambda_max, the line-search trials).
 subsection('Descent')
 
 # gradient descent on a bowl with curvatures 1 and 5: the step size against 2 / lambda_max
@@ -36,16 +36,18 @@ scene('opt-adam', '4.7', 'Adam gives each axis its own step size',
                   'Steep and flat axes take <b>equal steps</b>')),
       panel=PANEL_MAP_BARS, nav='Adam')
 
-# Newton's method: the Hessian's quadratic model at the current point, and a jump to its minimum
-scene('opt-newton', '4.8', 'Newton jumps to the bottom of the local bowl',
-      step('', ul('The Hessian gives a local bowl',
-                  'Jump straight to <b>its bottom</b>',
-                  'A true bowl takes one jump')),
-      panel=PANEL_1, nav='Newton')
-
-# backtracking (Armijo) line search: phi(t) along the downhill line, t = 1, 1/2, 1/4, ... until the drop is enough
-scene('opt-linesearch', '4.9', 'Halve the step until the drop is real',
-      step('', ul('Try t = 1, then ½, ¼, …',
-                  'First point under the <b>Armijo line</b> wins',
-                  'No step size to tune by hand')),
+# backtracking line search on one page: the map shows the downhill line and where each trial lands, the slice shows f
+# along that line against the needed drop; the player walks try, reject, halve, accept, then the next point
+scene('opt-linesearch', '4.8', 'Try a big step, halve until f drops enough',
+      step('', ul('Downhill gives the line, not how far',
+                  'Try t = 1, then ½, ¼, …',
+                  'First trial that <b>drops enough</b> wins')),
       panel=PANEL_2, nav='Line search')
+
+# Newton's method on one page: left, a parabola with f's height, slope and curvature on a lopsided curve and a jump to
+# its bottom; right, the fitted bowl (Hessian) on Rosenbrock and a jump to its centre. One player drives both.
+scene('opt-newton', '4.9', 'Newton fits a bowl and jumps to its bottom',
+      step('', ul('Fit f’s height, slope and curvature',
+                  'Slope says which way, <b>curvature says how far</b>',
+                  'Near the bottom, each jump squares the error')),
+      panel=PANEL_2, nav='Newton')

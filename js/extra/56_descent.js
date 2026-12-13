@@ -3,8 +3,8 @@
 //   opt-race        plain GD, momentum and Adam from one start on Rosenbrock's valley
 //   opt-momentum    what momentum keeps: a velocity; push + carried velocity = move, across cancels, along adds up
 //   opt-adam        what Adam keeps: a mean of gradients (direction) and of squared gradients (scale), per axis
-//   opt-newton      Newton's method: the local quadratic model from the Hessian, and a jump to its minimum
-//   opt-linesearch  backtracking (Armijo) line search: phi(t) along the downhill direction, trials t = 1, 1/2, ...
+//   opt-linesearch  backtracking line search: the downhill line, f along it, trials t = 1, 1/2, ... until f drops enough
+//   opt-newton      Newton's method: a parabola fitted in 1D and the fitted bowl in 2D, a jump to the bottom of each
 // Every number on screen comes from running the method here; nothing is typed in.
 import { demo, view2D, plot, slider, segmented, button, stat, css, fmt, fmtInt } from '../core.js';
 import { FUNCS, frame, grid, levels, heat, contours, path, arrow, dot, player } from '../optim.js';
@@ -517,9 +517,10 @@ demo('opt-adam', ({ views, controls, readouts }) => {
   pl.go(4);   // open a few steps in: the gradient is lopsided, the steps are not
 });
 
-/* ---- Newton and backtracking: shared step rules ---- */
+
+/* ---- 4.8 and 4.9: shared step rules and marks ---- */
 const ARMIJO_C = 0.3;
-// backtracking from t = 1: halve until f(x - t g) <= f(x) - c t |g|^2. Returns every trial and the accepted one.
+// backtracking from t = 1: halve until f(x - t g) <= f(x) - c t |g|^2 (the Armijo rule). Returns every trial and the accepted one.
 function backtrack(fn, p, maxTrials = 60) {
   const f0 = fn.f(p[0], p[1]), g = fn.grad(p[0], p[1]), g2 = g[0] * g[0] + g[1] * g[1], trials = [];
   let t = 1;
@@ -536,59 +537,356 @@ function newton(fn, p) {
   const H = fn.hess(p[0], p[1]), [[a, b], [, c]] = H, det = a * c - b * b, g = fn.grad(p[0], p[1]);
   if (a > 0 && det > 0) {
     const d = [-(c * g[0] - b * g[1]) / det, -(-b * g[0] + a * g[1]) / det];
-    return { pd: true, H, g, next: [p[0] + d[0], p[1] + d[1]] };
+    return { pd: true, H, g, d, next: [p[0] + d[0], p[1] + d[1]] };
   }
   return { pd: false, H, g, next: backtrack(fn, p).acc.q };
 }
+// t as a fraction: 1, ½, ¼, 1/8, ...
+const frac = (t) => (t === 1 ? '1' : t === 0.5 ? '½' : t === 0.25 ? '¼' : `1/${Math.round(1 / t)}`);
+// small numbers as 4.3e−4, larger ones as plain digits
+const sci = (v) => (v === 0 ? '0' : Math.abs(v) < 0.01 ? v.toExponential(1).replace('-', '−') : fmt(v, Math.abs(v) < 1 ? 3 : 2));
+// a key in one row at height y: [{text, color, dash}]
+function keyRow(ctx, items, x, y) {
+  ctx.save(); ctx.font = font(12); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  for (const it of items) {
+    ctx.strokeStyle = it.color; ctx.lineWidth = 2.5; ctx.setLineDash(it.dash || []);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y); ctx.stroke();
+    ctx.fillStyle = css('--color-ink'); ctx.fillText(it.text, x + 26, y);
+    x += 26 + ctx.measureText(it.text).width + 22;
+  }
+  ctx.restore();
+}
+// an X mark in screen px, with a paper-coloured halo so it reads on the heat bands
+function xMark(ctx, x, y, { r = 6, color = css('--color-error'), width = 2.5 } = {}) {
+  ctx.save(); ctx.lineCap = 'round';
+  for (const [c, wd] of [[css('--color-paper'), width + 3], [color, width]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = wd;
+    ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x - r, y + r); ctx.lineTo(x + r, y - r); ctx.stroke();
+  }
+  ctx.restore();
+}
+// text with a paper-coloured halo, readable on the heat bands
+function haloLabel(ctx, text, x, y, opts = {}) {
+  const { align = 'left', base = 'middle', size = 12, weight = 600, color = css('--color-ink') } = opts;
+  ctx.save(); ctx.font = font(size, weight); ctx.textAlign = align; ctx.textBaseline = base; ctx.lineJoin = 'round';
+  ctx.strokeStyle = css('--color-paper', 0.9); ctx.lineWidth = 4; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.restore();
+}
 
-/* ---- 4.8 Newton's method ---- */
-demo('opt-newton', ({ views, controls, readouts }) => {
+/* ---- 4.8 backtracking line search ----
+   One page: the map shows the downhill line through the current point and where each trial step lands; the slice shows f
+   along that line with the needed drop. The player walks the search: frame (K, j) shows the first j trials at point K.
+   j = 0 is the bare line, each next frame one more trial (rejected: X in error colour), the last one accepted (success
+   colour) with the move drawn; then the next point. After about DETAIL such frames, one frame per point, faster. */
+demo('opt-linesearch', ({ views, controls, readouts }) => {
   const FN = { Bowl: FUNCS.bowl(5), Rosenbrock: FUNCS.rosenbrock() };
-  const START = { Bowl: [-2.4, 1.3], Rosenbrock: [-1, 0.9] };   // from here every Newton iterate stays on the map
-  const TOL = 1e-8, NCAP = 100, GCAP = 20000;
+  // Bowl: from here t = 1 jumps across the valley, t = ½ drops but not enough, t = ¼ wins; all three land on the map
+  // Rosenbrock: from the origin t = 1 still lands on the map, and the search takes five trials
+  const START = { Bowl: [-2.5, -0.8], Rosenbrock: [0, 0] };
+  const DETAIL = 36, CAP = 500;
   const draws = { Bowl: landscape(FN.Bowl, { n: 9 }), Rosenbrock: landscape(FN.Rosenbrock, { log: true, n: 12 }) };
-  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], gd = [], K = 0;   // K: the frame shown, Newton step K
-  const fr = () => { const { width, height } = view.size(); return frame(width, height, fn.box); };
+  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], all = [], frames = [{ K: 0, j: 0 }], K = 0, J = 0, ls = null;
+  const fr = () => { const { width, height } = map.size(); return frame(width, height, fn.box, { top: 30 }); };
+  const LINE = () => css('--channel-b');   // the downhill line on the map and f along it on the slice: one colour
+  const OK = () => css('--color-success'), BAD = () => css('--color-error');
 
-  const sN = stat(readouts, { label: 'Newton steps to f < 10⁻⁸', hot: true });
-  const sG = stat(readouts, { label: 'GD steps (line search)' });
-  const sH = stat(readouts, { label: 'Hessian here' });
+  const sT = stat(readouts, { label: 'Trials this step' });
+  const sA = stat(readouts, { label: 'Accepted t', hot: true });
   const sF = stat(readouts, { label: 'f now' });
 
-  // both counts by running each method from the start; the Newton iterates are the player's frames
-  function counts() {
-    let p = start, n = 0, fall = 0;   // fall: steps where the model had no minimum and a gradient step stood in
+  // the whole run (the search at each point and the point it accepts), then the player's frames
+  function run() {
+    pts = [start]; all = [];
+    for (;;) {
+      const r = backtrack(fn, pts[pts.length - 1]); all.push(r);
+      if (r.g2 < 1e-20 || pts.length > CAP) break;
+      pts.push(r.acc.q);
+    }
+    frames = [];
+    const last = pts.length - 1;
+    // trial by trial for the first points (at least three, then until about DETAIL frames)
+    let k = 0;
+    while (k < last && (k < 3 || frames.length < DETAIL)) { for (let j = 0; j <= all[k].trials.length; j++) frames.push({ K: k, j }); k++; }
+    // then one frame per point, the gap growing slowly (as in the race), so a long run still plays in seconds
+    const k0 = k;
+    while (k < last) { frames.push({ K: k, j: all[k].trials.length }); k += 1 + Math.floor((k - k0) / 25); }
+    frames.push({ K: last, j: all[last].g2 < 1e-20 || last >= CAP ? 0 : all[last].trials.length });
+  }
+  const done = () => !ls || ls.g2 < 1e-20;
+  // the last frame of a run that hit CAP: say so instead of showing one more search
+  const capped = () => K === pts.length - 1 && K >= CAP && !done();
+  function readout() {
+    const n = ls.trials.length, p = pts[K];
+    sF.set(fmtF(fn.f(p[0], p[1])), `  after ${steps(K)}`);
+    if (done()) { sT.set('0', '  at the minimum'); sA.set('–'); return; }
+    if (capped()) { sT.set('–', `  stopped after ${steps(K)}`); sA.set('–'); return; }
+    const rej = ls.trials.slice(0, J).filter((tr) => !tr.ok).length;
+    sT.set(fmtInt(J), rej ? `  (${rej} rejected)` : '');
+    if (J === n) sA.set(frac(ls.acc.t), ls.acc.t === 1 ? '' : `  = ${fmt(ls.acc.t, ls.acc.t < 0.01 ? 5 : 3)}`);
+    else sA.set('–', '  still searching');
+  }
+  function show(k) {
+    const fm = frames[Math.min(k, frames.length - 1)];
+    K = fm.K; J = fm.j; ls = all[K];
+    readout(); map.redraw(); slice.redraw();
+  }
+  // a new start or function: run again and go back to frame 0 (the bare downhill line at the start)
+  function restart() { pl.stop(); run(); pl.frames = frames.length - 1; pl.go(0); }
+
+  const map = view2D(views[0], (ctx, w, h) => {
+    const f = frame(w, h, fn.box, { top: 30 });
+    draws[which](ctx, f, w, h);
+    cross(ctx, f, fn.min[0]);
+    const p = pts[K];
+    clipPath(ctx, f, pts.slice(0, K + 1), { color: css('--color-ink'), width: 2.5, dots: 3 });
+    if (!done() && !capped() && inside(f, p)) {
+      const g = ls.g, gn = Math.sqrt(ls.g2);
+      // the downhill line, from the point to the edge of the map
+      const edge = exitPoint(f, p, [p[0] - (1e3 / gn) * g[0], p[1] - (1e3 / gn) * g[1]]);
+      ctx.save(); ctx.strokeStyle = LINE(); ctx.setLineDash([7, 5]); ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(f.X(p[0]), f.Y(p[1])); ctx.lineTo(f.X(edge[0]), f.Y(edge[1])); ctx.stroke(); ctx.restore();
+      if (J === 0) {
+        const ux = -g[0] / gn, uy = -g[1] / gn;
+        arrow(ctx, f.X(p[0]), f.Y(p[1]), f.X(p[0]) + 60 * ux, f.Y(p[1]) - 60 * uy, { color: css('--color-ink'), width: 3, head: 12 });
+        haloLabel(ctx, 'downhill', f.X(p[0]) + 30 * ux + 12 * (uy >= 0 ? 1 : -1), f.Y(p[1]) - 30 * uy - 14, { base: 'bottom' });
+      }
+      // where each trial so far lands: X if rejected, a filled dot for the accepted one, and the move to it
+      let off = 0;
+      const few = ls.trials.length <= 6, tried = ls.trials.slice(0, J), boxes = [];
+      tried.forEach((tr) => {
+        if (!inside(f, tr.q)) { off++; return; }
+        if (tr.ok) {
+          const sg = clipSeg(f, p, tr.q);
+          if (sg) arrow(ctx, f.X(sg[0][0]), f.Y(sg[0][1]), f.X(sg[1][0]), f.Y(sg[1][1]), { color: OK(), width: 3, head: 11 });
+          dot(ctx, f, ...tr.q, { r: 7, color: OK() });
+        } else xMark(ctx, f.X(tr.q[0]), f.Y(tr.q[1]));
+      });
+      // labels, newest first, skipping one that would overlap a label already placed; the accepted one goes below its dot
+      ctx.save(); ctx.font = font(12, 600);
+      [...tried].reverse().forEach((tr) => {
+        if (!inside(f, tr.q) || !(few || tr.ok)) return;
+        const txt = `t = ${frac(tr.t)}`, tw = ctx.measureText(txt).width, X = f.X(tr.q[0]), Y = f.Y(tr.q[1]);
+        const right = X + 11 + tw > w - 6, x0 = right ? X - 11 - tw : X + 11, y0 = tr.ok ? Y + 10 : Y - 23;
+        if (boxes.some(([bx, by]) => Math.abs(bx - x0) < tw + 6 && Math.abs(by - y0) < 15)) return;
+        boxes.push([x0, y0]);
+        haloLabel(ctx, txt, x0, y0, { color: tr.ok ? OK() : BAD(), base: 'top' });
+      });
+      ctx.restore();
+      if (off) haloLabel(ctx, `${off} larger t land${off === 1 ? 's' : ''} off the map`, 16, h - 14, { base: 'bottom', color: BAD(), weight: 400 });
+    }
+    dot(ctx, f, ...start, { r: 6, color: css('--color-ink') });
+    if (K > 0 && inside(f, p)) dot(ctx, f, ...p, { r: 7, color: css('--color-ink') });
+    if (capped()) haloLabel(ctx, `Stopped after ${steps(K)}: f still falling, slowly`, 16, h - 14, { base: 'bottom', color: css('--color-error') });
+    haloLabel(ctx, `point ${fmtInt(K)} of ${fmtInt(pts.length - 1)}`, w - 14, h - 14, { align: 'right', base: 'bottom', color: css('--color-muted'), weight: 400 });
+  }, { label: 'Map · dashed: the downhill line · drag the start' });
+  dragStart(map, fr, () => fn.box, (p) => { start = p; restart(); });
+
+  const slice = view2D(views[1], (ctx, w, h) => {
+    if (done()) { label(ctx, 'At the minimum: nothing to search', w / 2, h / 2, { align: 'center', color: css('--color-muted') }); return; }
+    if (capped()) { label(ctx, `Stopped after ${steps(K)}: each step is tiny here`, w / 2, h / 2, { align: 'center', color: css('--color-muted') }); return; }
+    const { f0, g, g2, trials, acc } = ls, p = pts[K];
+    // t from 0 to T: the accepted trial and up to three rejected ones before it (fixed for the whole search)
+    const T = Math.min(1, acc.t * 8), phi = (t) => fn.f(p[0] - t * g[0], p[1] - t * g[1]), N = 160;
+    const curve = Array.from({ length: N + 1 }, (_, i) => [(T * i) / N, phi((T * i) / N)]);
+    const inRange = trials.filter((tr) => tr.t <= T * 1.0001);
+    const lo = Math.min(...curve.map((q) => q[1]), f0 - ARMIJO_C * 2 * acc.t * g2), hiWant = Math.max(f0, ...inRange.map((tr) => tr.f));
+    const hi = Math.min(hiWant, f0 + 1.5 * (f0 - lo)), span = hi - lo || 1;
+    // four y ticks on round numbers (1, 2, 2.5 or 5 times a power of ten) that cover [lo, hi] with a little room
+    const a0 = lo - 0.04 * span, a1 = hi + 0.12 * span, mag = 10 ** Math.floor(Math.log10((a1 - a0) / 4));
+    const tick = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((d) => Math.floor(a0 / d) * d + 4 * d >= a1) ?? 10 * mag;
+    // late in a run the ticks differ far below f's own size; then put them on f now plus round offsets and name only f now
+    const rel = tick < 1e-3, base = rel ? f0 : 0;
+    const y = [base + Math.floor((a0 - base) / tick) * tick, base + Math.floor((a0 - base) / tick) * tick + 4 * tick];
+    const yd = Math.max(0, Math.min(6, -Math.floor(Math.log10(tick) + 1e-9) + (tick / mag === 2.5 ? 1 : 0)));
+    const P = plot(ctx, w, h, { x: [0, T], y, xLabel: 'how far along the line (t)', xTicks: 8, yTicks: 4, pad: { l: 58, r: 26, t: 108, b: 40 },
+      xFormat: (v) => { const i = Math.round((v / T) * 8); return i === 0 ? '0' : [1, 2, 4, 8].includes(i) ? frac(v) : ''; },
+      yFormat: (v) => { if (!rel) return fmt(v, yd); return Math.abs(v - f0) < tick / 2 ? 'f now' : ''; } });
+    // keep lines inside the plot box: split them where they leave it
+    const clipLine = (pp, opts) => {
+      let seg = [];
+      for (const q of pp) { if (q[1] >= y[0] && q[1] <= y[1]) seg.push(q); else { if (seg.length > 1) P.line(seg, opts); seg = []; } }
+      if (seg.length > 1) P.line(seg, opts);
+    };
+    const need = (t) => f0 - ARMIJO_C * t * g2;
+    clipLine(Array.from({ length: 41 }, (_, i) => { const t = (T * i) / 40; return [t, need(t)]; }), { color: css('--heat-4'), width: 2, dash: [7, 5] });
+    clipLine(curve, { color: LINE(), width: 3 });
+    P.dots([[0, f0]], { color: css('--color-ink'), r: 6 });
+    if (!rel) P.text('f now', 0, f0, { dx: 10, dy: -12, color: css('--color-ink') });
+    const shownTr = inRange.slice(0, Math.max(0, J - (trials.length - inRange.length)));
+    // name the dashed line at the first spot (middle first) in the box whose label clears every trial mark and label
+    const boxesTr = inRange.flatMap((tr) => {
+      const X = P.sx(tr.t), Y = P.sy(Math.min(tr.f, y[1])), right = tr.t > T * 0.7, lx = X + (right ? -42 : 42);
+      return [[X, Y, 18, 18], [lx, tr.f > y[1] ? Y - 15 : Y + (tr.ok ? 18 : -14), 64, 16]];
+    });
+    const tn = [0.72, 0.6, 0.85, 0.5, 0.4, 0.3, 0.2].map((s) => s * T).find((t) => {
+      const cx = P.sx(t), cy = P.sy(need(t)) - 14;
+      return need(t) >= y[0] && need(t) <= y[1] && cx + 40 < w && !boxesTr.some(([bx, by, bw, bh]) => Math.abs(bx - cx) < (bw + 76) / 2 && Math.abs(by - cy) < (bh + 16) / 2);
+    });
+    if (tn !== undefined) haloLabel(ctx, 'needed drop', P.sx(tn), P.sy(need(tn)) - 8, { align: 'center', base: 'bottom', color: css('--heat-4') });
+    // the trials so far, the same marks as on the map; a trial above the box sits on its top edge, labelled above it
+    for (const tr of shownTr) {
+      const yy = Math.min(tr.f, y[1]), up = tr.f > y[1], X = P.sx(tr.t), Y = P.sy(yy);
+      if (tr.ok) P.dots([[tr.t, yy]], { color: OK(), r: 7 }); else xMark(ctx, X, Y);
+      const right = tr.t > T * 0.7, txt = `t = ${frac(tr.t)}${up ? ' ↑' : ''}`;
+      if (up) haloLabel(ctx, txt, X + (right ? 4 : -4), Y - 9, { align: right ? 'right' : 'left', base: 'bottom', color: BAD() });
+      else haloLabel(ctx, txt, X + (right ? -12 : 12), Y + (tr.ok ? 18 : -14), { align: right ? 'right' : 'left', color: tr.ok ? OK() : BAD() });
+    }
+    // what is happening now, in words
+    const more = trials.length - inRange.length, tried = trials.slice(0, J), lastTr = tried[tried.length - 1];
+    let msg, col = css('--color-ink');
+    if (!lastTr) msg = 'First try the full step, t = 1';
+    else if (lastTr.ok) { msg = `t = ${frac(lastTr.t)} is under the needed drop: take it`; col = OK(); }
+    else {
+      const why = lastTr.f >= f0 ? 'f went up' : 'f dropped, but not enough';
+      msg = `t = ${frac(lastTr.t)}: ${why}. Halve it`; col = BAD();
+    }
+    label(ctx, msg, 16, 70, { weight: 600, color: col });
+    if (more > 0 && J > 0) label(ctx, `${Math.min(J, more)} larger t off to the right`, 16, 86, { color: css('--color-muted') });
+    keyRow(ctx, [{ text: 'f along the line', color: LINE() }, { text: 'needed drop (Armijo)', color: css('--heat-4'), dash: [7, 5] }], 16, 44);
+  }, { label: 'f along the dashed line: trials t = 1, ½, ¼, …' });
+
+  segmented(controls, { label: 'Function', options: ['Bowl', 'Rosenbrock'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; restart(); } });
+  const pl = player(controls, { label: 'Search', fps: 4, onFrame: show });
+  stopOffSlide('opt-linesearch', pl);
+  restart();
+});
+
+/* ---- 4.9 Newton's method ----
+   One page, two views on one player (frame k = Newton step k on both). Left, one variable: a lopsided curve, the parabola
+   with f's height, slope and curvature at the point, and the jump to its bottom; a table of the distance to x* per step.
+   Right, two variables: the fitted bowl (dashed ellipses from the Hessian) at the point and the jump to its centre. */
+// 1D: f(x) = e^x − 2x, smooth and lopsided with one minimum; x* is found by bisection on f', not taken from Newton
+// drag keeps the start in [-0.4, 2.45]: further left the curve is nearly straight and the first jump leaves the plot
+const ONE = { f: (x) => Math.exp(x) - 2 * x, d1: (x) => Math.exp(x) - 2, d2: (x) => Math.exp(x),
+  x: [-1.5, 2.5], y: [0, 8], start: 2.3, drag: [-0.4, 2.45], eta: 0.15, tol: 1e-8, cap: 1e5 };
+ONE.min = (() => { let a = -5, b = 5; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (ONE.d1(m) > 0) b = m; else a = m; } return (a + b) / 2; })();
+
+demo('opt-newton', ({ views, controls, readouts }) => {
+  const FN = { Bowl: FUNCS.bowl(5), Rosenbrock: FUNCS.rosenbrock() };
+  // Rosenbrock: from here every fitted bowl closes inside the map and every iterate stays on it; the first bowl is
+  // straight where the real valley bends, and the second jump goes uphill (labelled on the map)
+  const START = { Bowl: [-2.4, 1.3], Rosenbrock: [0.4, -0.3] };
+  const TOL = 1e-8, NCAP = 100, GCAP = 20000;
+  const draws = { Bowl: landscape(FN.Bowl, { n: 9 }), Rosenbrock: landscape(FN.Rosenbrock, { log: true, n: 12 }) };
+  let which = 'Rosenbrock', fn = FN[which], start = START[which], pts = [start], K = 0;   // right: Newton point K
+  let x0 = ONE.start, xs = [x0], K1 = 0, plot1 = null;                                  // left: Newton point K1
+  const fr = () => { const { width, height } = map.size(); return frame(width, height, fn.box); };
+
+  const sD = stat(readouts, { label: '1D: distance to the bottom', hot: true });
+  const s1 = stat(readouts, { label: '1D: steps to within 10⁻⁸' });
+  const s2 = stat(readouts, { label: '2D: steps to f < 10⁻⁸' });
+  const sF = stat(readouts, { label: '2D: f now' });
+
+  // left: the Newton points from x0 until within tol of x*, and fixed-step gradient descent to the same tolerance
+  function run1() {
+    xs = [x0];
+    let x = x0;
+    while (Math.abs(x - ONE.min) >= ONE.tol && xs.length < 60) { x -= ONE.d1(x) / ONE.d2(x); xs.push(x); }
+    let y = x0, n = 0;
+    while (Math.abs(y - ONE.min) >= ONE.tol && n < ONE.cap) { y -= ONE.eta * ONE.d1(y); n++; }
+    s1.set(`${fmtInt(xs.length - 1)} vs ${n < ONE.cap ? fmtInt(n) : `over ${fmtInt(ONE.cap)}`}`, `  Newton vs GD, step ${fmt(ONE.eta, 2)}`);
+  }
+  // right: Newton from the start, and gradient descent with line search (4.8) to the same f
+  function run2() {
+    let p = start, n = 0, fall = 0;   // fall: steps where f curved down and a downhill step stood in
     pts = [start];
     while (fn.f(p[0], p[1]) >= TOL && n < NCAP && Number.isFinite(p[0] + p[1])) { const m = newton(fn, p); p = m.next; pts.push(p); n++; if (!m.pd) fall++; }
-    if (fn.f(p[0], p[1]) < TOL) sN.set(fmtInt(n), fall ? `  incl. ${fall} gradient` : ''); else sN.set(`over ${NCAP}`, '  (cap)');
-    gd = [start]; p = start; let k = 0;
-    while (fn.f(p[0], p[1]) >= TOL && k < GCAP) { p = backtrack(fn, p).acc.q; gd.push(p); k++; }
-    if (fn.f(p[0], p[1]) < TOL) sG.set(fmtInt(k)); else sG.set(`over ${fmtInt(GCAP)}`, '  (cap)');
+    const nN = fn.f(p[0], p[1]) < TOL ? fmtInt(n) : `over ${NCAP}`;
+    p = start; let k = 0;
+    while (fn.f(p[0], p[1]) >= TOL && k < GCAP) { p = backtrack(fn, p).acc.q; k++; }
+    const nG = fn.f(p[0], p[1]) < TOL ? fmtInt(k) : `over ${fmtInt(GCAP)}`;
+    s2.set(`${nN} vs ${nG}`, `  Newton vs line search${fall ? ` (${fall} downhill)` : ''}`);
   }
-  function here() {
-    const p = pts[K], { l1, l2 } = eig2(fn.hess(p[0], p[1]));
-    sH.set(l1 > 0 ? 'positive definite' : l2 < 0 ? 'negative definite' : 'indefinite');
-    sF.set(fmtF(fn.f(p[0], p[1])), `  after ${steps(K)}`);
+  // one player for both views: frame k is step k on each (a view that has arrived stays at its bottom)
+  function rewind() { pl.stop(); pl.frames = Math.max(xs.length, pts.length) - 1; pl.go(0); }
+  function onFrame(k) {
+    K1 = Math.min(k, xs.length - 1); K = Math.min(k, pts.length - 1);
+    sD.set(sci(Math.abs(xs[K1] - ONE.min)), `  after ${steps(K1)}`);
+    const p = pts[K]; sF.set(fmtF(fn.f(p[0], p[1])), `  after ${steps(K)}`);
+    one.redraw(); map.redraw();
   }
-  // a new start or function: run both methods again and go back to the start (the frame this scene opens at)
-  function restart() { pl.stop(); counts(); pl.frames = pts.length - 1; pl.go(0); }
 
-  const view = view2D(views[0], (ctx, w, h) => {
+  const one = view2D(views[0], (ctx, w, h) => {
+    const P = plot(ctx, w, h, { x: ONE.x, y: ONE.y, xLabel: 'x', xTicks: 8, yTicks: 4, pad: { l: 40, r: 20, t: 64, b: 36 }, xFormat: (v) => fmt(v, 1), yFormat: (v) => fmt(v, 0) });
+    plot1 = P;
+    const inY = (v) => v >= ONE.y[0] && v <= ONE.y[1];
+    const sample = (g) => Array.from({ length: 241 }, (_, i) => { const x = ONE.x[0] + ((ONE.x[1] - ONE.x[0]) * i) / 240; return [x, g(x)]; });
+    const clipLine = (pp, opts) => { let seg = []; for (const q of pp) { if (inY(q[1])) seg.push(q); else { if (seg.length > 1) P.line(seg, opts); seg = []; } } if (seg.length > 1) P.line(seg, opts); };
+    clipLine(sample(ONE.f), { color: css('--color-ink'), width: 2.5 });
+    // the true bottom, found by bisection
+    const ms = [P.sx(ONE.min), P.sy(ONE.f(ONE.min))];
+    ctx.save(); ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ms[0] - 5, ms[1] - 5); ctx.lineTo(ms[0] + 5, ms[1] + 5); ctx.moveTo(ms[0] - 5, ms[1] + 5); ctx.lineTo(ms[0] + 5, ms[1] - 5); ctx.stroke(); ctx.restore();
+    label(ctx, 'x*', ms[0], ms[1] + 10, { align: 'center', base: 'top', color: css('--color-muted') });
+    // earlier points, faded
+    for (let i = 0; i < K1; i++) P.dots([[xs[i], ONE.f(xs[i])]], { color: css('--color-ink', 0.3), r: 4, ring: false });
+    const x = xs[K1], fx = ONE.f(x), s = ONE.d1(x), c = ONE.d2(x), xn = x - s / c, qn = fx - (s * s) / (2 * c);
+    if (Math.abs(x - ONE.min) >= 1e-3) {
+      // the parabola with f's height, slope and curvature at x
+      clipLine(sample((u) => fx + s * (u - x) + 0.5 * c * (u - x) ** 2), { color: css('--heat-4'), width: 2.5, dash: [8, 5] });
+      // the slope at x: a tangent, 75 px each way (cut to the plot box), in its own colour, named at its upper end
+      const ex = P.iw / (ONE.x[1] - ONE.x[0]), ey = (-s * P.ih) / (ONE.y[1] - ONE.y[0]), en = 75 / Math.hypot(ex, ey);
+      const top = P.pad.t + 4, k = Math.min(1, ...[-1, 1].map((sd) => { const yy = P.sy(fx) + sd * ey * en; return yy < top ? (P.sy(fx) - top) / Math.abs(ey * en) : 1; }));
+      const ends = [-1, 1].map((sd) => [P.sx(x) + sd * ex * en * k, P.sy(fx) + sd * ey * en * k]);
+      ctx.save(); ctx.strokeStyle = css('--channel-b'); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(...ends[0]); ctx.lineTo(...ends[1]); ctx.stroke(); ctx.restore();
+      const up = ends[0][1] < ends[1][1] ? ends[0] : ends[1], nearRight = up[0] > w - 70;
+      haloLabel(ctx, 'slope', up[0] + (nearRight ? -8 : 8), up[1] + 2, { align: nearRight ? 'right' : 'left', base: 'top', color: css('--channel-b') });
+      // the jump: from the point to the parabola's bottom, then straight to f at the new x
+      if (Math.abs(xn - x) > 1e-3 && inY(qn)) arrow(ctx, P.sx(x), P.sy(fx), P.sx(xn), P.sy(qn), { color: css('--heat-4'), width: 2.5, head: 11 });
+      if (inY(qn)) {
+        P.line([[xn, qn], [xn, ONE.f(xn)]], { color: css('--color-ink', 0.5), width: 1.5, dash: [2, 3] });
+        P.dots([[xn, qn]], { color: css('--heat-4'), r: 5 });
+        // under the bottom dot unless that is too near the axis; to its right unless that runs off the view
+        const lr = xn > x && P.sx(xn) + 140 < w, ly = P.sy(qn) + 16 > P.pad.t + P.ih - 8 ? P.sy(qn) - 22 : P.sy(qn) + 16;
+        if (Math.abs(xn - ONE.min) > 0.4) haloLabel(ctx, 'its bottom: jump here', P.sx(xn) + (lr ? 10 : -10), ly, { align: lr ? 'left' : 'right', color: css('--heat-4') });
+        ctx.save(); ctx.beginPath(); ctx.arc(P.sx(xn), P.sy(ONE.f(xn)), 6, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = css('--color-ink'); ctx.stroke(); ctx.restore();
+      }
+    } else label(ctx, 'at the bottom', P.sx(x), P.sy(fx) - 22, { align: 'center', color: css('--color-success'), weight: 600 });
+    P.dots([[x, fx]], { color: css('--color-ink'), r: 7 });
+    // the distance to x* after each step so far: it roughly squares each time
+    ctx.save(); ctx.font = font(12); ctx.textBaseline = 'middle';
+    const tx = P.pad.l + 14, ty = P.pad.t + 12;
+    ctx.fillStyle = css('--color-paper', 0.85); ctx.fillRect(tx - 6, ty - 10, 118, 17 * (K1 + 1) + 20);
+    ctx.fillStyle = css('--color-muted'); ctx.textAlign = 'left'; ctx.fillText('step', tx, ty); ctx.fillText('distance to x*', tx + 40, ty);
+    for (let i = 0; i <= K1; i++) {
+      ctx.font = font(12, i === K1 ? 700 : 400); ctx.fillStyle = css('--color-ink');
+      ctx.textAlign = 'right'; ctx.fillText(String(i), tx + 22, ty + 17 * (i + 1));
+      ctx.textAlign = 'left'; ctx.fillText(sci(Math.abs(xs[i] - ONE.min)), tx + 40, ty + 17 * (i + 1));
+    }
+    ctx.restore();
+    keyRow(ctx, [{ text: 'f(x)', color: css('--color-ink') }, { text: 'parabola: same height, slope, curvature', color: css('--heat-4'), dash: [8, 5] }], 14, 44);
+  }, { label: 'One variable · drag to move the start' });
+  one.onPointer(({ x, type, down }) => {
+    if (!plot1 || !(type === 'down' || (type === 'move' && down))) return;
+    x0 = Math.max(ONE.drag[0], Math.min(ONE.drag[1], plot1.ix(x)));
+    run1(); rewind();
+  });
+  one.canvas.style.touchAction = 'none'; one.canvas.style.cursor = 'crosshair';
+
+  const map = view2D(views[1], (ctx, w, h) => {
     const f = frame(w, h, fn.box);
     draws[which](ctx, f, w, h);
     cross(ctx, f, fn.min[0]);
-    clipPath(ctx, f, gd, { color: css('--color-ink', 0.55), width: 1.5, dash: [4, 3] });
     const shown = pts.slice(0, K + 1), p = shown[shown.length - 1], m = newton(fn, p);
     if (m.pd && fn.f(p[0], p[1]) > 1e-14) {
-      // the model q(x) = f + g.d + d'Hd/2 has its minimum at m.next; its contour through p is (x - c)'H(x - c) = g'H^-1 g
+      // the fitted bowl q(x) = f + g.d + d'Hd/2 has its bottom at m.next; its contour through p is (x - c)'H(x - c) = g'H^-1 g
       const c = m.next, r2 = (p[0] - c[0]) * m.g[0] + (p[1] - c[1]) * m.g[1], { l1, l2, v1, v2 } = eig2(m.H);
+      const N = 160, ring = (s) => Array.from({ length: N + 1 }, (_, i) => {
+        const r = Math.sqrt(Math.max(0, r2)) * s, th = (2 * Math.PI * i) / N, a1 = (r * Math.cos(th)) / Math.sqrt(l1), a2 = (r * Math.sin(th)) / Math.sqrt(l2);
+        return [c[0] + a1 * v1[0] + a2 * v2[0], c[1] + a1 * v1[1] + a2 * v2[1]];
+      });
+      // the ring through the point and one at half its size; if neither closes inside the map (a start dragged far
+      // out), add the largest ring that does, so a whole bowl always shows around its bottom
+      const scales = [1, 0.5];
+      if (inside(f, c) && !ring(0.5).every((q) => inside(f, q))) {
+        let s = 0.25; while (s > 1e-3 && !ring(s).every((q) => inside(f, q))) s /= 2;
+        if (s > 1e-3) scales.push(s);
+      }
       ctx.save(); ctx.strokeStyle = css('--heat-4'); ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
-      for (const s of [1, 0.5]) {
-        const r = Math.sqrt(Math.max(0, r2)) * s, N = 160;
+      for (const s of scales) {
         let prev = null; ctx.beginPath();
-        for (let i = 0; i <= N; i++) {
-          const th = (2 * Math.PI * i) / N, a1 = (r * Math.cos(th)) / Math.sqrt(l1), a2 = (r * Math.sin(th)) / Math.sqrt(l2);
-          const q = [c[0] + a1 * v1[0] + a2 * v2[0], c[1] + a1 * v1[1] + a2 * v2[1]];
+        for (const q of ring(s)) {
           if (inside(f, q)) { if (prev) ctx.lineTo(f.X(q[0]), f.Y(q[1])); else ctx.moveTo(f.X(q[0]), f.Y(q[1])); prev = q; } else prev = null;
         }
         ctx.stroke();
@@ -596,136 +894,28 @@ demo('opt-newton', ({ views, controls, readouts }) => {
       ctx.restore();
       const sg = clipSeg(f, p, c);
       if (sg) arrow(ctx, f.X(sg[0][0]), f.Y(sg[0][1]), f.X(sg[1][0]), f.Y(sg[1][1]), { color: css('--heat-4'), width: 2.5 });
-      if (inside(f, c)) cross(ctx, f, c, 5);
+      if (inside(f, c)) dot(ctx, f, ...c, { r: 5, color: css('--heat-4') });
+      // honest check: the bowl's own prediction of f at its bottom against the real f there
+      // (rounding noise far below f now shows as 0, so a true bowl reads 0 and 0)
+      const f0 = fn.f(p[0], p[1]), tiny = (v) => (Math.abs(v) < 1e-12 * Math.max(1, f0) ? 0 : v);
+      const pred = tiny(f0 + 0.5 * (m.g[0] * m.d[0] + m.g[1] * m.d[1])), real = tiny(fn.f(c[0], c[1]));
+      haloLabel(ctx, `bowl predicts f = ${fmtF(pred)} at its bottom · real f there = ${fmtF(real)}`, 14, h - 14, { base: 'bottom', weight: 400 });
+      // the bowl is only a local fit: when the real f at its bottom is higher than here, say so on the map
+      if (real > f0) haloLabel(ctx, 'Real f is not a bowl here: this jump goes uphill', 14, h - 34, { base: 'bottom', color: css('--color-error'), size: 13 });
     } else if (!m.pd) {
-      label(ctx, 'Hessian not positive definite: the model has no minimum, so Step takes a gradient step', 16, h - 16, { color: css('--color-error'), base: 'bottom', weight: 600 });
-    }
+      haloLabel(ctx, 'f curves down here: no bowl to fit, so this step just goes downhill', 14, h - 14, { color: css('--color-error'), base: 'bottom' });
+    } else haloLabel(ctx, which === 'Bowl' ? `at the bottom after ${steps(K)}: the fitted bowl was the real one` : 'at the bottom', 14, h - 14, { color: css('--color-success'), base: 'bottom' });
     clipPath(ctx, f, shown, { color: css('--color-ink'), width: 2.5, dots: 3 });
-    dot(ctx, f, ...start, { r: 7 });
-    if (shown.length > 1 && inside(f, p)) dot(ctx, f, ...p, { r: 5, color: css('--color-ink') });
-    else if (!inside(f, p)) { label(ctx, 'current point is off the map', 16, h - 16, { color: css('--color-error'), base: 'bottom', weight: 600 }); }
-    key(ctx, w, [{ text: 'Newton', color: css('--color-ink') }, { text: 'local model (Hessian)', color: css('--heat-4'), dash: [7, 5] }, { text: 'GD with line search', color: css('--color-ink', 0.55), dash: [4, 3] }]);
-  }, { label: 'Drag the start · Step jumps to the dashed model’s minimum' });
-  dragStart(view, fr, () => fn.box, (p) => { start = p; restart(); });
+    dot(ctx, f, ...start, { r: 6, color: css('--color-ink') });
+    if (shown.length > 1 && inside(f, p)) dot(ctx, f, ...p, { r: 7, color: css('--color-ink') });
+    else if (!inside(f, p)) haloLabel(ctx, 'current point is off the map', 14, h - 54, { color: css('--color-error'), base: 'bottom' });
+    key(ctx, w, [{ text: 'Newton path', color: css('--color-ink') }, { text: 'fitted bowl here', color: css('--heat-4'), dash: [7, 5] }]);
+  }, { label: 'Two variables · drag the start' });
+  dragStart(map, fr, () => fn.box, (p) => { start = p; run2(); rewind(); });
 
-  segmented(controls, { label: 'Function', options: ['Bowl', 'Rosenbrock'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; restart(); } });
-  // slow: each frame is one whole jump, with its model drawn
-  const pl = player(controls, { label: 'Newton step', fps: 1.5, onFrame: (k) => { K = Math.min(k, pts.length - 1); here(); view.redraw(); } });
+  segmented(controls, { label: '2D map', options: ['Rosenbrock', 'Bowl'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; run2(); rewind(); } });
+  // slow: each frame is one whole jump, with its parabola and bowl drawn
+  const pl = player(controls, { label: 'Newton step', fps: 1.2, onFrame });
   stopOffSlide('opt-newton', pl);
-  restart();
-});
-
-/* ---- 4.9 backtracking line search ---- */
-demo('opt-linesearch', ({ views, controls, readouts }) => {
-  const FN = { Bowl: FUNCS.bowl(5), Rosenbrock: FUNCS.rosenbrock() };
-  const START = { Bowl: [-2.4, 1.3], Rosenbrock: [-1.2, 1] };
-  const draws = { Bowl: landscape(FN.Bowl, { n: 9 }), Rosenbrock: landscape(FN.Rosenbrock, { log: true, n: 12 }) };
-  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], all = [], ls = null, K = 0, sched = [0];   // K: the point shown
-  const fr = () => { const { width, height } = map.size(); return frame(width, height, fn.box, { top: 30 }); };
-
-  const sT = stat(readouts, { label: 'Trials this step' });
-  const sA = stat(readouts, { label: 'Accepted t' });
-  const sD = stat(readouts, { label: 'f decrease' });
-  const sC = stat(readouts, { label: 'Armijo: f(new) ≤ f − c·t·|∇f|²', hot: true });
-  const frac = (t) => (t === 1 ? '1' : `1/${fmtInt(1 / t)}`);
-
-  // the whole run: the search at each point and the point it accepts, until the gradient vanishes or 500 points
-  function run() {
-    pts = [start]; all = [];
-    for (;;) {
-      const r = backtrack(fn, pts[pts.length - 1]); all.push(r);
-      if (r.g2 < 1e-20 || pts.length >= 500) break;
-      pts.push(r.acc.q);
-    }
-    // one frame per point for the first 30, then faster (as in the race), so a 500-point run plays in seconds
-    sched = [0];
-    while (sched[sched.length - 1] < pts.length - 1) { const q = sched[sched.length - 1]; sched.push(Math.min(pts.length - 1, q + 1 + Math.floor(q / 30))); }
-  }
-  // the readouts for the search made at frame K
-  function search() {
-    ls = all[K];
-    const a = ls.acc;
-    if (ls.g2 < 1e-20) { sT.set('0'); sA.set('–'); sD.set('0', '  at the minimum'); sC.set('–'); return; }
-    sT.set(fmtInt(ls.trials.length), ls.trials.length > 1 ? `  (${ls.trials.length - 1} rejected)` : '');
-    sA.set(frac(a.t), `  = ${fmt(a.t, a.t < 0.01 ? 5 : 3)}`);
-    sD.set(fmtF(ls.f0 - a.f));
-    sC.set(`${fmtF(a.f)} ≤ ${fmtF(a.bound)}`, a.ok ? '  holds' : '  fails');
-  }
-  function redraw() { search(); map.redraw(); line.redraw(); }
-  // a new start or function: run again and go back to the start (the frame this scene opens at)
-  function restart() { pl.stop(); run(); pl.frames = sched.length - 1; pl.go(0); }
-
-  const map = view2D(views[0], (ctx, w, h) => {
-    const f = frame(w, h, fn.box, { top: 30 });
-    draws[which](ctx, f, w, h);
-    cross(ctx, f, fn.min[0]);
-    const shown = pts.slice(0, K + 1), p = shown[shown.length - 1];
-    clipPath(ctx, f, shown, { color: css('--color-ink'), width: 2.5, dots: 3 });
-    if (ls && ls.g2 > 1e-20) {
-      // the search line and the trial points on it
-      const far = visible(f, [p, ls.trials[0].q]);
-      const end = far.exit || ls.trials[0].q;
-      ctx.save(); ctx.strokeStyle = css('--color-ink', 0.5); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(f.X(p[0]), f.Y(p[1])); ctx.lineTo(f.X(end[0]), f.Y(end[1])); ctx.stroke(); ctx.restore();
-      for (const tr of ls.trials) if (inside(f, tr.q)) dot(ctx, f, ...tr.q, tr.ok ? { r: 6, color: css('--heat-4') } : { r: 4, color: css('--color-muted', 0.6), ring: false });
-    }
-    dot(ctx, f, ...start, { r: 7, color: css('--color-ink') });
-    if (K > 0) dot(ctx, f, ...p, { r: 5, color: css('--color-ink') });
-    label(ctx, `step ${fmtInt(K)} of ${fmtInt(pts.length - 1)}`, w - 14, h - 14, { align: 'right', base: 'bottom', color: css('--color-muted') });
-  }, { label: 'Path · dashed: downhill line · drag the start' });
-  dragStart(map, fr, () => fn.box, (p) => { start = p; restart(); });
-
-  const line = view2D(views[1], (ctx, w, h) => {
-    if (!ls || ls.g2 < 1e-20) { label(ctx, 'At the minimum: nothing to search', w / 2, h / 2, { align: 'center', color: css('--color-muted') }); return; }
-    const { f0, g, g2, trials, acc } = ls, p = pts[K];
-    // t range: the accepted trial and up to three rejected ones before it
-    const T = Math.min(1, acc.t * 8), phi = (t) => fn.f(p[0] - t * g[0], p[1] - t * g[1]), N = 160;
-    const curve = Array.from({ length: N + 1 }, (_, i) => [(T * i) / N, phi((T * i) / N)]);
-    const inRange = trials.filter((tr) => tr.t <= T * 1.0001);
-    const lo = Math.min(...curve.map((q) => q[1]), f0 - ARMIJO_C * 2 * acc.t * g2), hiWant = Math.max(f0, ...inRange.map((tr) => tr.f));
-    const hi = Math.min(hiWant, f0 + 1.5 * (f0 - lo)), span = hi - lo || 1;
-    // four y ticks on round numbers (1, 2, 2.5 or 5 times a power of ten) that cover [lo, hi] with a little room
-    const a0 = lo - 0.04 * span, a1 = hi + 0.1 * span, mag = 10 ** Math.floor(Math.log10((a1 - a0) / 4));
-    const tick = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((d) => Math.floor(a0 / d) * d + 4 * d >= a1) ?? 10 * mag;
-    // late in a run the ticks differ far below f's own size; then put them on f now plus round offsets
-    const rel = tick < 1e-3, base = rel ? f0 : 0;
-    const y = [base + Math.floor((a0 - base) / tick) * tick, base + Math.floor((a0 - base) / tick) * tick + 4 * tick];
-    const yd = Math.max(0, Math.min(6, -Math.floor(Math.log10(tick) + 1e-9) + (tick / mag === 2.5 ? 1 : 0)));
-    const pl = plot(ctx, w, h, { x: [0, T], y, xLabel: 't', xTicks: 8, yTicks: 4, pad: { l: 58, r: 30, t: 92, b: 40 },
-      // T is a power of two: label only T/8, T/4, T/2 and T (the trial points) as fractions
-      xFormat: (v) => { const i = Math.round((v / T) * 8); return i === 0 ? '0' : [1, 2, 4, 8].includes(i) ? frac(v) : ''; }, yFormat: (v) => { if (!rel) return fmt(v, yd); const d = v - f0; return Math.abs(d) < tick / 2 ? 'f now' : (d > 0 ? '+' : '') + d.toExponential(1).replace('-', '−'); } });
-    // keep lines inside the plot box: split them where they leave it
-    const clipLine = (pts2, opts) => {
-      let seg = [];
-      for (const q of pts2) { if (q[1] >= y[0] && q[1] <= y[1]) seg.push(q); else { if (seg.length > 1) pl.line(seg, opts); seg = []; } }
-      if (seg.length > 1) pl.line(seg, opts);
-    };
-    clipLine([[0, f0], [T, f0]], { color: css('--color-ink', 0.3), width: 1, dash: [2, 4] });
-    clipLine(Array.from({ length: 41 }, (_, i) => { const t = (T * i) / 40; return [t, f0 - ARMIJO_C * t * g2]; }), { color: css('--heat-4'), width: 2, dash: [7, 5] });
-    clipLine(curve, { color: css('--color-ink'), width: 2.5 });
-    for (const tr of inRange) {
-      const yy = Math.min(tr.f, y[1]), off = tr.f > y[1];
-      if (tr.ok) pl.dots([[tr.t, yy]], { color: css('--heat-4'), r: 7 });
-      else pl.dots([[tr.t, yy]], { color: css('--color-muted', 0.55), r: 5, ring: false });
-      pl.text(`t = ${frac(tr.t)}${off ? ' ↑' : ''}`, tr.t, yy, tr.ok ? { dy: 28, align: 'center', color: css('--color-ink') }
-        : off ? { dy: 16, dx: -8, align: 'right', color: css('--color-muted') } : { dx: 10, dy: 2, align: 'left', color: css('--color-muted') });
-    }
-    // a key in one row under the view label, and a note for trials off to the right
-    ctx.save(); ctx.font = font(12); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    let kx = 16;
-    for (const it of [{ text: 'φ(t) = f(x − t∇f)', color: css('--color-ink'), dash: [] }, { text: `Armijo line f − c·t·|∇f|², c = ${ARMIJO_C}`, color: css('--heat-4'), dash: [7, 5] }]) {
-      ctx.strokeStyle = it.color; ctx.lineWidth = 2.5; ctx.setLineDash(it.dash);
-      ctx.beginPath(); ctx.moveTo(kx, 46); ctx.lineTo(kx + 20, 46); ctx.stroke();
-      ctx.fillStyle = css('--color-ink'); ctx.fillText(it.text, kx + 26, 46);
-      kx += 26 + ctx.measureText(it.text).width + 22;
-    }
-    ctx.restore();
-    const more = trials.length - inRange.length;
-    if (more > 0) label(ctx, `+ ${more} larger t rejected, off to the right`, 16, 68, { color: css('--color-muted') });
-  }, { label: 'Along the downhill line: trials t = 1, 1/2, 1/4, …' });
-
-  segmented(controls, { label: 'Function', options: ['Bowl', 'Rosenbrock'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; restart(); } });
-  const pl = player(controls, { label: 'Progress', fps: 12, onFrame: (k) => { K = sched[Math.min(k, sched.length - 1)]; redraw(); } });
-  stopOffSlide('opt-linesearch', pl);
-  restart();
+  run1(); run2(); rewind();
 });
