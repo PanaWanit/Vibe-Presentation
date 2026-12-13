@@ -3,7 +3,7 @@ from api import *
 # Part 7, last topic: vector quantisation, residual VQ and neural audio codecs. Scenes: js/extra/78_rvq.js
 # (numeric core in js/extra/78_rvq_core.js). Every codebook is trained in the page; the 2-D errors are measured on
 # held-out points, the codec numbers on the clip. The last two slides are a toy (fixed transform + RVQ), labelled so.
-subsection('RVQ')
+subsection('Codec')
 
 scene('sp-rvq-vq', '7.10', 'One codebook: each extra bit doubles the table',
       step('', ul('Send only the <b>index</b> of the nearest codeword',
@@ -22,8 +22,6 @@ scene('sp-rvq-bits', '7.12', 'Same bits: more error, a far smaller table',
                   'RVQ stores N × K codewords, not K<sup>N</sup>',
                   'Drop late stages: lower bitrate, same codebooks')),
       panel=PANEL_2, nav='Trade-off')
-
-subsection('Codec')
 
 # The reference numbers in the last bullet: a neural codec at 24 kHz with 75 latent frames per second,
 # 8 codebooks of 1,024 entries (10 bits each).
