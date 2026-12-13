@@ -124,6 +124,9 @@ demo('opt-hull', ({ views, controls, readouts }) => {
     view.redraw();
   }
   S = player(controls, { frames: T.frames.length - 1, onFrame: show, label: 'Frame', fps: 10 });
+  const slide = document.getElementById('opt-hull');   // stop Play when the presenter leaves the slide mid-animation
+  if (slide) new MutationObserver(() => { if (!slide.classList.contains('is-current')) S.stop(); })
+    .observe(slide, { attributes: true, attributeFilter: ['class'] });
   const recompute = () => { S.stop(); T = hullTrace(pts); S.frames = T.frames.length - 1; S.go(S.frames); };
 
   let grabbed = -1;
@@ -275,6 +278,9 @@ demo('opt-lp', ({ views, controls, readouts }) => {
     view.redraw();
   }
   S = player(controls, { frames: walk.length - 1, onFrame: show, label: 'Pivot', fps: 1 / 0.7 });
+  const slide = document.getElementById('opt-lp');   // stop Play when the presenter leaves the slide mid-animation
+  if (slide) new MutationObserver(() => { if (!slide.classList.contains('is-current')) S.stop(); })
+    .observe(slide, { attributes: true, attributeFilter: ['class'] });
 
   view.onPointer(({ x, y, type, down }) => {
     if (!(type === 'down' || (type === 'move' && down))) return;
