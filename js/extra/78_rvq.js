@@ -1,7 +1,8 @@
-// Speech part, last topic: vector quantisation, residual VQ and a toy audio codec. Four scenes:
+// Speech part, last topic: vector quantisation, residual VQ and a toy audio codec. Five scenes:
 //   sp-rvq-vq      one codebook on 2-D points: cells, a point snapping to its codeword, table size and error per bit
 //   sp-rvq-stages  residual VQ stage by stage: data space on the left, the current stage's residual space on the right
 //   sp-rvq-bits    equal bits: error and table size of one codebook against a stack of small ones
+//   sp-rvq-frame   one frame of the voice clip down the stack: residual and codeword per stage, the stored indices, the decoder's sum
 //   sp-rvq-codec   a toy codec on the voice clip: log-mel frames -> RVQ tokens -> sum of codewords (-> Griffin-Lim to play)
 // All codebooks are trained in the page (k-means, seeded; js/extra/78_rvq_core.js) and every number shown is measured:
 // the 2-D errors on held-out points from the same generator, the codec's on the clip its codebooks were fitted to.
@@ -414,13 +415,240 @@ async function clipBytes(url) {
 }
 const yieldNow = () => new Promise((r) => setTimeout(r, 0));
 
+/* ------------------------------------------------------------------ */
+/* the toy codec's data: the clip is decoded, analysed and quantised once, and shared by sp-rvq-frame and sp-rvq-codec */
+/* ------------------------------------------------------------------ */
+export const CODEC = {
+  RATE: 22050, N: 1024, HOP: 256, BANDS: 80, K: 16, NQ: 8, PCM_BITS: 16,
+  status: 'Decoding the clip…', origBuf: null, samples: null, sr: 22050, dur: 0, T: 0, bank: null, feat: null, books: [], tokens: [], errs: [],
+};
+const codecWatchers = new Set();
+let codecStarted = false;
+/** Start the analysis (first caller only) and call watch() after every step: clip decoded, frames ready, each RVQ stage. */
+function codecLoad(clip, watch) {
+  codecWatchers.add(watch);
+  if (codecStarted) { watch(); return; }
+  codecStarted = true;
+  const { RATE, N, HOP, BANDS, K, NQ } = CODEC;
+  const tell = () => codecWatchers.forEach((fn) => fn());
+  (async () => {
+    try {
+      const bytes = await clipBytes(clip.currentSrc || clip.src);
+      const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const origBuf = await new Offline(1, 1, RATE).decodeAudioData(bytes);
+      const sr = origBuf.sampleRate, samples = new Float32Array(origBuf.length);
+      for (let c = 0; c < origBuf.numberOfChannels; c++) { const d = origBuf.getChannelData(c); for (let i = 0; i < d.length; i++) samples[i] += d[i] / origBuf.numberOfChannels; }
+      Object.assign(CODEC, { origBuf, sr, dur: origBuf.duration, samples, status: 'Analysing…' });
+      tell(); await yieldNow();
+      // the fixed "encoder": STFT -> log-mel. The codebooks are fitted to the frames that lie half a hop between the
+      // encoded ones: none of the scored frames is a training vector, but they overlap them and come from the same
+      // clip, so the error shown is still a fit to this clip, and is labelled so.
+      const bank = C.melBank(sr, N, BANDS), feat = C.logMel(C.stft(samples, N, HOP), bank), T = feat.T;
+      Object.assign(CODEC, { bank, feat, T });
+      const extra = C.logMel(C.stft(samples, N, HOP / 2), bank), nTrain = extra.T >> 1;
+      const res = new Float32Array(nTrain * BANDS);
+      for (let i = 0; i < nTrain; i++) for (let j = 0; j < BANDS; j++) res[i * BANDS + j] = Math.max(extra.db[(2 * i + 1) * BANDS + j], feat.floor);
+      const rms = (a) => { let e = 0; for (let i = 0; i < a.length; i++) e += (a[i] - feat.db[i]) ** 2; return Math.sqrt(e / a.length); };
+      tell();
+      for (let s = 0; s < NQ; s++) {                   // one stage per tick: the token grid fills in row by row
+        await yieldNow();
+        CODEC.books.push(C.rvqStageD(res, nTrain, BANDS, K, 20, 40 + s));
+        CODEC.tokens = C.rvqEncodeD(CODEC.books, K, BANDS, feat.db, T);
+        CODEC.errs[s + 1] = rms(C.rvqDecodeD(CODEC.books, CODEC.tokens, K, BANDS, T, s + 1));
+        tell();
+      }
+    } catch (err) {
+      console.error('sp-rvq: could not prepare the clip', err);
+      CODEC.status = `Could not prepare the clip: ${err.message}`;
+      tell();
+    }
+  })();
+}
+/** The frame shown at rest on both codec slides: the middle of a word. */
+const restTime = () => CODEC.dur * 0.42;
+const frameOf = (t) => Math.max(0, Math.min(CODEC.T - 1, Math.round(t * CODEC.sr / CODEC.HOP)));
+/** A colour that names a codebook index (a label, not a level); the same on both codec slides. */
+const indexCss = (k) => heatCss(0.14 + 0.86 * k / (CODEC.K - 1));
+const indexInk = (k) => (k / (CODEC.K - 1) > 0.45 ? css('--heat-0') : css('--heat-6'));
+/** Log-mel picture: one pixel per (frame, band), colour = dB between the floor and the peak. */
+function melPicture(dbv) {
+  const { T, BANDS, feat } = CODEC;
+  const cv = document.createElement('canvas'); cv.width = T; cv.height = BANDS;
+  const c = cv.getContext('2d'), image = c.createImageData(T, BANDS), px = image.data, span = feat.peak - feat.floor;
+  const lut = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) { const col = heatRgb(i / 255); lut[i * 3] = col[0] * 255; lut[i * 3 + 1] = col[1] * 255; lut[i * 3 + 2] = col[2] * 255; }
+  for (let f = 0; f < T; f++) for (let m = 0; m < BANDS; m++) {
+    const v = Math.max(0, Math.min(1, (dbv[f * BANDS + m] - feat.floor) / span)), o = ((BANDS - 1 - m) * T + f) * 4, q = Math.round(v * 255) * 3;
+    px[o] = lut[q]; px[o + 1] = lut[q + 1]; px[o + 2] = lut[q + 2]; px[o + 3] = 255;
+  }
+  c.putImageData(image, 0, 0);
+  return cv;
+}
+/** The mel band whose centre is nearest to hz. */
+function bandAt(hz) {
+  const { bank, BANDS } = CODEC;
+  let m = 0; for (let j = 1; j < BANDS; j++) if (Math.abs(bank.centre[j] - hz) < Math.abs(bank.centre[m] - hz)) m = j;
+  return m;
+}
+const hzWord = (hz) => (hz < 1000 ? `${hz} Hz` : `${hz / 1000} kHz`);
+
+/* ------------------------------------------------------------------ */
+/* sp-rvq-frame: one frame of the clip, stage by stage                  */
+/* ------------------------------------------------------------------ */
+demo('sp-rvq-frame', ({ root, views, controls, readouts }) => {
+  const { HOP, BANDS, K, NQ, PCM_BITS } = CODEC, KBITS = Math.log2(K);
+  const clip = root.querySelector('audio');
+  const PAD = { l: 58, r: 16 };
+  let f = -1, keep = NQ, img = null, chain = null, chainFor = '';
+
+  const sBits = stat(readouts, { label: 'Stored for this frame', hot: true });
+  const sPcm = stat(readouts, { label: `As ${PCM_BITS}-bit PCM` });
+  const sErr = stat(readouts, { label: 'This frame, rebuilt: off by' });
+  const sBook = stat(readouts, { label: `Codebooks: ${NQ} × ${K} × ${BANDS} numbers` });
+
+  /** The frame shown first: the one with the highest mean level, so a voiced sound with clear peaks. */
+  function loudest() {
+    const { feat, T } = CODEC;
+    let best = 0, top = -Infinity;
+    for (let i = 0; i < T; i++) { let m = 0; for (let j = 0; j < BANDS; j++) m += feat.db[i * BANDS + j]; if (m > top) { top = m; best = i; } }
+    return best;
+  }
+  /** Walk frame f down the stack: what goes into each stage, the codeword it picks, the running sum and the error left. */
+  function walk() {
+    const { feat, books, tokens } = CODEC, key = `${f}/${books.length}`;
+    if (chain && chainFor === key) return chain;
+    const x = feat.db.subarray(f * BANDS, f * BANDS + BANDS), res = Float32Array.from(x), sum = new Float32Array(BANDS), stages = [];
+    for (let s = 0; s < books.length; s++) {
+      const k = tokens[s][f], cw = books[s].subarray(k * BANDS, k * BANDS + BANDS), inp = Float32Array.from(res);
+      let e = 0;
+      for (let j = 0; j < BANDS; j++) { res[j] -= cw[j]; sum[j] += cw[j]; e += res[j] * res[j]; }
+      stages.push({ k, cw, inp, sum: Float32Array.from(sum), err: Math.sqrt(e / BANDS) });
+    }
+    chain = { x, stages }; chainFor = key;
+    return chain;
+  }
+  /** One 80-band profile as a line inside the box x0,y0,w,h with the value range lo..hi. */
+  function profile(ctx, v, x0, y0, w, h, lo, hi, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let j = 0; j < BANDS; j++) {
+      const x = x0 + (j + 0.5) / BANDS * w, y = y0 + h - Math.max(0, Math.min(1, (v[j] - lo) / (hi - lo))) * h;
+      if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  const vClip = view2D(views[0], (ctx, w, h) => {
+    const x0 = PAD.l, iw = w - PAD.l - PAD.r, y0 = 26, ih = h - y0 - 6;
+    label(ctx, 'One frame of the clip', x0, 14, { bold: true });
+    if (!img) { waiting(ctx, w, h + y0, CODEC.status); return; }
+    label(ctx, `frame ${f} of ${CODEC.T}: ${BANDS} numbers (log-mel, the stand-in encoder).  Drag to pick another`, w - PAD.r, 14, { align: 'right', color: css('--color-muted') });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, x0, y0, iw, ih);
+    ctx.strokeStyle = css('--color-rule'); ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, iw - 1, ih - 1);
+    const px = x0 + (f + 0.5) / CODEC.T * iw;
+    ctx.strokeStyle = css('--color-paper'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y0 + ih); ctx.stroke();
+    ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, y0 - 3); ctx.lineTo(px, y0 + ih + 3); ctx.stroke();
+  }, { label: '' });
+
+  const vStack = view2D(views[1], (ctx, w, h) => {
+    if (f < 0) { waiting(ctx, w, h, CODEC.status); return; }
+    const { feat, books } = CODEC, { x, stages } = walk();
+    const y0 = 34, rh = (h - y0 - 8) / NQ;
+    // columns: A the encoder's stack, B the stored indices, C the decoder
+    const xa = PAD.l, cell = Math.max(4, Math.min(7, w * 0.0075)), pickW = K * cell, xb = Math.round(w * 0.50), bw = 40, xc = Math.round(w * 0.665), cw = w - PAD.r - xc;
+    const pw = xb - 34 - pickW - 14 - xa;                                 // profile width
+    label(ctx, 'Encoder: what is left, and its nearest codeword', xa, 14, { bold: true });
+    label(ctx, 'Stored', xb + bw / 2, 14, { bold: true, align: 'center' });
+    const R = stages.length > 1 ? Math.max(5, Math.ceil(stages[1].inp.reduce((a, v) => Math.max(a, Math.abs(v)), 0) / 5) * 5) : 5;   // one ± range for stages 2..N
+    ctx.textBaseline = 'middle';
+    for (let s = 0; s < NQ; s++) {
+      const y = y0 + s * rh, st = stages[s], on = s < keep, ph = rh - 8, py = y + 4;
+      ctx.globalAlpha = on ? 1 : 0.28;
+      ctx.fillStyle = css('--color-ink-2'); ctx.textAlign = 'right'; ctx.font = ctx.font.replace(/^.*?(\d+px)/, '$1');
+      ctx.fillText(s === 0 ? 'stage 1' : String(s + 1), xa - 8, y + rh / 2 - (s < 2 ? 7 : 0));
+      if (s < 2) { ctx.fillStyle = css('--color-muted'); ctx.fillText(s === 0 ? 'level' : `± ${R} dB`, xa - 8, y + rh / 2 + 8); }
+      ctx.fillStyle = css('--color-ink', 0.04); ctx.fillRect(xa, py, pw, ph);
+      if (st) {
+        const lo = s === 0 ? feat.floor : -R, hi = s === 0 ? feat.peak : R;
+        if (s > 0) { ctx.strokeStyle = css('--color-rule'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xa, py + ph / 2); ctx.lineTo(xa + pw, py + ph / 2); ctx.stroke(); }
+        profile(ctx, st.inp, xa, py, pw, ph, lo, hi, css('--color-ink'), 1.25);
+        profile(ctx, st.cw, xa, py, pw, ph, lo, hi, css('--heat-4'), 2);
+        // which of the K codewords: a strip of K cells, the chosen one filled
+        const sx = xa + pw + 14, sy = y + rh / 2 - 5;
+        for (let k = 0; k < K; k++) {
+          if (k === st.k) { ctx.fillStyle = indexCss(k); ctx.fillRect(sx + k * cell, sy - 3, cell, 16); }
+          else { ctx.fillStyle = css('--color-ink', 0.16); ctx.fillRect(sx + k * cell + 0.5, sy, cell - 1, 10); }
+        }
+        ctx.globalAlpha = 1;
+        // the stored index, or an empty slot when the stack is cut above it
+        if (on) {
+          arrow(ctx, sx + pickW + 5, y + rh / 2, xb - 5, y + rh / 2, css('--color-muted'), 1.25);
+          ctx.fillStyle = indexCss(st.k); ctx.fillRect(xb, y + 3, bw, rh - 6);
+          ctx.save(); ctx.font = `600 13px ${ctx.font.replace(/^.*?px\s*/, '')}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = indexInk(st.k); ctx.fillText(String(st.k), xb + bw / 2, y + rh / 2 + 0.5); ctx.restore();
+          label(ctx, st.k.toString(2).padStart(KBITS, '0'), xb + bw + 8, y + rh / 2 + 0.5, { color: css('--color-muted') });
+        } else {
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = css('--color-muted'); ctx.lineWidth = 1; ctx.strokeRect(xb + 0.5, y + 3.5, bw - 1, rh - 7); ctx.setLineDash([]);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (keep < NQ && books.length === NQ) label(ctx, 'not sent', xb + bw + 8, y0 + (keep + 0.5) * rh, { color: css('--color-muted') });
+
+    // C: the decoder has the indices and the codebooks, nothing else
+    const shown = Math.min(keep, stages.length), dy = y0 + 4, dh = h - dy - 30;
+    label(ctx, shown ? `Decoder: look up ${shown} codeword${shown > 1 ? 's' : ''}, add` : 'Decoder', xc, 14, { bold: true });
+    ctx.fillStyle = css('--color-ink', 0.04); ctx.fillRect(xc, dy, cw, dh);
+    ctx.fillStyle = css('--color-muted'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (const hz of [250, 1000, 4000, 8000]) {
+      const px = xc + (bandAt(hz) + 0.5) / BANDS * cw;
+      ctx.strokeStyle = css('--color-rule'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, dy + dh); ctx.lineTo(px, dy + dh + 4); ctx.stroke();
+      ctx.fillText(hzWord(hz), px, dy + dh + 7);
+    }
+    profile(ctx, x, xc, dy, cw, dh, feat.floor, feat.peak, css('--color-ink'), 1.25);
+    if (shown) profile(ctx, stages[shown - 1].sum, xc, dy, cw, dh, feat.floor, feat.peak, css('--heat-4'), 2.5);
+    label(ctx, 'the frame', xc + cw - 8, dy + 12, { align: 'right', color: css('--color-ink') });
+    if (shown) label(ctx, `sum of ${shown} codeword${shown > 1 ? 's' : ''}`, xc + cw - 8, dy + 28, { align: 'right', color: css('--heat-5'), bold: true });
+  }, { label: '' });
+  vClip.canvas.setAttribute('aria-label', 'Log-mel spectrogram of the clip with one frame marked');
+
+  function numbers() {
+    if (f < 0) return;
+    const { sr, books } = CODEC, shown = Math.min(keep, books.length);
+    sBits.set(fmtInt(keep * KBITS), ' bits');
+    sBits.label(`Stored for this frame: ${keep} × ${KBITS} bits`);
+    sPcm.set(fmtInt(HOP * PCM_BITS), ' bits');
+    sPcm.label(`As PCM: ${HOP} samples × ${PCM_BITS} bits`);
+    if (shown) sErr.set(fmt(walk().stages[shown - 1].err, 1), ' dB'); else sErr.set('…');
+    sBook.set('never sent');
+    const idx = shown ? walk().stages.slice(0, shown).map((st) => st.k).join(', ') : '';
+    vStack.canvas.setAttribute('aria-label', `Frame ${f}: residual and chosen codeword per stage; stored indices ${idx}; the decoder's sum against the frame`);
+  }
+  const redraw = () => { vClip.redraw(); vStack.redraw(); };
+  const play = player(controls, { label: 'Stages kept', min: 1, max: NQ, value: NQ, pace: 800, format: (v) => `${fmt(v, 0)} of ${NQ}`, show: (v) => { keep = v; numbers(); vStack.redraw(); } });
+
+  vClip.onPointer(({ x, type, down }) => {
+    if (f < 0 || !(type === 'down' || (type === 'move' && down))) return;
+    const { width } = vClip.size();
+    f = Math.max(0, Math.min(CODEC.T - 1, Math.floor((x - PAD.l) / (width - PAD.l - PAD.r) * CODEC.T)));
+    numbers(); redraw();
+  });
+  onLeave(root, () => play.stop());
+
+  codecLoad(clip, () => {
+    if (CODEC.feat && f < 0) { f = loudest(); img = melPicture(CODEC.feat.db); }
+    numbers(); redraw();
+  });
+});
+
 demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
-  const RATE = 22050, N = 1024, HOP = 256, BANDS = 80, K = 16, NQ = 8, PCM_BITS = 16, GL_ITERS = 32;
+  const { RATE, N, HOP, BANDS, K, NQ, PCM_BITS } = CODEC, GL_ITERS = 32;
   const KBITS = Math.log2(K);
   const PAD = { l: 58, r: 74, t: 30, b: 8 };          // one horizontal mapping for the three bands
   const clip = root.querySelector('audio');
   let status = 'Decoding the clip…', samples = null, sr = RATE, dur = 0, T = 0;
-  let bank = null, feat = null, books = [], tokens = [], errs = [];
+  let bank = null, feat = null, books = [], tokens = [], errs = [], primed = false;   // copies of CODEC, refreshed by its watcher
   let keep = NQ, origImg = null, recImg = null, recFor = -1;
   let actx = null, origBuf = null, source = null, playing = '', pos = 0, rest = 0, cued = false, t0 = 0, p0 = 0, raf = 0;
   const recon = new Map();                             // stages kept -> AudioBuffer (Griffin-Lim is run once per setting)
@@ -436,22 +664,10 @@ demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
   const fps = () => sr / HOP;
   const now = () => (playing ? Math.min(dur, p0 + actx.currentTime - t0) : pos);
   const xOf = (t, w) => PAD.l + (dur ? t / dur : 0) * (w - PAD.l - PAD.r);
-  const frameAt = (t) => Math.max(0, Math.min(T - 1, Math.round(t * sr / HOP)));
+  const frameAt = frameOf;
   const sent = () => (playing === 'recon' ? now() : dur);   // while the reconstruction plays, tokens arrive with the playhead
 
-  /* ---- pictures: one pixel per (frame, band), colour = dB between the floor and the peak ---- */
-  function picture(dbv) {
-    const cv = document.createElement('canvas'); cv.width = T; cv.height = BANDS;
-    const c = cv.getContext('2d'), image = c.createImageData(T, BANDS), px = image.data, span = feat.peak - feat.floor;
-    const lut = new Uint8ClampedArray(256 * 3);
-    for (let i = 0; i < 256; i++) { const col = heatRgb(i / 255); lut[i * 3] = col[0] * 255; lut[i * 3 + 1] = col[1] * 255; lut[i * 3 + 2] = col[2] * 255; }
-    for (let f = 0; f < T; f++) for (let m = 0; m < BANDS; m++) {
-      const v = Math.max(0, Math.min(1, (dbv[f * BANDS + m] - feat.floor) / span)), o = ((BANDS - 1 - m) * T + f) * 4, q = Math.round(v * 255) * 3;
-      px[o] = lut[q]; px[o + 1] = lut[q + 1]; px[o + 2] = lut[q + 2]; px[o + 3] = 255;
-    }
-    c.putImageData(image, 0, 0);
-    return cv;
-  }
+  const picture = melPicture;
   const decoded = (q) => C.rvqDecodeD(books, tokens, K, BANDS, T, Math.min(q, books.length));
   function band(ctx, w, h, img, title, note, upto = dur) {
     const x0 = PAD.l, iw = w - PAD.l - PAD.r, y0 = PAD.t, ih = h - PAD.t - PAD.b;
@@ -465,10 +681,7 @@ demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
     ctx.restore();
     ctx.strokeStyle = css('--color-rule'); ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, iw - 1, ih - 1);
     ctx.fillStyle = css('--color-muted'); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (const hz of [250, 1000, 4000, 8000]) {             // band centres are spaced evenly in mel, so find the nearest one
-      let m = 0; for (let j = 1; j < BANDS; j++) if (Math.abs(bank.centre[j] - hz) < Math.abs(bank.centre[m] - hz)) m = j;
-      ctx.fillText(hz < 1000 ? `${hz} Hz` : `${hz / 1000} kHz`, x0 - 6, y0 + ih - (m + 0.5) / BANDS * ih);
-    }
+    for (const hz of [250, 1000, 4000, 8000]) ctx.fillText(hzWord(hz), x0 - 6, y0 + ih - (bandAt(hz) + 0.5) / BANDS * ih);   // band centres are spaced evenly in mel
     const px = xOf(now(), w);
     ctx.strokeStyle = css('--color-ink'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y0 + ih); ctx.stroke();
   }
@@ -484,7 +697,7 @@ demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
       const sw = 7, xe = x0 + iw;
       label(ctx, String(K - 1), xe, 16, { align: 'right', color: css('--color-muted') });
       const x1 = xe - 20;
-      for (let i = 0; i < K; i++) { ctx.fillStyle = heatCss(0.14 + 0.86 * i / (K - 1)); ctx.fillRect(x1 - (K - i) * sw, 10, sw, 12); }
+      for (let i = 0; i < K; i++) { ctx.fillStyle = indexCss(i); ctx.fillRect(x1 - (K - i) * sw, 10, sw, 12); }
       label(ctx, 'colour = which index (a label, not a level):  0', x1 - K * sw - 6, 16, { align: 'right', color: css('--color-muted') });
     }
     if (!T) return;
@@ -503,7 +716,7 @@ demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
       const row = tokens[s], end = playing === 'recon' ? upto : T - 1;
       for (let f = 0; f <= end;) {
         let g = f + 1; while (g <= end && row[g] === row[f]) g++;
-        ctx.fillStyle = heatCss(0.14 + 0.86 * row[f] / (K - 1));
+        ctx.fillStyle = indexCss(row[f]);
         ctx.fillRect(x0 + f * cw, y + 0.5, (g - f) * cw + 0.3, rh - 1);
         f = g;
       }
@@ -515,9 +728,9 @@ demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
     ctx.textAlign = 'center';
     for (let s = 0; s < NQ; s++) {
       const y = y0 + s * rh, on = s < keep && tokens[s];
-      ctx.fillStyle = on ? heatCss(0.14 + 0.86 * tokens[s][at] / (K - 1)) : css('--color-ink', 0.06);
+      ctx.fillStyle = on ? indexCss(tokens[s][at]) : css('--color-ink', 0.06);
       ctx.fillRect(zx, y + 0.5, zw, rh - 1);
-      if (on && rh >= 11) { const v = tokens[s][at]; ctx.fillStyle = v / (K - 1) > 0.45 ? css('--heat-0') : css('--heat-6'); ctx.fillText(String(v), zx + zw / 2, y + rh / 2 + 0.5); }
+      if (on && rh >= 11) { const v = tokens[s][at]; ctx.fillStyle = indexInk(v); ctx.fillText(String(v), zx + zw / 2, y + rh / 2 + 0.5); }
     }
     ctx.fillStyle = css('--color-muted'); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(`frame ${at}`, zx + zw / 2, y0 - 7);
@@ -633,41 +846,12 @@ demo('sp-rvq-codec', ({ root, views, controls, readouts }) => {
   }
   onLeave(root, () => { cancelRebuild(); if (playing) pause(); });
 
-  (async () => {
-    try {
-      const bytes = await clipBytes(clip.currentSrc || clip.src);
-      const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      origBuf = await new Offline(1, 1, RATE).decodeAudioData(bytes);
-      sr = origBuf.sampleRate; dur = origBuf.duration;
-      samples = new Float32Array(origBuf.length);
-      for (let c = 0; c < origBuf.numberOfChannels; c++) { const d = origBuf.getChannelData(c); for (let i = 0; i < d.length; i++) samples[i] += d[i] / origBuf.numberOfChannels; }
-      bOrig.disabled = false;
-      status = 'Analysing…'; redraw(); await yieldNow();
-      // the fixed "encoder": STFT -> log-mel. The codebooks are fitted to the frames that lie half a hop between the
-      // encoded ones: none of the scored frames is a training vector, but they overlap them and come from the same
-      // clip, so the error shown is still a fit to this clip, and is labelled so.
-      bank = C.melBank(sr, N, BANDS);
-      feat = C.logMel(C.stft(samples, N, HOP), bank);
-      T = feat.T; pos = rest = dur * 0.42;                // at rest the magnified frame sits in the middle of a word
-      origImg = picture(feat.db);
-      const extra = C.logMel(C.stft(samples, N, HOP / 2), bank), nTrain = extra.T >> 1;
-      const res = new Float32Array(nTrain * BANDS);
-      for (let i = 0; i < nTrain; i++) for (let j = 0; j < BANDS; j++) res[i * BANDS + j] = Math.max(extra.db[(2 * i + 1) * BANDS + j], feat.floor);
-      const rms = (a) => { let e = 0; for (let i = 0; i < a.length; i++) e += (a[i] - feat.db[i]) ** 2; return Math.sqrt(e / a.length); };
-      numbers(); redraw();
-      for (let s = 0; s < NQ; s++) {                   // one stage per tick: the token grid fills in row by row
-        await yieldNow();
-        books.push(C.rvqStageD(res, nTrain, BANDS, K, 20, 40 + s));
-        tokens = C.rvqEncodeD(books, K, BANDS, feat.db, T);
-        errs[s + 1] = rms(decoded(s + 1));
-        numbers(); redraw();
-      }
-      bRec.disabled = false;
-    } catch (err) {
-      console.error('sp-rvq-codec: could not prepare the clip', err);
-      status = `Could not prepare the clip: ${err.message}`;
-      redraw();
-    }
-  })();
+  codecLoad(clip, () => {
+    ({ status, samples, sr, dur, T, bank, feat, books, tokens, errs, origBuf } = CODEC);
+    if (origBuf) bOrig.disabled = false;
+    if (feat && !primed) { primed = true; pos = rest = restTime(); origImg = picture(feat.db); }   // at rest the magnified frame sits in the middle of a word
+    if (books.length === NQ) bRec.disabled = false;
+    numbers(); redraw();
+  });
   void kept;
 });

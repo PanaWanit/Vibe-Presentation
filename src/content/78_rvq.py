@@ -2,7 +2,7 @@ from api import *
 
 # Part 7, last topic: vector quantisation, residual VQ and neural audio codecs. Scenes: js/extra/78_rvq.js
 # (numeric core in js/extra/78_rvq_core.js). Every codebook is trained in the page; the 2-D errors are measured on
-# held-out points, the codec numbers on the clip. The last slide is a toy (fixed transform + RVQ), labelled so.
+# held-out points, the codec numbers on the clip. The last two slides are a toy (fixed transform + RVQ), labelled so.
 subsection('RVQ')
 
 scene('sp-rvq-vq', '7.10', 'One codebook: each extra bit doubles the table',
@@ -42,7 +42,19 @@ CODEC_PANEL = ('<p class="rvq__pipe">' + chip('in', 'Waveform') + chip('enc', 'E
                '<p class="rvq__note">* Toy codec, not a trained EnCodec: a fixed transform + RVQ codebooks fitted to this clip. '
                'A real codec learns its codebooks once, on a large corpus, so only indices are sent. Voice: LibriVox, public domain</p>')
 
-scene('sp-rvq-codec', '7.13', 'A neural codec sends only codebook indices',
+FRAME_PANEL = ('<div class="view"></div><div class="view"></div>'
+               '<audio src="audio/voice.mp3" preload="auto" hidden></audio>'
+               '<div class="controls"></div><div class="readouts"></div>'
+               '<p class="rvq__note">Toy codec: the codebooks are fitted to this clip, and a fixed transform stands in for the trained encoder. '
+               'Voice: LibriVox, public domain</p>')
+
+scene('sp-rvq-frame', '7.13', 'A frame is stored as a short stack of indices',
+      step('', ul('Each stage stores <b>one index</b>, nothing else',
+                  'The decoder looks the codewords up and adds them',
+                  'Cut the stack short: fewer bits, rougher frame')),
+      panel=FRAME_PANEL, nav='Frame')
+
+scene('sp-rvq-codec', '7.14', 'A neural codec sends only codebook indices',
       step('', ul('Encoder → <b>RVQ tokens</b> → decoder',
                   f'EnCodec: {REF_FPS} frames/s × {REF_NQ} × {REF_BITS} bits = {ref_kbps:g} kbps',
                   'Speech language models predict these tokens')),
