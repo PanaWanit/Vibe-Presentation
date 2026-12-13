@@ -3,13 +3,14 @@ from api import *
 # Part 4, landscape: contours and the gradient, convexity, conditioning. Scenes in js/extra/55_landscape.js.
 subsection('Landscape')
 
-# drag a point on a contour map: the gradient, minus the gradient and the traced contour tangent
-scene('opt-contour', '4.1', 'Downhill cuts straight across the contours',
-      step('', ul('Drag the point: the <b>gradient</b> points uphill',
-                  'Minus the gradient: the steepest way down',
-                  'It meets the contour at a right angle'),
+# twin views: the surface z = f(x, y) in 3D over a floor carrying its contour map, with a cutting plane (Height);
+# and the contour map with a draggable point, the gradient, minus the gradient and the traced contour tangent
+scene('opt-contour', '4.1', 'A contour map is the surface seen from above',
+      step('', ul('Each contour: <b>one height slice</b>, dropped flat',
+                  'Slide the plane: its cut is a contour',
+                  'Downhill crosses the contours at a right angle'),
            set={'Function': 'Bowl'}),
-      panel=PANEL_1)
+      panel=PANEL_2)
 
 # a 1D curve with a chord between two draggable points; convex or a double well
 scene('opt-convex', '4.2', 'Convex: every local minimum is the global one',
