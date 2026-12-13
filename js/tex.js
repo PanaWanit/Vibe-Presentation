@@ -1,16 +1,16 @@
 // LaTeX to MathML: the browser typesets the formulas as real text, no library and no images.
-// Pure exports only (this file may be evaluated more than once). Used by js/extra/63_diffusion.js and js/extra/30_pseudo.js.
-const TEX_LETTER = { alpha: 'α', beta: 'β', varepsilon: 'ε', epsilon: 'ϵ', sigma: 'σ', pi: 'π', theta: 'θ', mu: 'μ', eta: 'η', ell: 'ℓ' };
-const TEX_SIGN = { cdot: '⋅', times: '×', sim: '∼', approx: '≈', to: '→', le: '≤', ge: '≥', ne: '≠', neq: '≠', leftarrow: '←', gets: '←', in: '∈', dots: '…', '|': '‖' };
+// Pure exports only (this file may be evaluated more than once). Used by js/extra/63_diffusion.js, js/extra/30_pseudo.js and the optimization scenes.
+const TEX_LETTER = { alpha: 'α', beta: 'β', varepsilon: 'ε', epsilon: 'ϵ', sigma: 'σ', pi: 'π', theta: 'θ', mu: 'μ', eta: 'η', ell: 'ℓ', lambda: 'λ', gamma: 'γ', kappa: 'κ', rho: 'ρ', tau: 'τ', delta: 'δ', partial: '∂' };
+const TEX_SIGN = { cdot: '⋅', times: '×', sim: '∼', approx: '≈', to: '→', le: '≤', ge: '≥', ne: '≠', neq: '≠', leftarrow: '←', gets: '←', in: '∈', dots: '…', '|': '‖', pm: '±', succeq: '⪰', top: '⊤', mid: '∣', geq: '≥', leq: '≤', cap: '∩', cup: '∪', subseteq: '⊆', forall: '∀', Rightarrow: '⇒', ldots: '…' };
 const TEX_FENCE = { lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉' };
-const TEX_UPRIGHT = { Delta: 'Δ', nabla: '∇', infty: '∞' };
+const TEX_UPRIGHT = { Delta: 'Δ', Lambda: 'Λ', nabla: '∇', infty: '∞' };
 const TEX_SPACE = { ',': 0.17, ';': 0.28, quad: 1, qquad: 2 };
-const TEX_NAME = new Set(['sin', 'cos', 'exp', 'log']);
+const TEX_NAME = new Set(['sin', 'cos', 'exp', 'log', 'min', 'max', 'arg', 'det', 'tr']);
 export const escapeXml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /**
  * A LaTeX subset, not all of LaTeX: letters, numbers, signs, _ and ^ (with {groups}), \hat, \frac / \tfrac, \sqrt, \sum,
  * \text{..}, \mathrm{..} (a name of several letters), \mathcal{N}, \Delta, \nabla, \infty, Greek letters (the table above),
- * \sin \cos \exp \log, \cdot \times \sim \approx \to \le \ge \ne \leftarrow \in \dots, \lfloor \rfloor \lceil \rceil, \|,
+ * \sin \cos \exp \log \min \max \arg \det \tr, \pm \succeq \top \mid \cap \cup \subseteq \forall \Rightarrow, \cdot \times \sim \approx \to \le \ge \ne \leftarrow \in \dots, \lfloor \rfloor \lceil \rceil, \|,
  * and the spaces \, \; \quad. An unknown command throws. Returns a <math> string that keeps the source in data-tex.
  * display: true sets the formula in display style (full-size fractions, limits above and below a sum).
  */
