@@ -687,11 +687,13 @@ demo('opt-linesearch', ({ views, controls, readouts }) => {
     // four y ticks on round numbers (1, 2, 2.5 or 5 times a power of ten) that cover [lo, hi] with a little room
     const a0 = lo - 0.04 * span, a1 = hi + 0.1 * span, mag = 10 ** Math.floor(Math.log10((a1 - a0) / 4));
     const tick = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((d) => Math.floor(a0 / d) * d + 4 * d >= a1) ?? 10 * mag;
-    const y = [Math.floor(a0 / tick) * tick, Math.floor(a0 / tick) * tick + 4 * tick];
+    // late in a run the ticks differ far below f's own size; then put them on f now plus round offsets
+    const rel = tick < 1e-3, base = rel ? f0 : 0;
+    const y = [base + Math.floor((a0 - base) / tick) * tick, base + Math.floor((a0 - base) / tick) * tick + 4 * tick];
     const yd = Math.max(0, Math.min(6, -Math.floor(Math.log10(tick) + 1e-9) + (tick / mag === 2.5 ? 1 : 0)));
     const pl = plot(ctx, w, h, { x: [0, T], y, xLabel: 't', xTicks: 8, yTicks: 4, pad: { l: 58, r: 30, t: 92, b: 40 },
       // T is a power of two: label only T/8, T/4, T/2 and T (the trial points) as fractions
-      xFormat: (v) => { const i = Math.round((v / T) * 8); return i === 0 ? '0' : [1, 2, 4, 8].includes(i) ? frac(v) : ''; }, yFormat: (v) => fmt(v, yd) });
+      xFormat: (v) => { const i = Math.round((v / T) * 8); return i === 0 ? '0' : [1, 2, 4, 8].includes(i) ? frac(v) : ''; }, yFormat: (v) => { if (!rel) return fmt(v, yd); const d = v - f0; return Math.abs(d) < tick / 2 ? 'f now' : (d > 0 ? '+' : '') + d.toExponential(1).replace('-', '−'); } });
     // keep lines inside the plot box: split them where they leave it
     const clipLine = (pts2, opts) => {
       let seg = [];
