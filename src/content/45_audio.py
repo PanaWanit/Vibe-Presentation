@@ -4,10 +4,8 @@ from api import *
 # The scene is js/extra/45_audio.js; the clip is inlined by the single-file build because it is named in the panel markup.
 subsection('Audio')
 
-AUDIO_PANEL = ('<div class="view view--short"></div><div class="view"></div>'
-               '<audio src="audio/voice.mp3" preload="auto" hidden></audio>'
-               '<div class="controls"></div><div class="readouts"></div>'
-               '<p class="audio__credit">Voice: LibriVox, public domain</p>')
+AUDIO_PANEL = panel('short', 'view', media=audio('audio/voice.mp3'),
+                    after=note('Voice: LibriVox, public domain', cls='audio__credit'))
 
 scene('sig-audio', '3.4', 'Sharp in time or in frequency, not both',
       step('', ul('Top: pressure over time; bottom: <b>energy per frequency</b>', 'Short window: sharp onsets, smeared pitch', 'Long window: thin harmonics, blurred onsets'), set={'FFT size': '1024'}),

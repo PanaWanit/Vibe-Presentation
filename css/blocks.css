@@ -1,5 +1,6 @@
 /* Building blocks behind the helpers in src/api.py, shared by every slide (linked by src/build.py after slides.css).
    pseudo(): pseudocode boxes. keys(): clickable keycaps. stack(): figures stacked in the figure column.
+   note(): a credit or caveat line under a scene's readouts.
    Formulas from js/tex.js (.tex-box). Per-slide tweaks still go in css/extra/. */
 
 /* stack(): several figures one above the other in a text slide's figure column */
@@ -41,3 +42,6 @@
 .tex-box mo { user-select: none; -webkit-user-select: none; }
 .tex-box math::selection, .tex-box math *::selection { background: transparent; }
 .tex-box math.is-picked { background: color-mix(in oklab, var(--color-accent) 35%, transparent); }
+
+/* note(): a small credit or caveat line at the bottom of a scene panel */
+.demo__panel .panel__note { margin: 0; padding: 0 1.5rem 0.5rem; font-size: 0.75rem; line-height: 1.3; color: var(--color-muted); text-align: right; max-width: none; }

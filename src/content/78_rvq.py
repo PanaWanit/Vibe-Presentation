@@ -32,19 +32,17 @@ def chip(name, head, arrow=True):
     return (f'<span class="rvq__chip"><b>{head}</b><i data-pipe="{name}">…</i></span>'
             + ('<span class="rvq__to" aria-hidden="true">→</span>' if arrow else ''))
 
-CODEC_PANEL = ('<p class="rvq__pipe">' + chip('in', 'Waveform') + chip('enc', 'Encoder*') + chip('rvq', 'RVQ')
-               + chip('bits', 'Bitstream') + chip('dec', 'Decoder*') + chip('out', 'Waveform', arrow=False) + '</p>'
-               '<div class="view"></div><div class="view"></div><div class="view"></div>'
-               '<audio src="audio/voice.mp3" preload="auto" hidden></audio>'
-               '<div class="controls"></div><div class="readouts"></div>'
-               '<p class="rvq__note">* Toy codec, not a trained EnCodec: a fixed transform + RVQ codebooks fitted to this clip. '
-               'A real codec learns its codebooks once, on a large corpus, so only indices are sent. Voice: LibriVox, public domain</p>')
+CODEC_PANEL = panel(
+    'view', 'view', 'view',
+    before='<p class="rvq__pipe">' + chip('in', 'Waveform') + chip('enc', 'Encoder*') + chip('rvq', 'RVQ')
+           + chip('bits', 'Bitstream') + chip('dec', 'Decoder*') + chip('out', 'Waveform', arrow=False) + '</p>',
+    media=audio('audio/voice.mp3'),
+    after=note('* Toy codec, not a trained EnCodec: a fixed transform + RVQ codebooks fitted to this clip. '
+               'A real codec learns its codebooks once, on a large corpus, so only indices are sent. Voice: LibriVox, public domain', cls='rvq__note'))
 
-FRAME_PANEL = ('<div class="view"></div><div class="view"></div>'
-               '<audio src="audio/voice.mp3" preload="auto" hidden></audio>'
-               '<div class="controls"></div><div class="readouts"></div>'
-               '<p class="rvq__note">Toy codec: the codebooks are fitted to this clip, and a fixed transform stands in for the trained encoder. '
-               'Voice: LibriVox, public domain</p>')
+FRAME_PANEL = panel('view', 'view', media=audio('audio/voice.mp3'),
+                    after=note('Toy codec: the codebooks are fitted to this clip, and a fixed transform stands in for the trained encoder. '
+                               'Voice: LibriVox, public domain', cls='rvq__note'))
 
 scene('sp-rvq-frame', '8.13', 'A frame is stored as a short stack of indices',
       step('', ul('Each stage stores <b>one index</b>, nothing else',

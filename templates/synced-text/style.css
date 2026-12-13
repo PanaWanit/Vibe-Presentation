@@ -1,0 +1,7 @@
+/* Template "synced-text": the transcript above the timeline; the word being spoken (.is-on, set by the scene) is lit.
+   Lighting changes only colours, never the font weight, so the words around it do not move. */
+#tpl-synced-text .sync__text { margin: 0; max-width: none; padding: 0.8rem 1rem 0.7rem; font-size: 1.5rem; line-height: 1.6; text-align: center; color: var(--color-ink-2); border-bottom: 0.0625rem solid var(--color-rule); }
+#tpl-synced-text .sync__w { cursor: pointer; border-radius: 0.3rem; padding: 0.08rem 0.22rem; }
+#tpl-synced-text .sync__w:hover { background: var(--color-paper-2); }
+#tpl-synced-text .sync__w.is-on { color: var(--color-accent-ink); background: var(--color-accent); }
+#tpl-synced-text .view canvas { cursor: pointer; touch-action: none; }

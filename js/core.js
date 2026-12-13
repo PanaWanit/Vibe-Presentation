@@ -872,6 +872,12 @@ export function clearGroup(group) {
   }
 }
 
+/** The JSON a content file put in the panel with data(...) in src/api.py (default class scene-data), or null. */
+export function sceneData(root, selector = '.scene-data') {
+  const node = root.querySelector(selector);
+  return node ? JSON.parse(node.textContent) : null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Demo registration                                                    */
 /* ------------------------------------------------------------------ */

@@ -1,4 +1,3 @@
-import html
 import json
 from pathlib import Path
 
@@ -30,12 +29,8 @@ scene('sp-terms-timbre', '8.6', 'Same pitch, same level, different sound',
       panel=PANEL_TWIN, nav='Timbre')
 
 WORDS = json.loads((Path(__file__).resolve().parents[2] / 'audio' / 'voice.words.json').read_text(encoding='utf-8'))['words']
-words_attr = html.escape(json.dumps([[w['w'], w['start'], w['end']] for w in WORDS]), quote=True)
-
-VOICE_PANEL = ('<div class="view"></div><div class="view view--short"></div>'
-               f'<audio src="audio/voice.mp3" preload="auto" hidden data-words="{words_attr}"></audio>'
-               '<div class="controls"></div><div class="readouts"></div>'
-               '<p class="terms__credit">Voice: LibriVox, public domain · word times: Whisper</p>')
+VOICE_PANEL = panel('view', 'short', media=audio('audio/voice.mp3', words=[[w['w'], w['start'], w['end']] for w in WORDS]),
+                    after=note('Voice: LibriVox, public domain · word times: Whisper', cls='terms__credit'))
 
 scene('sp-terms-voice', '8.7', 'In real speech, pitch and level never sit still',
       step('', ul('Line: F0 estimate; blank where no pitch is found',

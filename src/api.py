@@ -23,6 +23,7 @@ Small HTML helpers: ul(*items), recipe(*(head, text)), byline(), by_theme(dark, 
 code(src, hot=[line numbers], lang='js' or 'c') for a listing with highlighted lines,
 pseudo(n, name, src) for a pseudocode box with $..$ LaTeX maths (typeset as MathML, selectable; subset in js/tex.js),
 keys(*(keys, what, main)) for clickable keycaps, stack(*figs) for figures one above the other in a text slide.
+Panel extras: audio(src), image(src), data(value) (read back with sceneData(root) in js/core.js), note(text); see panel().
 Their styles are in css/blocks.css and their scripts in js/blocks.js, both loaded on every page.
 
 A scene slide is one page: words on the left, its panel on the right, ONE step, no key-press sub-steps
@@ -43,7 +44,8 @@ controls, then readout tiles. The named layouts below cover most scenes (each ha
   PANEL_STACK       two views, one above the other              [ A / B ]
   PANEL_MAIN_STRIP  a large view over a short strip             [ A / b ]       (a map over a plot of its numbers)
   PANEL_MAIN_PAIR   a large view over two short ones side by side [ A / b | c ]
-panel(...) builds any other arrangement. The scene code itself lives in js/extra/<name>.js (every file there is
+panel(...) builds any other arrangement, and adds what goes around the views: before= (a transcript, chips, hidden
+data(...)), media= (hidden audio(...) / image(...) for the scene), after= (a note(...) credit line). The scene code itself lives in js/extra/<name>.js (every file there is
 imported automatically, and every css/extra/*.css is linked).
 """
 import html as _html
@@ -58,11 +60,14 @@ _into = [S]
 
 
 
-def panel(*rows, controls=True, readouts=True):
+def panel(*rows, controls=True, readouts=True, before='', media='', after=''):
     """Scene panel markup. Each row is a view kind, or a tuple/list of kinds placed side by side.
     Kinds: 'view' (takes the free height), 'short' (a low strip, 16:6), 'tall' (4:3), 'square'.
     panel('view') is PANEL_1; panel(('view', 'view')) is PANEL_TWIN; panel('view', 'short') is PANEL_MAIN_STRIP.
-    Views are numbered in reading order (left to right, top to bottom): views[0], views[1], ... in the scene code."""
+    Views are numbered in reading order (left to right, top to bottom): views[0], views[1], ... in the scene code.
+    before: HTML above the views (a transcript, a row of chips, or hidden data such as data(...) / image(...)).
+    media:  hidden media for the scene after the views, such as audio(...) or image(...).
+    after:  HTML below the readouts, such as note(...) for a credit line."""
     def one(kind):
         if kind not in ('view', 'short', 'tall', 'square'):
             raise ValueError(f'unknown view kind {kind!r}: use view, short, tall or square')
@@ -75,7 +80,34 @@ def panel(*rows, controls=True, readouts=True):
             out.append(f'<div class="pair">{inner}</div>' if all(k == 'short' for k in row) else f'<div class="views">{inner}</div>')
         else:
             out.append(one(row))
-    return ''.join(out) + ('<div class="controls"></div>' if controls else '') + ('<div class="readouts"></div>' if readouts else '')
+    return (before + ''.join(out) + media + ('<div class="controls"></div>' if controls else '')
+            + ('<div class="readouts"></div>' if readouts else '') + after)
+
+
+def audio(src, cls='', **data):
+    """A hidden <audio> clip for a scene (put it in panel(media=...)). The scene finds it with
+    root.querySelector('audio'); the single-file build inlines src. data: extra data-* attributes, values
+    JSON-encoded unless they are strings (audio(src, words=[...]) gives data-words="[...]")."""
+    attrs = f' class="{cls}"' if cls else ''
+    attrs += ''.join(f' data-{k}="{_html.escape(v if isinstance(v, str) else json.dumps(v), quote=True)}"' for k, v in data.items())
+    return f'<audio src="{src}" preload="auto" hidden{attrs}></audio>'
+
+
+def image(src, cls='scene-img', alt=''):
+    """A hidden <img> whose pixels a scene reads (root.querySelector('.scene-img')); the single-file build inlines src.
+    A scene that draws it falls back to a raster image in the vector PDF."""
+    return f'<img class="{cls}" src="{src}" alt="{alt}" hidden>'
+
+
+def data(value, cls='scene-data'):
+    """Numbers computed here at build time, handed to the scene as JSON: sceneData(root) in js/core.js reads them back.
+    Use it for anything worth computing once in Python (a fitted model, a table, timings from a file)."""
+    return f'<script type="application/json" class="{cls}">{json.dumps(value, separators=(",", ":"))}</script>'
+
+
+def note(text_html, cls='panel__note'):
+    """A small line under the readouts, for a credit or a caveat (panel(after=note(...)))."""
+    return f'<p class="{cls}">{text_html}</p>'
 
 
 PANEL_1 = panel('view')

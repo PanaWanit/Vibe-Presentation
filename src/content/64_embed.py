@@ -1,6 +1,5 @@
 from api import *
 
-import json
 import math
 import random
 
@@ -165,16 +164,16 @@ def check_presets():
 
 
 check_presets()
-DATA = f'<script type="application/json" class="embed-data">{json.dumps(EMB, separators=(",", ":"))}</script>'
+DATA = data(EMB, cls='embed-data')
 
 scene('nlp-embed-lookup', '7.1', 'A word becomes a row of numbers',
       step('', ul('Token id picks one <b>row</b> of the table',
                   'Similar rows: small angle, close to the centre',
                   'Click any word to put it in the middle')),
-      panel=DATA + PANEL_2, nav='Lookup')
+      panel=panel(('view', 'view'), before=DATA), nav='Lookup')
 
 scene('nlp-embed-analogy', '7.2', 'Directions carry meaning',
       step('', ul('king − man + woman: <b>same offset</b>, lands on queen',
                   'Bars: nearest words by cosine, inputs left out',
                   'Swap the added word: king − man + girl?')),
-      panel=DATA + PANEL_2, nav='Analogy')
+      panel=panel(('view', 'view'), before=DATA), nav='Analogy')

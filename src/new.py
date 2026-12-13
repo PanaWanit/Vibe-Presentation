@@ -80,9 +80,10 @@ def main():
     for src, dst in plan:
         text = src.read_text().replace(f'tpl-{name}', sid)
         if src.suffix == '.js':
-            text = text.replace("'../../js/", "'../")   # templates/<name>/ is two levels down, js/extra/ one
+            text = text.replace("'../../js/", "'../").replace('"../../js/', '"../')   # templates/<name>/ is two levels down, js/extra/ one
         # header comments name the template's own files; point them at the copies
-        text = text.replace(f'templates/{name}/slide.py', f'src/content/{stem}.py').replace(f'templates/{name}/scene.js', f'js/extra/{stem}.js')
+        text = (text.replace(f'templates/{name}/slide.py', f'src/content/{stem}.py').replace(f'templates/{name}/scene.js', f'js/extra/{stem}.js')
+                .replace(f'templates/{name}/style.css', f'css/extra/{stem}.css'))
         dst.write_text(text)
         print(f'wrote {dst.relative_to(ROOT)}')
     print(f'\nPreview: uv run src/dev.py {prefix}    Whole deck: uv run src/dev.py')

@@ -53,22 +53,18 @@ def transcript(cls):
         for i, w in enumerate(WORDS)) + '</p>'
 
 
-CLIP = '<audio src="audio/voice.mp3" preload="auto" hidden></audio>'
+CLIP = audio('audio/voice.mp3')
 HONEST = 'phoneme edges: estimated here from the spectrum, not a forced aligner'
 
-ASR_PANEL = (transcript('asr__text')
-             + '<div class="view"></div>' + CLIP
-             + '<div class="controls"></div><div class="readouts"></div>'
-             + f'<p class="asr__credit">Whisper word timestamps for reference · {HONEST} · LibriVox, public domain</p>')
+ASR_PANEL = panel('view', before=transcript('asr__text'), media=CLIP,
+                  after=note(f'Whisper word timestamps for reference · {HONEST} · LibriVox, public domain', cls='asr__credit'))
 
 scene('ai-asr', '8.8', 'Every word, and every sound in it, has a time',
       step('', ul('Press Play: words light up as spoken', 'Below it: <b>each sound</b> of each word', 'Loud columns: vowels; high hiss: s, z'), set={'Speed': '1x'}),
       panel=ASR_PANEL, nav='Align')
 
-ZOOM_PANEL = (transcript('asr__text asr__text--pick')
-              + '<div class="view"></div>' + CLIP
-              + '<div class="controls"></div><div class="readouts"></div>'
-              + f'<p class="asr__credit">IPA, broad transcription · {HONEST} · LibriVox, public domain</p>')
+ZOOM_PANEL = panel('view', before=transcript('asr__text asr__text--pick'), media=CLIP,
+                   after=note(f'IPA, broad transcription · {HONEST} · LibriVox, public domain', cls='asr__credit'))
 
 scene('ai-asr-zoom', '8.9', 'Each sound has its own look',
       step('', ul('Vowels: broad <b>formant bands</b>', 's, z: noise high up', 'k, d: a gap, then a burst'), set={'Speed': '0.5x', 'Window': 'short'}),
