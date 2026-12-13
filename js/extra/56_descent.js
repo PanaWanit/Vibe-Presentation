@@ -7,7 +7,7 @@
 //   opt-linesearch  backtracking (Armijo) line search: phi(t) along the downhill direction, trials t = 1, 1/2, ...
 // Every number on screen comes from running the method here; nothing is typed in.
 import { demo, view2D, plot, slider, segmented, button, stat, css, fmt, fmtInt } from '../core.js';
-import { FUNCS, frame, grid, levels, heat, contours, path, arrow, dot } from '../optim.js';
+import { FUNCS, frame, grid, levels, heat, contours, path, arrow, dot, player } from '../optim.js';
 
 /* ---- small shared helpers ---- */
 
@@ -121,25 +121,32 @@ function dragStart(view, getFrame, box, onMove) {
   view.canvas.style.touchAction = 'none';
   view.canvas.style.cursor = 'crosshair';
 }
-// a frame-by-frame player: tick() returns true while there is more to show
-function player(tick) {
-  let raf = 0;
-  const loop = () => { raf = tick() ? requestAnimationFrame(loop) : 0; };
-  return { play() { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }, stop() { cancelAnimationFrame(raf); raf = 0; }, get on() { return raf !== 0; } };
+// stop Play when the presenter leaves the slide mid-run
+function stopOffSlide(id, pl) {
+  const slide = document.getElementById(id);
+  if (slide) new MutationObserver(() => { if (!slide.classList.contains('is-current')) pl.stop(); })
+    .observe(slide, { attributes: true, attributeFilter: ['class'] });
 }
+// Every Play / Step / Reset below is the shared player(): the scene precomputes its whole run, frame k draws step k.
+// A drag or a new function recomputes the run and returns to the frame the scene opens at.
 
 /* ---- 4.4 step size on a bowl ---- */
 demo('opt-step', ({ views, controls, readouts }) => {
   const fn = FUNCS.bowl(5), lmax = eig2(fn.hess()).l2;   // the larger curvature, from the Hessian
   const SHOW = 60, CAP = 10000, TOL = 1e-6;
-  let start = [-2.4, -0.9], ratio = 10 ** -0.1, eta = (ratio * 2) / lmax, pts = [], shown = 0;
+  let start = [-2.4, -0.9], ratio = 10 ** -0.1, eta = (ratio * 2) / lmax, pts = [], shown = 0, conv = 0, cutKey = '';
   const draw = landscape(fn, { n: 9 });
   const fr = () => { const { width, height } = view.size(); return frame(width, height, fn.box); };
 
-  // the first SHOW steps, for the picture; stops once far outside the box
+  // the first SHOW steps, for the picture; stops at the first point outside the view (the exit arrow shows it)
   function path60() {
-    const out = [start]; let [x, y] = start;
-    for (let k = 0; k < SHOW; k++) { const [gx, gy] = fn.grad(x, y); x -= eta * gx; y -= eta * gy; out.push([x, y]); if (Math.hypot(x, y) > 1e3) break; }
+    const { width, height } = view.size(), f = frame(width, height, fn.box), ok = f.view[0][1] > f.view[0][0];
+    const out = [start]; cutKey = `${width}x${height}`;
+    let [x, y] = start;
+    for (let k = 0; k < SHOW; k++) {
+      const [gx, gy] = fn.grad(x, y); x -= eta * gx; y -= eta * gy; out.push([x, y]);
+      if (Math.hypot(x, y) > 1e3 || (ok && !inside(f, [x, y]))) break;
+    }
     return out;
   }
   // steps until f < TOL, run for real (no shortcut through the eigenvalues)
@@ -158,16 +165,20 @@ demo('opt-step', ({ views, controls, readouts }) => {
   const sF = stat(readouts, { label: 'f at the last dot' });
   const sEl = stat(readouts, { label: 'η·λmax (diverges above 2)' });
   function readout() {
-    const k = converge();
+    const k = conv;
     if (k === Infinity) sSteps.set(`over ${fmtInt(CAP)}`, '  (cap)'); else sSteps.set(k < 0 ? 'diverges' : fmtInt(k));
     const p = pts[shown];
     sF.set(fmtF(fn.f(p[0], p[1])), `  after ${steps(shown)}`);
     sEl.set(fmt(eta * lmax, 3), eta * lmax > 2 + 1e-9 ? '  above 2' : '  at most 2');   // the tolerance: the ceiling stop itself reads 2.000
   }
-  function update(all = true) { pts = path60(); shown = all ? pts.length - 1 : 0; readout(); view.redraw(); }
+  // a new eta or start: recompute the run and show all of it (the frame this scene opens at)
+  function update() { pl.stop(); conv = converge(); pts = path60(); pl.frames = pts.length - 1; pl.go(pts.length - 1); }
+  // the view changed size: cut the run again where it now leaves the view, keeping the current frame (or the end, if it was there)
+  function recut() { const end = pl.k >= pl.frames; pts = path60(); pl.frames = pts.length - 1; if (end) pl.go(pl.frames); }
 
   const view = view2D(views[0], (ctx, w, h) => {
     const f = frame(w, h, fn.box);
+    if (pts.length && cutKey !== `${w}x${h}`) { cutKey = `${w}x${h}`; queueMicrotask(recut); }
     draw(ctx, f, w, h);
     cross(ctx, f, fn.min[0]);
     const { pts: vis, exit } = visible(f, pts.slice(0, shown + 1));
@@ -183,26 +194,16 @@ demo('opt-step', ({ views, controls, readouts }) => {
     if (vis.length > 1) dot(ctx, f, ...vis[vis.length - 1], { r: 5, color: css('--color-ink') });
     dot(ctx, f, ...start, { r: 7 });
   }, { label: `Bowl, curvatures ${fmt(eig2(fn.hess()).l1, 0)} and ${fmt(lmax, 0)} · drag the start · one dot per step` });
-  dragStart(view, fr, () => fn.box, (p) => { anim.stop(); start = p; update(); });
+  dragStart(view, fr, () => fn.box, (p) => { start = p; update(); });
 
-  let last = 0;
-  const anim = player(() => {
-    const now = performance.now();
-    if (now - last > 90) {
-      last = now; shown++; readout(); view.redraw();
-      const p = pts[shown];
-      if (shown >= pts.length - 1 || !inside(fr(), p)) return false;
-    }
-    return true;
-  });
   // the slider holds log10 of eta / (2 / lambda_max); 0, the ceiling itself, is one of its stops
   slider(controls, {
     label: 'Step size η', min: -1.7, max: 0.1, step: 0.005, value: -0.1,
     format: (e) => `${fmt((10 ** e * 2) / lmax, 3)}  (${fmt(10 ** e, 2)} × 2/λmax)`,
-    onInput: (e) => { anim.stop(); ratio = 10 ** e; eta = (ratio * 2) / lmax; update(); },
+    onInput: (e) => { ratio = 10 ** e; eta = (ratio * 2) / lmax; update(); },
   });
-  button(controls, { label: 'Play', primary: true, onClick: () => { update(false); last = 0; anim.play(); } });
-  button(controls, { label: 'Reset', onClick: () => { anim.stop(); update(false); } });
+  const pl = player(controls, { label: 'Step', fps: 11, onFrame: (k) => { shown = Math.min(k, pts.length - 1); readout(); view.redraw(); } });
+  stopOffSlide('opt-step', pl);
   update();
 });
 
@@ -221,7 +222,7 @@ const RACE = [
 demo('opt-race', ({ views, controls, readouts }) => {
   // GD and momentum share one learning rate, so momentum's memory is the only difference; the cap lets plain GD finish
   const fn = FUNCS.rosenbrock(), CAP = 20000, TOL = 1e-3;
-  let start = [-1.2, 1], runs = [], shown = CAP, longest = CAP;
+  let start = [-1.2, 1], runs = [], shown = CAP, longest = CAP, sched = [0];
   const draw = landscape(fn, { log: true, n: 12 });
   const fr = () => { const { width, height } = view.size(); return frame(width, height, fn.box); };
   const stats = RACE.map((o, i) => stat(readouts, { label: `${o.name}: steps to f < 0.001`, hot: i === 0 }));
@@ -239,7 +240,12 @@ demo('opt-race', ({ views, controls, readouts }) => {
     });
     runs.forEach((r, i) => { if (r.hit === Infinity) stats[i].set(`over ${fmtInt(CAP)}`, '  (cap)'); else stats[i].set(r.hit < 0 ? 'diverges' : fmtInt(r.hit)); });
     longest = Math.max(...runs.map((r) => r.pts.length - 1));
+    // fast-forward schedule, one entry per frame: one step a frame at first, then faster, so the early moves stay visible
+    sched = [0];
+    while (sched[sched.length - 1] < longest) { const q = sched[sched.length - 1]; sched.push(Math.min(longest, q + 1 + Math.floor(q / 30))); }
   }
+  // a new start: run the race again and show all of it (the frame this scene opens at)
+  function update() { pl.stop(); race(); pl.frames = sched.length - 1; pl.go(sched.length - 1); }
 
   const view = view2D(views[0], (ctx, w, h) => {
     const f = frame(w, h, fn.box);
@@ -255,13 +261,12 @@ demo('opt-race', ({ views, controls, readouts }) => {
     key(ctx, w, RACE.map((o) => ({ text: o.name, color: css(o.token) })));
     label(ctx, `step ${fmtInt(Math.min(shown, longest))}`, w - 14, h - 14, { align: 'right', base: 'bottom', color: css('--color-muted') });
   }, { label: 'Rosenbrock valley, minimum at (1, 1) · drag the start' });
-  dragStart(view, fr, () => fn.box, (p) => { anim.stop(); start = p; race(); shown = longest; view.redraw(); });
+  dragStart(view, fr, () => fn.box, (p) => { start = p; update(); });
 
-  // fast-forward: one step a frame at first, then faster, so the early moves stay visible
-  const anim = player(() => { shown = Math.min(longest, shown + 1 + Math.floor(shown / 30)); view.redraw(); return shown < longest; });
-  button(controls, { label: 'Play', primary: true, onClick: () => { shown = 0; anim.play(); } });
-  button(controls, { label: 'Reset', onClick: () => { anim.stop(); shown = 0; view.redraw(); } });
-  race();
+  // frame k shows step sched[k]; the step count is drawn on the map
+  const pl = player(controls, { label: 'Progress', fps: 60, onFrame: (k) => { shown = sched[Math.min(k, sched.length - 1)]; view.redraw(); } });
+  stopOffSlide('opt-race', pl);
+  update();
 });
 
 /* ---- 4.6 and 4.7: shared pieces ---- */
@@ -296,22 +301,6 @@ function swatches(ctx, x, y, items) {
   }
   ctx.restore();
 }
-// Play / Step / Reset over an index k = 0 .. last(): slow for the first steps, then one or more a frame
-function stepper(redraw, last) {
-  let k = 0, t = 0;
-  const anim = player(() => {
-    const now = performance.now();
-    if (k < 30 && now - t < 110) return true;
-    t = now; k = Math.min(last(), k + 1 + Math.floor(k / 120)); redraw();
-    return k < last();
-  });
-  return {
-    get k() { return k; }, set k(v) { k = Math.max(0, Math.min(last(), v)); },
-    play() { if (k >= last()) k = 0; t = 0; anim.play(); }, stop: () => anim.stop(),
-    step() { anim.stop(); if (k < last()) { k++; redraw(); } }, reset() { anim.stop(); k = 0; redraw(); },
-  };
-}
-
 /* ---- 4.6 what momentum keeps: a velocity ---- */
 // A long valley: steep across (y), a gentle constant slope along (x) that ends in a small round basin at x = 0.
 // The constant slope makes this step's push along the valley the same every step, so the velocity it builds has a
@@ -342,13 +331,13 @@ function heavyBall(fn, beta) {
 demo('opt-momentum', ({ views, controls, readouts }) => {
   const fn = VALLEY, W = 30, onSlope = (s) => Math.abs(s.p[0]) > 6 * MOM.d;   // the slope is within 1.5 % of constant there
   const gd = heavyBall(fn, 0);
-  let beta = 0.9, run = heavyBall(fn, beta);
+  let beta = 0.9, run = heavyBall(fn, beta), K = 0;   // K: the frame shown, step K of the run (K = run.st.length: arrived)
   const draw = landscape(fn, { log: true, n: 12 });
   const C = { push: css('--color-ink'), carry: css('--channel-b'), move: css('--heat-4'), gd: css('--color-ink', 0.5) };
 
   const sSteps = stat(readouts, { label: 'Steps to f < 10⁻⁴', hot: true });
   const sAlong = stat(readouts, { label: 'Along: velocity ÷ push' });
-  const cur = () => Math.min(sk.k, run.st.length - 1);   // the step whose arrows are drawn
+  const cur = () => Math.min(K, run.st.length - 1);   // the step whose arrows are drawn
   function readout() {
     const cnt = (n) => (n === Infinity ? `over ${fmtInt(MOM.cap)}` : fmtInt(n));
     sSteps.set(cnt(run.hit), beta === 0 ? '  this is plain GD' : `  plain GD: ${cnt(gd.hit)}`);
@@ -358,10 +347,9 @@ demo('opt-momentum', ({ views, controls, readouts }) => {
     sAlong.set(fmt(s.v[0] / s.push[0], 2), `  1/(1−β) = ${fmt(1 / (1 - beta), 2)}${j < k ? ', end of slope' : ''}`);
   }
   const redraw = () => { readout(); map.redraw(); bars.redraw(); };
-  const sk = stepper(redraw, () => run.st.length);
 
   const map = view2D(views[0], (ctx, w, h) => {
-    const f = frame(w, h, fn.box), k = sk.k;
+    const f = frame(w, h, fn.box), k = K;
     draw(ctx, f, w, h);
     cross(ctx, f, fn.min[0]);
     const g = gd.pts.slice(0, k + 1), m = run.pts.slice(0, k + 1);
@@ -420,13 +408,12 @@ demo('opt-momentum', ({ views, controls, readouts }) => {
 
   segmented(controls, {
     label: 'Momentum β', options: ['0', '0.5', '0.9'], value: '0.9',
-    onChange: (v) => { sk.stop(); beta = +v; run = heavyBall(fn, beta); sk.k = sk.k; redraw(); },
+    // a new beta keeps the step shown (clamped to the new run), so the same step compares across beta
+    onChange: (v) => { pl.stop(); beta = +v; run = heavyBall(fn, beta); pl.frames = run.st.length; },
   });
-  button(controls, { label: 'Play', primary: true, onClick: () => sk.play() });
-  button(controls, { label: 'Step', onClick: () => sk.step() });
-  button(controls, { label: 'Reset', onClick: () => sk.reset() });
-  sk.k = 13;   // open mid-run: carried velocity and push nearly cancel across, the move points along
-  redraw();
+  const pl = player(controls, { frames: run.st.length, label: 'Step', fps: 20, onFrame: (k) => { K = k; redraw(); } });
+  stopOffSlide('opt-momentum', pl);
+  pl.go(13);   // open mid-run: carried velocity and push nearly cancel across, the move points along
 });
 
 /* ---- 4.7 what Adam keeps: a mean and a mean square of the gradient, per axis ---- */
@@ -467,13 +454,14 @@ const sig = (v) => { const a = Math.abs(v); return a === 0 ? '0' : fmt(v, a >= 1
 demo('opt-adam', ({ views, controls, readouts }) => {
   const fn = FLAT, etaGD = (0.9 * 2) / Math.max(ADAM.a, ADAM.b);   // 0.9 of GD's ceiling 2 / lambda_max
   const adam = adamRun(fn), gd = gdRun(fn, etaGD);
+  let K = 0;   // the frame shown: step K of both runs
   const draw = landscape(fn, { log: true, n: 11 });
   const C = { gd: css('--color-ink'), adam: css('--color-success'), g: css('--color-ink'), m: css('--heat-4'), r: css('--channel-b') };
 
   const sSteps = stat(readouts, { label: 'Adam: steps to f < 0.001', hot: true });
   const sG = stat(readouts, { label: 'This step: |gradient| y ÷ x' });
   const sS = stat(readouts, { label: 'This step: |move| y ÷ x' });
-  const cur = () => Math.min(sk.k, adam.st.length - 1);
+  const cur = () => Math.min(K, adam.st.length - 1);
   const cnt = (n) => (n === Infinity ? `over ${fmtInt(ADAM.cap)}` : fmtInt(n));
   function readout() {
     sSteps.set(cnt(adam.hit), `  GD: ${cnt(gd.hit)}`);
@@ -483,10 +471,9 @@ demo('opt-adam', ({ views, controls, readouts }) => {
     sS.set(fmt(Math.abs(step[1] / step[0]), 2), `  Adam η = ${fmt(ADAM.lr, 1)}`);
   }
   const redraw = () => { readout(); map.redraw(); bars.redraw(); };
-  const sk = stepper(redraw, () => Math.max(adam.pts.length, gd.pts.length) - 1);
 
   const map = view2D(views[0], (ctx, w, h) => {
-    const f = frame(w, h, fn.box), k = sk.k;
+    const f = frame(w, h, fn.box), k = K;
     draw(ctx, f, w, h);
     cross(ctx, f, fn.min[0]);
     const g = gd.pts.slice(0, k + 1), a = adam.pts.slice(0, k + 1);
@@ -509,7 +496,7 @@ demo('opt-adam', ({ views, controls, readouts }) => {
       { name: 'move  −η·m / √v', v: s.step.map((q) => -q), c: C.adam },
     ];
     const gw = (w - 2 * pad - gapG * (groups.length - 1)) / groups.length, rowH = Math.max(24, Math.min(64, (h - T - 34) / 2));
-    label(ctx, `bias-corrected, at step ${fmtInt(k)}${sk.k > k ? ' (Adam done)' : ''}`, w - pad, 14, { align: 'right', color: css('--color-muted') });
+    label(ctx, `bias-corrected, at step ${fmtInt(k)}${K > k ? ' (Adam done)' : ''}`, w - pad, 14, { align: 'right', color: css('--color-muted') });
     groups.forEach((gr, gi) => {
       const x0 = pad + gi * (gw + gapG), mx = Math.max(Math.abs(gr.v[0]), Math.abs(gr.v[1]), 1e-12);
       label(ctx, gr.name, x0, T, { weight: 600 });
@@ -525,11 +512,9 @@ demo('opt-adam', ({ views, controls, readouts }) => {
     });
   }, { label: 'What Adam keeps, per axis' });
 
-  button(controls, { label: 'Play', primary: true, onClick: () => sk.play() });
-  button(controls, { label: 'Step', onClick: () => sk.step() });
-  button(controls, { label: 'Reset', onClick: () => sk.reset() });
-  sk.k = 4;   // open a few steps in: the gradient is lopsided, the steps are not
-  redraw();
+  const pl = player(controls, { frames: Math.max(adam.pts.length, gd.pts.length) - 1, label: 'Step', fps: 30, onFrame: (k) => { K = k; redraw(); } });
+  stopOffSlide('opt-adam', pl);
+  pl.go(4);   // open a few steps in: the gradient is lopsided, the steps are not
 });
 
 /* ---- Newton and backtracking: shared step rules ---- */
@@ -562,7 +547,7 @@ demo('opt-newton', ({ views, controls, readouts }) => {
   const START = { Bowl: [-2.4, 1.3], Rosenbrock: [-1, 0.9] };   // from here every Newton iterate stays on the map
   const TOL = 1e-8, NCAP = 100, GCAP = 20000;
   const draws = { Bowl: landscape(FN.Bowl, { n: 9 }), Rosenbrock: landscape(FN.Rosenbrock, { log: true, n: 12 }) };
-  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], gd = [];
+  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], gd = [], K = 0;   // K: the frame shown, Newton step K
   const fr = () => { const { width, height } = view.size(); return frame(width, height, fn.box); };
 
   const sN = stat(readouts, { label: 'Newton steps to f < 10⁻⁸', hot: true });
@@ -570,28 +555,30 @@ demo('opt-newton', ({ views, controls, readouts }) => {
   const sH = stat(readouts, { label: 'Hessian here' });
   const sF = stat(readouts, { label: 'f now' });
 
-  // both counts by running each method from the start
+  // both counts by running each method from the start; the Newton iterates are the player's frames
   function counts() {
     let p = start, n = 0, fall = 0;   // fall: steps where the model had no minimum and a gradient step stood in
-    while (fn.f(p[0], p[1]) >= TOL && n < NCAP) { const m = newton(fn, p); p = m.next; n++; if (!m.pd) fall++; }
+    pts = [start];
+    while (fn.f(p[0], p[1]) >= TOL && n < NCAP && Number.isFinite(p[0] + p[1])) { const m = newton(fn, p); p = m.next; pts.push(p); n++; if (!m.pd) fall++; }
     if (fn.f(p[0], p[1]) < TOL) sN.set(fmtInt(n), fall ? `  incl. ${fall} gradient` : ''); else sN.set(`over ${NCAP}`, '  (cap)');
     gd = [start]; p = start; let k = 0;
     while (fn.f(p[0], p[1]) >= TOL && k < GCAP) { p = backtrack(fn, p).acc.q; gd.push(p); k++; }
     if (fn.f(p[0], p[1]) < TOL) sG.set(fmtInt(k)); else sG.set(`over ${fmtInt(GCAP)}`, '  (cap)');
   }
   function here() {
-    const p = pts[pts.length - 1], { l1, l2 } = eig2(fn.hess(p[0], p[1]));
+    const p = pts[K], { l1, l2 } = eig2(fn.hess(p[0], p[1]));
     sH.set(l1 > 0 ? 'positive definite' : l2 < 0 ? 'negative definite' : 'indefinite');
-    sF.set(fmtF(fn.f(p[0], p[1])), `  after ${steps(pts.length - 1)}`);
+    sF.set(fmtF(fn.f(p[0], p[1])), `  after ${steps(K)}`);
   }
-  function restart() { pts = [start]; counts(); here(); view.redraw(); }
+  // a new start or function: run both methods again and go back to the start (the frame this scene opens at)
+  function restart() { pl.stop(); counts(); pl.frames = pts.length - 1; pl.go(0); }
 
   const view = view2D(views[0], (ctx, w, h) => {
     const f = frame(w, h, fn.box);
     draws[which](ctx, f, w, h);
     cross(ctx, f, fn.min[0]);
     clipPath(ctx, f, gd, { color: css('--color-ink', 0.55), width: 1.5, dash: [4, 3] });
-    const p = pts[pts.length - 1], m = newton(fn, p);
+    const shown = pts.slice(0, K + 1), p = shown[shown.length - 1], m = newton(fn, p);
     if (m.pd && fn.f(p[0], p[1]) > 1e-14) {
       // the model q(x) = f + g.d + d'Hd/2 has its minimum at m.next; its contour through p is (x - c)'H(x - c) = g'H^-1 g
       const c = m.next, r2 = (p[0] - c[0]) * m.g[0] + (p[1] - c[1]) * m.g[1], { l1, l2, v1, v2 } = eig2(m.H);
@@ -613,17 +600,18 @@ demo('opt-newton', ({ views, controls, readouts }) => {
     } else if (!m.pd) {
       label(ctx, 'Hessian not positive definite: the model has no minimum, so Step takes a gradient step', 16, h - 16, { color: css('--color-error'), base: 'bottom', weight: 600 });
     }
-    clipPath(ctx, f, pts, { color: css('--color-ink'), width: 2.5, dots: 3 });
+    clipPath(ctx, f, shown, { color: css('--color-ink'), width: 2.5, dots: 3 });
     dot(ctx, f, ...start, { r: 7 });
-    if (pts.length > 1 && inside(f, p)) dot(ctx, f, ...p, { r: 5, color: css('--color-ink') });
+    if (shown.length > 1 && inside(f, p)) dot(ctx, f, ...p, { r: 5, color: css('--color-ink') });
     else if (!inside(f, p)) { label(ctx, 'current point is off the map', 16, h - 16, { color: css('--color-error'), base: 'bottom', weight: 600 }); }
     key(ctx, w, [{ text: 'Newton', color: css('--color-ink') }, { text: 'local model (Hessian)', color: css('--heat-4'), dash: [7, 5] }, { text: 'GD with line search', color: css('--color-ink', 0.55), dash: [4, 3] }]);
   }, { label: 'Drag the start · Step jumps to the dashed model’s minimum' });
   dragStart(view, fr, () => fn.box, (p) => { start = p; restart(); });
 
   segmented(controls, { label: 'Function', options: ['Bowl', 'Rosenbrock'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; restart(); } });
-  button(controls, { label: 'Step', primary: true, onClick: () => { const p = pts[pts.length - 1]; if (fn.f(p[0], p[1]) > 0 && pts.length < 200) { pts.push(newton(fn, p).next); here(); view.redraw(); } } });
-  button(controls, { label: 'Reset', onClick: () => { pts = [start]; here(); view.redraw(); } });
+  // slow: each frame is one whole jump, with its model drawn
+  const pl = player(controls, { label: 'Newton step', fps: 1.5, onFrame: (k) => { K = Math.min(k, pts.length - 1); here(); view.redraw(); } });
+  stopOffSlide('opt-newton', pl);
   restart();
 });
 
@@ -632,7 +620,7 @@ demo('opt-linesearch', ({ views, controls, readouts }) => {
   const FN = { Bowl: FUNCS.bowl(5), Rosenbrock: FUNCS.rosenbrock() };
   const START = { Bowl: [-2.4, 1.3], Rosenbrock: [-1.2, 1] };
   const draws = { Bowl: landscape(FN.Bowl, { n: 9 }), Rosenbrock: landscape(FN.Rosenbrock, { log: true, n: 12 }) };
-  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], ls = null;
+  let which = 'Bowl', fn = FN[which], start = START[which], pts = [start], all = [], ls = null, K = 0, sched = [0];   // K: the point shown
   const fr = () => { const { width, height } = map.size(); return frame(width, height, fn.box, { top: 30 }); };
 
   const sT = stat(readouts, { label: 'Trials this step' });
@@ -641,9 +629,21 @@ demo('opt-linesearch', ({ views, controls, readouts }) => {
   const sC = stat(readouts, { label: 'Armijo: f(new) ≤ f − c·t·|∇f|²', hot: true });
   const frac = (t) => (t === 1 ? '1' : `1/${fmtInt(1 / t)}`);
 
+  // the whole run: the search at each point and the point it accepts, until the gradient vanishes or 500 points
+  function run() {
+    pts = [start]; all = [];
+    for (;;) {
+      const r = backtrack(fn, pts[pts.length - 1]); all.push(r);
+      if (r.g2 < 1e-20 || pts.length >= 500) break;
+      pts.push(r.acc.q);
+    }
+    // one frame per point for the first 30, then faster (as in the race), so a 500-point run plays in seconds
+    sched = [0];
+    while (sched[sched.length - 1] < pts.length - 1) { const q = sched[sched.length - 1]; sched.push(Math.min(pts.length - 1, q + 1 + Math.floor(q / 30))); }
+  }
+  // the readouts for the search made at frame K
   function search() {
-    const p = pts[pts.length - 1];
-    ls = backtrack(fn, p);
+    ls = all[K];
     const a = ls.acc;
     if (ls.g2 < 1e-20) { sT.set('0'); sA.set('–'); sD.set('0', '  at the minimum'); sC.set('–'); return; }
     sT.set(fmtInt(ls.trials.length), ls.trials.length > 1 ? `  (${ls.trials.length - 1} rejected)` : '');
@@ -652,13 +652,15 @@ demo('opt-linesearch', ({ views, controls, readouts }) => {
     sC.set(`${fmtF(a.f)} ≤ ${fmtF(a.bound)}`, a.ok ? '  holds' : '  fails');
   }
   function redraw() { search(); map.redraw(); line.redraw(); }
+  // a new start or function: run again and go back to the start (the frame this scene opens at)
+  function restart() { pl.stop(); run(); pl.frames = sched.length - 1; pl.go(0); }
 
   const map = view2D(views[0], (ctx, w, h) => {
     const f = frame(w, h, fn.box, { top: 30 });
     draws[which](ctx, f, w, h);
     cross(ctx, f, fn.min[0]);
-    clipPath(ctx, f, pts, { color: css('--color-ink'), width: 2.5, dots: 3 });
-    const p = pts[pts.length - 1];
+    const shown = pts.slice(0, K + 1), p = shown[shown.length - 1];
+    clipPath(ctx, f, shown, { color: css('--color-ink'), width: 2.5, dots: 3 });
     if (ls && ls.g2 > 1e-20) {
       // the search line and the trial points on it
       const far = visible(f, [p, ls.trials[0].q]);
@@ -668,13 +670,14 @@ demo('opt-linesearch', ({ views, controls, readouts }) => {
       for (const tr of ls.trials) if (inside(f, tr.q)) dot(ctx, f, ...tr.q, tr.ok ? { r: 6, color: css('--heat-4') } : { r: 4, color: css('--color-muted', 0.6), ring: false });
     }
     dot(ctx, f, ...start, { r: 7, color: css('--color-ink') });
-    if (pts.length > 1) dot(ctx, f, ...p, { r: 5, color: css('--color-ink') });
+    if (K > 0) dot(ctx, f, ...p, { r: 5, color: css('--color-ink') });
+    label(ctx, `step ${fmtInt(K)} of ${fmtInt(pts.length - 1)}`, w - 14, h - 14, { align: 'right', base: 'bottom', color: css('--color-muted') });
   }, { label: 'Path · dashed: downhill line · drag the start' });
-  dragStart(map, fr, () => fn.box, (p) => { start = p; pts = [start]; redraw(); });
+  dragStart(map, fr, () => fn.box, (p) => { start = p; restart(); });
 
   const line = view2D(views[1], (ctx, w, h) => {
     if (!ls || ls.g2 < 1e-20) { label(ctx, 'At the minimum: nothing to search', w / 2, h / 2, { align: 'center', color: css('--color-muted') }); return; }
-    const { f0, g, g2, trials, acc } = ls, p = pts[pts.length - 1];
+    const { f0, g, g2, trials, acc } = ls, p = pts[K];
     // t range: the accepted trial and up to three rejected ones before it
     const T = Math.min(1, acc.t * 8), phi = (t) => fn.f(p[0] - t * g[0], p[1] - t * g[1]), N = 160;
     const curve = Array.from({ length: N + 1 }, (_, i) => [(T * i) / N, phi((T * i) / N)]);
@@ -719,8 +722,8 @@ demo('opt-linesearch', ({ views, controls, readouts }) => {
     if (more > 0) label(ctx, `+ ${more} larger t rejected, off to the right`, 16, 68, { color: css('--color-muted') });
   }, { label: 'Along the downhill line: trials t = 1, 1/2, 1/4, …' });
 
-  segmented(controls, { label: 'Function', options: ['Bowl', 'Rosenbrock'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; pts = [start]; redraw(); } });
-  button(controls, { label: 'Step', primary: true, onClick: () => { if (ls && ls.g2 > 1e-20 && pts.length < 500) { pts.push(ls.acc.q); redraw(); } } });
-  button(controls, { label: 'Reset', onClick: () => { pts = [start]; redraw(); } });
-  redraw();
+  segmented(controls, { label: 'Function', options: ['Bowl', 'Rosenbrock'], value: which, onChange: (v) => { which = v; fn = FN[v]; start = START[v]; restart(); } });
+  const pl = player(controls, { label: 'Progress', fps: 12, onFrame: (k) => { K = sched[Math.min(k, sched.length - 1)]; redraw(); } });
+  stopOffSlide('opt-linesearch', pl);
+  restart();
 });
