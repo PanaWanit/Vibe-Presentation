@@ -1,6 +1,8 @@
-// Part 4, descent (src/content/56_descent.py). Four scenes on the shared landscapes of js/optim.js:
+// Part 4, descent (src/content/56_descent.py). Six scenes on the shared landscapes of js/optim.js:
 //   opt-step        gradient descent on a bowl: the step size against the curvature, 2 / lambda_max is the ceiling
 //   opt-race        plain GD, momentum and Adam from one start on Rosenbrock's valley
+//   opt-momentum    what momentum keeps: a velocity; push + carried velocity = move, across cancels, along adds up
+//   opt-adam        what Adam keeps: a mean of gradients (direction) and of squared gradients (scale), per axis
 //   opt-newton      Newton's method: the local quadratic model from the Hessian, and a jump to its minimum
 //   opt-linesearch  backtracking (Armijo) line search: phi(t) along the downhill direction, trials t = 1, 1/2, ...
 // Every number on screen comes from running the method here; nothing is typed in.
@@ -260,6 +262,274 @@ demo('opt-race', ({ views, controls, readouts }) => {
   button(controls, { label: 'Play', primary: true, onClick: () => { shown = 0; anim.play(); } });
   button(controls, { label: 'Reset', onClick: () => { anim.stop(); shown = 0; view.redraw(); } });
   race();
+});
+
+/* ---- 4.6 and 4.7: shared pieces ---- */
+// an arrow in screen px with an optional dash and a paper halo, so it reads on top of the heat map
+function vec(ctx, x1, y1, x2, y2, { color, width = 2.5, dash = [], head = 11 } = {}) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 0.5) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hd = Math.min(head, len * 0.6);
+  const ex = x2 - Math.cos(a) * hd * 0.7, ey = y2 - Math.sin(a) * hd * 0.7;
+  const shaft = () => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); };
+  const tip = () => {
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hd * Math.cos(a - 0.45), y2 - hd * Math.sin(a - 0.45));
+    ctx.lineTo(x2 - hd * Math.cos(a + 0.45), y2 - hd * Math.sin(a + 0.45)); ctx.closePath();
+  };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = css('--color-paper', 0.8); ctx.lineWidth = width + 3; shaft(); ctx.stroke(); tip(); ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); shaft(); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = color; tip(); ctx.fill();
+  ctx.restore();
+}
+const hyp = (d) => Math.hypot(d[0], d[1]);
+// a small key of filled squares in a row, right-aligned at x: [{text, color}]
+function swatches(ctx, x, y, items) {
+  ctx.save(); ctx.font = font(12); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  let cx = x;
+  for (const it of [...items].reverse()) {
+    const tw = ctx.measureText(it.text).width;
+    cx -= tw; ctx.fillStyle = css('--color-ink'); ctx.fillText(it.text, cx, y);
+    cx -= 16; ctx.fillStyle = it.color; ctx.fillRect(cx, y - 5, 10, 10);
+    cx -= 16;
+  }
+  ctx.restore();
+}
+// Play / Step / Reset over an index k = 0 .. last(): slow for the first steps, then one or more a frame
+function stepper(redraw, last) {
+  let k = 0, t = 0;
+  const anim = player(() => {
+    const now = performance.now();
+    if (k < 30 && now - t < 110) return true;
+    t = now; k = Math.min(last(), k + 1 + Math.floor(k / 120)); redraw();
+    return k < last();
+  });
+  return {
+    get k() { return k; }, set k(v) { k = Math.max(0, Math.min(last(), v)); },
+    play() { if (k >= last()) k = 0; t = 0; anim.play(); }, stop: () => anim.stop(),
+    step() { anim.stop(); if (k < last()) { k++; redraw(); } }, reset() { anim.stop(); k = 0; redraw(); },
+  };
+}
+
+/* ---- 4.6 what momentum keeps: a velocity ---- */
+// A long valley: steep across (y), a gentle constant slope along (x) that ends in a small round basin at x = 0.
+// The constant slope makes this step's push along the valley the same every step, so the velocity it builds has a
+// clean limit, push / (1 - beta). (On a plain quadratic the push shrinks as you go and the ratio never settles.)
+const MOM = { eta: 0.078, across: 25, d: 0.5, push: 0.05, start: [-11.5, 0.8], tol: 1e-4, cap: 5000 };
+const VALLEY = (() => {
+  const { across: b, d } = MOM, g = MOM.push / MOM.eta;   // slope chosen so that eta * slope = the along push
+  return {
+    box: [[-12.2, 1.6], [-1.1, 1.1]], min: [[0, 0]],
+    f: (x, y) => g * (Math.hypot(x, d) - d) + 0.5 * b * y * y,
+    grad: (x, y) => [(g * x) / Math.hypot(x, d), b * y],
+  };
+})();
+// heavy ball in the form RACE uses: v <- beta v - eta grad, x <- x + v. One record per step k, taken at x_k.
+function heavyBall(fn, beta) {
+  const { eta, start, tol, cap } = MOM, st = [];
+  let p = start, v = [0, 0], hit = Infinity;
+  for (let k = 0; k < cap; k++) {
+    const g = fn.grad(p[0], p[1]), push = [-eta * g[0], -eta * g[1]], carry = [beta * v[0], beta * v[1]];
+    v = [carry[0] + push[0], carry[1] + push[1]];
+    st.push({ p, push, carry, v });
+    p = [p[0] + v[0], p[1] + v[1]];
+    if (fn.f(p[0], p[1]) < tol) { hit = k + 1; break; }
+  }
+  return { st, pts: [...st.map((s) => s.p), p], hit };
+}
+
+demo('opt-momentum', ({ views, controls, readouts }) => {
+  const fn = VALLEY, W = 30, onSlope = (s) => Math.abs(s.p[0]) > 6 * MOM.d;   // the slope is within 1.5 % of constant there
+  const gd = heavyBall(fn, 0);
+  let beta = 0.9, run = heavyBall(fn, beta);
+  const draw = landscape(fn, { log: true, n: 12 });
+  const C = { push: css('--color-ink'), carry: css('--channel-b'), move: css('--heat-4'), gd: css('--color-ink', 0.5) };
+
+  const sSteps = stat(readouts, { label: 'Steps to f < 10⁻⁴', hot: true });
+  const sAlong = stat(readouts, { label: 'Along: velocity ÷ push' });
+  const cur = () => Math.min(sk.k, run.st.length - 1);   // the step whose arrows are drawn
+  function readout() {
+    const cnt = (n) => (n === Infinity ? `over ${fmtInt(MOM.cap)}` : fmtInt(n));
+    sSteps.set(cnt(run.hit), beta === 0 ? '  this is plain GD' : `  plain GD: ${cnt(gd.hit)}`);
+    const k = cur();
+    let j = k; while (j > 0 && !onSlope(run.st[j])) j--;
+    const s = run.st[j];
+    sAlong.set(fmt(s.v[0] / s.push[0], 2), `  1/(1−β) = ${fmt(1 / (1 - beta), 2)}${j < k ? ', end of slope' : ''}`);
+  }
+  const redraw = () => { readout(); map.redraw(); bars.redraw(); };
+  const sk = stepper(redraw, () => run.st.length);
+
+  const map = view2D(views[0], (ctx, w, h) => {
+    const f = frame(w, h, fn.box), k = sk.k;
+    draw(ctx, f, w, h);
+    cross(ctx, f, fn.min[0]);
+    const g = gd.pts.slice(0, k + 1), m = run.pts.slice(0, k + 1);
+    clipPath(ctx, f, g, { color: C.gd, width: 1.5, dash: [5, 4] });
+    if (inside(f, g[g.length - 1])) dot(ctx, f, ...g[g.length - 1], { r: 4, color: C.push });
+    clipPath(ctx, f, m, { color: C.move, width: 2.5, dots: 2.5 });
+    dot(ctx, f, ...MOM.start, { r: 6, color: C.push });
+    if (k < run.st.length) {
+      // this step, tip to tail: carried velocity, then this step's push from its tip; their sum is the move
+      const s = run.st[k], P = [f.X(s.p[0]), f.Y(s.p[1])];
+      const big = Math.max(hyp(s.push), hyp(s.carry), hyp(s.v)) * f.s;
+      let mag = 1; for (const c of [1.5, 2, 3, 5, 10, 20, 50]) if (big * c <= 130) mag = c;   // short arrows drawn longer, and said so
+      const to = (d, o = [0, 0]) => [o[0] + d[0] * f.s * mag, o[1] - d[1] * f.s * mag];
+      const c = to(s.carry, P), pu = to(s.push, c), v = to(s.v, P);
+      vec(ctx, P[0], P[1], v[0], v[1], { color: C.move, width: 4 });
+      vec(ctx, P[0], P[1], c[0], c[1], { color: C.carry, width: 2.5, dash: [5, 4] });
+      vec(ctx, c[0], c[1], pu[0], pu[1], { color: C.push, width: 2.5 });
+      dot(ctx, f, ...s.p, { r: 5.5, color: C.move });
+      // label beside the triangle, on the side away from the path already walked (the path comes from the left)
+      if (mag > 1) {
+        const lx = Math.max(P[0], c[0], pu[0], v[0]) + 12, ly = P[1] + (v[1] > P[1] ? -22 : 22);
+        label(ctx, `arrows ×${mag}`, lx, ly, { color: css('--color-muted'), weight: 600 });
+      }
+    } else dot(ctx, f, ...run.pts[run.pts.length - 1], { r: 5.5, color: C.move });
+    key(ctx, w, [
+      { text: 'push  −η∇f', color: C.push },
+      { text: 'carried  βv', color: C.carry, dash: [5, 4] },
+      { text: 'move  βv − η∇f', color: C.move },
+      { text: 'plain GD, same steps', color: C.gd, dash: [5, 4] },
+    ]);
+    label(ctx, `step ${fmtInt(k)}`, w - 14, h - 14, { align: 'right', base: 'bottom', color: css('--color-muted') });
+  }, { label: `Long valley: steep across, gentle slope along · η = ${fmt(MOM.eta, 3)}` });
+
+  // per step: this step's push and the new velocity, across and along, each row on one fixed scale for the whole run
+  const bars = view2D(views[1], (ctx, w, h) => {
+    const L = 96, R = 14, T = 34, B = 18, gap = 8, rowH = (h - T - B - gap) / 2;
+    const n = cur(), j0 = Math.max(0, n - W + 1), slot = (w - L - R) / W;
+    swatches(ctx, w - R, 14, [{ text: 'push', color: C.push }, { text: 'velocity', color: C.move }]);
+    [['Across (y)', 1], ['Along (x)', 0]].forEach(([name, i], r) => {
+      const top = T + r * (rowH + gap), mid = top + rowH / 2;
+      let mx = 1e-12; for (const s of run.st) mx = Math.max(mx, Math.abs(s.push[i]), Math.abs(s.v[i]));
+      const sc = (rowH / 2 - 2) / mx;
+      ctx.fillStyle = css('--color-ink', 0.05); ctx.fillRect(L, top, w - L - R, rowH);
+      ctx.strokeStyle = css('--color-ink', 0.3); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, mid); ctx.lineTo(w - R, mid); ctx.stroke();
+      label(ctx, name, L - 10, mid, { align: 'right', weight: 600 });
+      label(ctx, i === 1 ? 'flips sign: velocity stays bounded' : 'same sign: velocity builds up', w - R - 6, top + 4,
+        { align: 'right', base: 'top', size: 11, color: css('--color-muted') });
+      for (let j = j0; j <= n; j++) {
+        const s = run.st[j], x = L + (j - j0) * slot, bw = Math.max(1, slot * 0.36);
+        ctx.fillStyle = C.push; ctx.fillRect(x + slot * 0.1, mid, bw, -s.push[i] * sc);
+        ctx.fillStyle = C.move; ctx.fillRect(x + slot * 0.1 + bw, mid, bw, -s.v[i] * sc);
+      }
+    });
+    for (let j = j0; j <= n; j++) if (j % 5 === 0) label(ctx, String(j), L + (j - j0 + 0.45) * slot, h - B / 2, { align: 'center', size: 11, color: css('--color-muted') });
+  }, { label: 'Each step: push and velocity, across and along' });
+
+  segmented(controls, {
+    label: 'Momentum β', options: ['0', '0.5', '0.9'], value: '0.9',
+    onChange: (v) => { sk.stop(); beta = +v; run = heavyBall(fn, beta); sk.k = sk.k; redraw(); },
+  });
+  button(controls, { label: 'Play', primary: true, onClick: () => sk.play() });
+  button(controls, { label: 'Step', onClick: () => sk.step() });
+  button(controls, { label: 'Reset', onClick: () => sk.reset() });
+  sk.k = 13;   // open mid-run: carried velocity and push nearly cancel across, the move points along
+  redraw();
+});
+
+/* ---- 4.7 what Adam keeps: a mean and a mean square of the gradient, per axis ---- */
+// a badly scaled bowl: curvature 1 along x, 100 along y; GD's step is capped by the steep axis (eta < 2 / 100)
+const ADAM = { lr: 0.1, b1: 0.9, b2: 0.999, eps: 1e-8, a: 1, b: 100, start: [-3, 1.5], tol: 1e-3, cap: 5000 };
+const FLAT = {
+  box: [[-3.5, 3.5], [-1.8, 1.8]], min: [[0, 0]],
+  f: (x, y) => 0.5 * (ADAM.a * x * x + ADAM.b * y * y),
+  grad: (x, y) => [ADAM.a * x, ADAM.b * y],
+};
+// the same update as RACE's Adam, keeping m-hat, sqrt(v-hat) and the step of every iteration
+function adamRun(fn) {
+  const { lr, b1, b2, eps, start, tol, cap } = ADAM, st = [];
+  let p = start, m = [0, 0], s = [0, 0], hit = Infinity;
+  for (let k = 1; k <= cap; k++) {
+    const g = fn.grad(p[0], p[1]);
+    m = m.map((v, i) => b1 * v + (1 - b1) * g[i]); s = s.map((v, i) => b2 * v + (1 - b2) * g[i] * g[i]);
+    const mh = m.map((v) => v / (1 - b1 ** k)), rh = s.map((v) => Math.sqrt(v / (1 - b2 ** k)));
+    const step = mh.map((v, i) => (lr * v) / (rh[i] + eps));
+    st.push({ p, g, m: mh, r: rh, step });
+    p = p.map((v, i) => v - step[i]);
+    if (fn.f(p[0], p[1]) < tol) { hit = k; break; }
+  }
+  return { st, pts: [...st.map((q) => q.p), p], hit };
+}
+function gdRun(fn, eta) {
+  const { start, tol, cap } = ADAM, pts = [start];
+  let p = start, hit = Infinity;
+  for (let k = 1; k <= cap; k++) {
+    const g = fn.grad(p[0], p[1]); p = [p[0] - eta * g[0], p[1] - eta * g[1]]; pts.push(p);
+    if (fn.f(p[0], p[1]) < ADAM.tol) { hit = k; break; }
+  }
+  return { pts, hit };
+}
+// a short number: three significant digits, no exponent in the range used here
+const sig = (v) => { const a = Math.abs(v); return a === 0 ? '0' : fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : a >= 0.01 ? 3 : 4); };
+
+demo('opt-adam', ({ views, controls, readouts }) => {
+  const fn = FLAT, etaGD = (0.9 * 2) / Math.max(ADAM.a, ADAM.b);   // 0.9 of GD's ceiling 2 / lambda_max
+  const adam = adamRun(fn), gd = gdRun(fn, etaGD);
+  const draw = landscape(fn, { log: true, n: 11 });
+  const C = { gd: css('--color-ink'), adam: css('--color-success'), g: css('--color-ink'), m: css('--heat-4'), r: css('--channel-b') };
+
+  const sSteps = stat(readouts, { label: 'Adam: steps to f < 0.001', hot: true });
+  const sG = stat(readouts, { label: 'This step: |gradient| y ÷ x' });
+  const sS = stat(readouts, { label: 'This step: |move| y ÷ x' });
+  const cur = () => Math.min(sk.k, adam.st.length - 1);
+  const cnt = (n) => (n === Infinity ? `over ${fmtInt(ADAM.cap)}` : fmtInt(n));
+  function readout() {
+    sSteps.set(cnt(adam.hit), `  GD: ${cnt(gd.hit)}`);
+    // the same numbers the bars show: this step's gradient and move, y over x
+    const k = cur(), { g, step } = adam.st[k];
+    sG.set(fmt(Math.abs(g[1] / g[0]), 1), `  at step ${fmtInt(k)}`);
+    sS.set(fmt(Math.abs(step[1] / step[0]), 2), `  Adam η = ${fmt(ADAM.lr, 1)}`);
+  }
+  const redraw = () => { readout(); map.redraw(); bars.redraw(); };
+  const sk = stepper(redraw, () => Math.max(adam.pts.length, gd.pts.length) - 1);
+
+  const map = view2D(views[0], (ctx, w, h) => {
+    const f = frame(w, h, fn.box), k = sk.k;
+    draw(ctx, f, w, h);
+    cross(ctx, f, fn.min[0]);
+    const g = gd.pts.slice(0, k + 1), a = adam.pts.slice(0, k + 1);
+    clipPath(ctx, f, g, { color: C.gd, width: 2, dots: 2 });
+    clipPath(ctx, f, a, { color: C.adam, width: 3, dots: 2.5 });
+    dot(ctx, f, ...g[g.length - 1], { r: 5, color: C.gd });
+    dot(ctx, f, ...a[a.length - 1], { r: 6, color: C.adam });
+    dot(ctx, f, ...ADAM.start, { r: 6, color: C.gd });
+    key(ctx, w, [{ text: `Plain GD, η = ${fmt(etaGD, 3)}`, color: C.gd }, { text: `Adam, η = ${fmt(ADAM.lr, 1)}`, color: C.adam }]);
+    label(ctx, `step ${fmtInt(k)}`, w - 14, h - 14, { align: 'right', base: 'bottom', color: css('--color-muted') });
+  }, { label: `Bowl, curvature ${ADAM.a} along x and ${ADAM.b} along y · GD's η is capped by the steep axis` });
+
+  // what Adam holds at this step, per axis: gradient, mean m, RMS sqrt(v), and the step m / sqrt(v); each group on its own scale
+  const bars = view2D(views[1], (ctx, w, h) => {
+    const k = cur(), s = adam.st[k], pad = 14, gapG = 18, T = 52;
+    const groups = [
+      { name: 'gradient g', v: s.g, c: C.g },
+      { name: 'mean m', v: s.m, c: C.m },
+      { name: 'RMS √v', v: s.r, c: C.r },
+      { name: 'move  −η·m / √v', v: s.step.map((q) => -q), c: C.adam },
+    ];
+    const gw = (w - 2 * pad - gapG * (groups.length - 1)) / groups.length, rowH = Math.max(24, Math.min(64, (h - T - 34) / 2));
+    label(ctx, `bias-corrected, at step ${fmtInt(k)}${sk.k > k ? ' (Adam done)' : ''}`, w - pad, 14, { align: 'right', color: css('--color-muted') });
+    groups.forEach((gr, gi) => {
+      const x0 = pad + gi * (gw + gapG), mx = Math.max(Math.abs(gr.v[0]), Math.abs(gr.v[1]), 1e-12);
+      label(ctx, gr.name, x0, T, { weight: 600 });
+      const bx = x0 + 18, bwid = gw - 18 - 52, mid = bx + bwid / 2;
+      ['x', 'y'].forEach((ax, i) => {
+        const y = T + 16 + i * (rowH + 8);
+        label(ctx, ax, x0, y + rowH / 2, { color: css('--color-muted') });
+        ctx.fillStyle = css('--color-ink', 0.05); ctx.fillRect(bx, y, bwid, rowH);
+        ctx.fillStyle = gr.c; ctx.fillRect(mid, y + 3, (gr.v[i] / mx) * (bwid / 2), rowH - 6);
+        ctx.strokeStyle = css('--color-ink', 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mid, y); ctx.lineTo(mid, y + rowH); ctx.stroke();
+        label(ctx, sig(gr.v[i]), x0 + gw, y + rowH / 2, { align: 'right', size: 12 });
+      });
+    });
+  }, { label: 'What Adam keeps, per axis' });
+
+  button(controls, { label: 'Play', primary: true, onClick: () => sk.play() });
+  button(controls, { label: 'Step', onClick: () => sk.step() });
+  button(controls, { label: 'Reset', onClick: () => sk.reset() });
+  sk.k = 4;   // open a few steps in: the gradient is lopsided, the steps are not
+  redraw();
 });
 
 /* ---- Newton and backtracking: shared step rules ---- */
