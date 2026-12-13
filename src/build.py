@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 import deck  # noqa: E402
 
-VERSION = 54  # bump to defeat browser caches after a change
+VERSION = 55  # bump to defeat browser caches after a change
 
 # ---------------------------------------------------------------- content
 CONTENT = HERE / 'content'     # the deck's slides, read in file-name order

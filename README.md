@@ -193,7 +193,7 @@ The previews below are recorded from the live templates with `uv run scripts/tem
 |---|---|
 | `→` `↓` `Space` `PageDown` | Next slide |
 | `←` `↑` `Shift`+`Space` `PageUp` | Previous slide |
-| Swipe left / right (touch) | Next / previous, same as `→` / `←` (not on sliders or scene views); the first visit on a touch screen shows a swipe hint |
+| Swipe left / right (touch) | Next / previous, same as `→` / `←` (not on sliders or scene views); the first visit on a touch screen shows a swipe hint (add `?hint` to the address to see it again) |
 | `Home` / `End` | First / last slide |
 | `M` | Open or close the slide list (`Esc` also closes it) |
 | `F` | Toggle full screen |
