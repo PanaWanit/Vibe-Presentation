@@ -230,42 +230,29 @@ function tex(source) {
       out.push(node);
     }
   }
-  return `<math>${sequence().join('')}</math>`;
+  return `<math data-tex="${escapeXml(source).replace(/"/g, '&quot;')}">${sequence().join('')}</math>`;
+}
+/** Copying a selection inside `box` puts the LaTeX source of each formula on the clipboard, not its loose glyphs. */
+function copyAsTex(box) {
+  box.addEventListener('copy', (e) => {
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    const range = sel.getRangeAt(0), top = range.commonAncestorContainer;
+    const inside = (top.nodeType === 1 ? top : top.parentElement)?.closest('math');
+    let text;
+    if (inside) text = inside.dataset.tex;                       // the selection is within one formula: all of it
+    else {
+      const part = range.cloneContents();
+      for (const hidden of part.querySelectorAll('.eq-row:not(.is-on) .eq-live')) hidden.remove();   // laid out but not shown
+      for (const m of part.querySelectorAll('math')) m.replaceWith(`$${m.dataset.tex}$`);
+      for (const row of part.querySelectorAll('div, span.eq-name')) row.append(row.matches('span') ? ' ' : '\n');
+      text = part.textContent.replace(/[ \t]*\n\s*/g, '\n').trim();
+    }
+    e.clipboardData.setData('text/plain', text); e.preventDefault();
+  });
 }
 /** A sentence with $..$ maths in it, as HTML. */
 const prose = (text) => text.split('$').map((part, i) => (i % 2 ? tex(part) : escapeXml(part))).join('');
-/**
- * Let the audience move a card around its slide. Its place is kept as fractions of the slide, so it follows the
- * locked stage as that scales; `home()` gives the resting place as {x, y}, the card's centre-bottom, in slide px.
- * Double-click puts it back. Returns place(), to call when the layout changes.
- */
-function draggable(card, slide, home) {
-  let dx = 0, dy = 0, grab = null;
-  function place() {
-    const box = slide.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const at = home(box), half = card.offsetWidth / 2, tall = card.offsetHeight;
-    const x = Math.max(half, Math.min(box.width - half, at.x + dx * box.width)), y = Math.max(tall, Math.min(box.height, at.y + dy * box.height));
-    dx = (x - at.x) / box.width; dy = (y - at.y) / box.height;       // what is kept is where the card really is
-    card.style.left = `${(x / box.width) * 100}%`; card.style.top = `${(y / box.height) * 100}%`;
-  }
-  card.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
-    const box = slide.getBoundingClientRect();
-    grab = { x: e.clientX, y: e.clientY, dx, dy, w: box.width, h: box.height };
-    card.setPointerCapture(e.pointerId); card.classList.add('is-dragging'); e.preventDefault();
-  });
-  card.addEventListener('pointermove', (e) => {
-    if (!grab) return;
-    dx = grab.dx + (e.clientX - grab.x) / grab.w; dy = grab.dy + (e.clientY - grab.y) / grab.h;
-    place();
-  });
-  const drop = () => { grab = null; card.classList.remove('is-dragging'); };
-  card.addEventListener('pointerup', drop); card.addEventListener('pointercancel', drop);
-  card.addEventListener('dblclick', () => { dx = dy = 0; place(); });
-  new ResizeObserver(place).observe(slide);
-  return place;
-}
 function dot(ctx, x, y, r, fill, ring = css('--color-paper')) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
   ctx.lineWidth = 1.5; ctx.strokeStyle = ring; ctx.stroke();
@@ -500,7 +487,7 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
   }, { label: 'Image space as a 2D toy: one dot stands for one whole image' });
 
   // The update each sampler runs (stepMean / ddpmStep above), in the scene's own symbols, and why its path has that shape.
-  // Written in LaTeX, typeset by the browser as MathML in a card the audience can drag (double-click: back in place).
+  // Written in LaTeX, typeset by the browser as MathML: real text, so it can be selected; copying gives the LaTeX.
   const STEP_RULE = 'x_{k+1} = a_{k+1}\\hat{x} + b_{k+1}\\hat{\\varepsilon}';
   const RULES = [
     { id: 'ddpm', name: 'DDPM', rule: 'x_{k+1} = c_1\\hat{x} + c_2 x_k + \\sigma_k z, \\quad z \\sim \\mathcal{N}(0, I)', why: 'fresh $z$ each step, so the path jitters' },
@@ -509,16 +496,12 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
   ];
   const card = document.createElement('div');
   card.className = 'eq-card';
-  card.title = 'Drag to move; double-click to put back';
   card.innerHTML = `<div class="eq-now"></div>
     <div class="eq-legend">${prose('$\\hat{x}$, $\\hat{\\varepsilon}$: the model’s guess of photo and noise (exact here); $t = k / \\text{steps}$')}</div>
     ${RULES.map((r) => `<div class="eq-row" data-id="${r.id}"><span class="eq-name">${r.name}</span><div><div class="eq-rule">${tex(r.rule)}</div><div class="eq-why">${prose(r.why)}${r.id === 'ddpm' ? '<span class="eq-live"></span>' : ''}</div></div></div>`).join('')}`;
-  root.append(card);
+  views[1].append(card);
+  copyAsTex(card);
   const eqNow = card.querySelector('.eq-now'), eqLive = card.querySelector('.eq-live');
-  const placeCard = draggable(card, root, (box) => {   // resting place: centred at the bottom of the photo's view
-    const v = views[1].getBoundingClientRect();
-    return { x: v.left - box.left + v.width / 2, y: v.bottom - box.top - v.height * 0.015 };
-  });
   /** The card's live parts: the mix on screen, which sampler is lit, and the DDPM coefficients of the step that made this image. */
   function paintCard() {
     const [a, b] = weights(method, k, STEPS);
@@ -531,7 +514,7 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
   const picture = view2D(views[1], (ctx, w, h) => {
     setFont(ctx, 13); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (!data || !shown) { ctx.fillStyle = css('--color-muted'); ctx.fillText('Loading the photo…', w / 2, h / 2); return; }
-    // the photo leaves room for the card's resting place, measured from the card itself
+    // the photo leaves room for the card, measured from the card itself
     const room = views[1].clientHeight ? (card.offsetHeight / views[1].clientHeight) * h : 0;
     const top = 40, bottom = room + 18, side = Math.max(10, Math.min(w - 32, h - top - bottom)), x = (w - side) / 2, y = top + (h - top - bottom - side) / 2;
     ctx.imageSmoothingEnabled = false;
@@ -548,7 +531,7 @@ demo('cv-diff-one', ({ root, views, controls, readouts }) => {
       sA.set(fmt(a, 2)); sB.set(fmt(b, 2));
       sP.set(isFinite(shown.psnr) ? fmt(shown.psnr, 1) : 'exact', isFinite(shown.psnr) ? ' dB' : '');
     }
-    paintCard(); placeCard();
+    paintCard();
     plane.redraw(); picture.redraw();
   }
 
