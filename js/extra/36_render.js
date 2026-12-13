@@ -580,7 +580,11 @@ demo('3d-pipe-vertex', ({ root, views, controls, readouts }) => {
 const GW = 18, GH = 20;
 const CORNER_TOKENS = ['--heat-6', '--heat-4', '--heat-2'];
 demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
-  const tri = [[2.6, 2.3], [15.7, 6.4], [6.3, 17.6]], depth = [0.2, 0.55, 0.9];
+  // corners sit on quarter pixels: the working shown on the right then gives exactly the number beside it
+  const tri = [[2.5, 2.25], [15.75, 6.5], [6.25, 17.5]], depth = [0.2, 0.55, 0.9], QUARTER = 4;
+  const num = (v) => signed(v, 2).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');   // 6.50 -> 6.5, 3.00 -> 3
+  // edge k faces corner k; the rasteriser walks the triangle clockwise, so the ends swap when it was given the other way
+  const ends = (k) => (edge(...tri[0], ...tri[1], ...tri[2]) > 0 ? [(k + 1) % 3, (k + 2) % 3] : [(k + 2) % 3, (k + 1) % 3]);
   const cornerLin = CORNER_TOKENS.map((t) => rgb(t).map(toLinear));
   const enc = (lin) => { const c = Math.min(1, Math.max(0, lin)); return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)); };
   let tests = [], step = 0, grab = -1, geo = { x: 0, y: 0, s: 1 };
@@ -641,58 +645,69 @@ demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
       const q = S(p);
       ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 2 * Math.PI); ctx.fillStyle = css(CORNER_TOKENS[k]); ctx.fill();
       ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.stroke();
-      const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, d = Math.hypot(p[0] - cx, p[1] - cy) || 1;
-      label(ctx, `v${k}`, q[0] + ((p[0] - cx) / d) * 17, q[1] + ((p[1] - cy) / d) * 17 + 4, { color: ink, size: 12.5, weight: 600, align: 'center' });
+      const cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+      // name and position, above or below the corner (whichever points away from the triangle), kept on the grid
+      const text = `v${k} (${num(p[0])}, ${num(p[1])})`, lx = Math.min(x0 + GW * s - 44, Math.max(x0 + 44, q[0]));
+      label(ctx, text, lx, q[1] + (p[1] < cy ? -13 : 22), { color: ink, size: 12, weight: 600, align: 'center' });
     });
   }, { label: `One triangle on ${GW} × ${GH} pixels`, aria: 'A triangle on a coarse pixel grid; pixel centres inside it become fragments' });
 
   const right = canvasView(views[1], (ctx, w, h) => {
-    const cur = tests[step - 1], ink = css('--color-ink'), muted = css('--color-muted'), ink2 = css('--color-ink-2');
+    const cur = tests[step - 1], ink = css('--color-ink'), ink2 = css('--color-ink-2');
     if (!cur) { label(ctx, 'Press Play all, or click a pixel', 14, 52, { color: ink, size: 14, weight: 600 }); return; }
-    label(ctx, `Pixel (${cur.i}, ${cur.j}), centre (${fmt(cur.i + 0.5, 1)}, ${fmt(cur.j + 0.5, 1)})`, 14, 50, { color: ink, size: 15, weight: 600 });
-    label(ctx, 'Edge function E: which side of each edge is the centre on?', 14, 70, { size: 11.5 });
-    const names = ['v1 → v2', 'v2 → v0', 'v0 → v1'], emax = 2 * area(), bx = 150, bw = w - bx - 70, zero = bx + bw * 0.25, rh = Math.max(14, Math.min(36, (h - 262) / 5));
-    let y = 82;
+    const px = cur.i + 0.5, py = cur.j + 0.5, small = { color: ink2, size: 10.5, font: mono() };
+    label(ctx, `Pixel (${cur.i}, ${cur.j}), centre p = (${num(px)}, ${num(py)})`, 14, 50, { color: ink, size: 15, weight: 600 });
+    label(ctx, 'Edge function of edge a → b: which side is p on?', 14, 68, { size: 11.5 });
+    label(ctx, 'E = (bx − ax)(py − ay) − (by − ay)(px − ax)', 14, 84, { color: ink, size: 11.5, font: mono() });
+    // the bars give way first when the view is short; every line of working keeps its size
+    const emax = 2 * area(), bx = 150, bw = w - bx - 70, zero = bx + bw * 0.25, rb = Math.max(6, Math.min(18, (h - 372) / 4));
+    let y = 94;
     cur.e.forEach((e, k) => {
-      const ok = e > 0 || (e === 0 && cur.inside);
-      label(ctx, `E${k}`, 14, y + rh * 0.62, { color: ink, size: 12.5, weight: 600, font: mono() });
-      label(ctx, `edge ${names[k]}`, 44, y + rh * 0.62, { size: 11.5 });
-      ctx.fillStyle = css('--color-paper-3'); ctx.fillRect(bx, y + 3, bw, rh - 8);
+      const ok = e > 0 || (e === 0 && cur.inside), [ia, ib] = ends(k), a = tri[ia], b = tri[ib];
+      label(ctx, `E${k}`, 14, y + rb / 2 + 4, { color: ink, size: 12.5, weight: 600, font: mono() });
+      label(ctx, `edge v${ia} → v${ib}`, 44, y + rb / 2 + 4, { size: 11.5 });
+      ctx.fillStyle = css('--color-paper-3'); ctx.fillRect(bx, y, bw, rb);
       const len = Math.max(-bw * 0.25, Math.min(bw * 0.75, (e / emax) * bw * 0.75));
-      ctx.fillStyle = ok ? css(CORNER_TOKENS[k]) : css('--color-error'); ctx.fillRect(Math.min(zero, zero + len), y + 3, Math.abs(len), rh - 8);
-      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(zero, y); ctx.lineTo(zero, y + rh - 2); ctx.stroke();
-      label(ctx, signed(e, 1), w - 14, y + rh * 0.62, { color: ok ? ink : css('--color-error'), size: 12, font: mono(), align: 'right' });
-      y += rh;
+      ctx.fillStyle = ok ? css(CORNER_TOKENS[k]) : css('--color-error'); ctx.fillRect(Math.min(zero, zero + len), y, Math.abs(len), rb);
+      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(zero, y - 2); ctx.lineTo(zero, y + rb + 2); ctx.stroke();
+      label(ctx, signed(e, 2), w - 14, y + rb / 2 + 4, { color: ok ? ink : css('--color-error'), size: 12, font: mono(), align: 'right' });
+      label(ctx, `= (${num(b[0])} − ${num(a[0])})(${num(py)} − ${num(a[1])}) − (${num(b[1])} − ${num(a[1])})(${num(px)} − ${num(a[0])})`, 44, y + rb + 14, small);
+      y += rb + 25;
     });
-    label(ctx, '0', zero, y + 9, { size: 10, align: 'center' });
-    y += 14;
     const onEdge = cur.e.some((e) => e === 0);
     label(ctx, cur.inside ? `All three ≥ 0: inside${onEdge ? ' (on an edge: top-left rule)' : ''}, make a fragment` : 'One is negative: outside, nothing happens', 14, y + 12, { color: cur.inside ? ink : css('--color-error'), size: 13, weight: 600 });
-    y += 46;
+    y += 40;
     if (!cur.inside) return;
-    label(ctx, 'Weights λ = E ÷ (E0 + E1 + E2): the share of each corner', 14, y, { size: 11.5 });
-    y += 8;
+    const sum = cur.e[0] + cur.e[1] + cur.e[2], full = w - 28;
+    label(ctx, `Weights λk = Ek ÷ (E0 + E1 + E2); the sum is ${num(sum)}, twice the area`, 14, y, { size: 11.5 });
+    y += 7;
     let x = 14;
-    const full = w - 28;
     cur.l.forEach((l, k) => {
-      ctx.fillStyle = css(CORNER_TOKENS[k]); ctx.fillRect(x, y, full * l, rh - 4);
-      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.strokeRect(x, y, full * l, rh - 4);
+      ctx.fillStyle = css(CORNER_TOKENS[k]); ctx.fillRect(x, y, full * l, rb);
+      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.strokeRect(x, y, full * l, rb);
       x += full * l;
     });
-    y += rh + 12;
-    cur.l.forEach((l, k) => label(ctx, `λ${k} = ${fmt(l, 3)}`, 14 + (full / 3) * k, y, { color: ink2, size: 12, font: mono() }));
-    y += 30;
-    const sw = rh + 8;
+    y += rb + 14;
+    cur.l.forEach((l, k) => {
+      label(ctx, `λ${k} = ${num(cur.e[k])} ÷ ${num(sum)}`, 14 + (full / 3) * k, y, { color: ink2, size: 11, font: mono() });
+      label(ctx, `= ${fmt(l, 3)}`, 14 + (full / 3) * k + 22, y + 13, { color: ink, size: 11, font: mono() });
+    });
+    y += 41;
+    label(ctx, 'Colour c = λ0·c0 + λ1·c1 + λ2·c2 in linear light; the sRGB curve gives the byte', 14, y, { size: 11.5 });
+    y += 8;
+    const sw = 40;
     ctx.fillStyle = rgbStr(cur.rgb); ctx.fillRect(14, y, sw, sw); ctx.strokeStyle = ink; ctx.strokeRect(14, y, sw, sw);
-    label(ctx, 'colour = λ0·c0 + λ1·c1 + λ2·c2', 24 + sw, y + sw * 0.4, { color: ink2, size: 11.5, font: mono() });
-    label(ctx, `= ${cur.rgb.join(', ')}`, 24 + sw, y + sw * 0.4 + 15, { color: ink, size: 11.5, font: mono() });
-    y += sw + 26;
-    label(ctx, `depth = ${cur.l.map((l, k) => `${fmt(l, 2)}·${fmt(depth[k], 2)}`).join(' + ')} = ${fmt(cur.z, 3)}`, 14, y, { color: ink2, size: 11.5, font: mono() });
-    if (y + 26 < h - 24) {
+    ['R', 'G', 'B'].forEach((name, ch) => {
+      const lin = cur.l[0] * cornerLin[0][ch] + cur.l[1] * cornerLin[1][ch] + cur.l[2] * cornerLin[2][ch];
+      label(ctx, `${name} = ${cur.l.map((l, k) => `${fmt(l, 3)}·${fmt(cornerLin[k][ch], 3)}`).join(' + ')} = ${fmt(lin, 3)} → ${cur.rgb[ch]}`, 24 + sw, y + 11 + ch * 14, small);
+    });
+    y += sw + 24;
+    label(ctx, `depth = ${cur.l.map((l, k) => `${fmt(l, 3)}·${fmt(depth[k], 2)}`).join(' + ')} = ${fmt(cur.z, 3)}`, 14, y, { color: ink2, size: 11, font: mono() });
+    if (y + 34 < h - 24) {
       label(ctx, 'In 3D each colour weight is also divided by its corner\'s w', 14, h - 24, { size: 11 });
       label(ctx, '(perspective-correct); in this flat example every w is 1', 14, h - 9, { size: 11 });
     }
-  }, { label: 'The pixel under test', aria: 'The three edge function values of the current pixel, its barycentric weights, and the blended colour and depth' });
+  }, { label: 'The pixel under test', aria: 'The three edge functions of the current pixel worked out with its numbers, then its barycentric weights and the blended colour and depth' });
 
   const show = (v) => { step = v; readout(); left.redraw(); right.redraw(); };
   compute();
@@ -709,7 +724,8 @@ demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
     }
     if (type === 'up' || type === 'leave') grab = -1;
     if (grab >= 0 && down && type === 'move') {
-      tri[grab] = [Math.min(GW - 0.2, Math.max(0.2, p[0])), Math.min(GH - 0.2, Math.max(0.2, p[1]))];
+      const pin = (v, top) => Math.min(top - 0.25, Math.max(0.25, Math.round(v * QUARTER) / QUARTER));
+      tri[grab] = [pin(p[0], GW), pin(p[1], GH)];
       pl.stop(); compute(); pl.setMax(tests.length); pl.go(tests.length);
     }
     left.canvas.style.cursor = grab >= 0 ? 'grabbing' : tri.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) * geo.s < 16) ? 'grab' : 'pointer';
@@ -958,7 +974,8 @@ demo('3d-pipe-display', ({ root, views, controls, readouts }) => {
       const acc = { color: css('--color-accent'), weight: 600 }, mut = { color: css('--color-muted') };
       if (which === 0) note([['Front buffer: the finished frame', { color: ink, weight: 600 }], [`${W} × ${H} pixels; box: ${fmt(vw, 1)} × ${fmt(vh, 1)} above`], ['The next frame is drawn into a'], ['back buffer; then the two swap'], ['', {}], [`Outlined pixel (${ci}, ${cj}):`, acc], [`R ${now[ck]}  G ${now[ck + 1]}  B ${now[ck + 2]}`, { font: mono() }], ['drag either picture', mut]]);
       else note([['Whole display, from a distance', { color: ink, weight: 600 }], row >= H ? ['refresh complete'] : [`sending row ${row} of ${H}`, acc], row >= H ? [''] : ['below the line: previous frame'], row >= H ? [''] : [`(toy: the mesh turned by ${fmt(Math.abs(TURN - PREV), 0)}°)`, mut], ['', {}], ['Outlined pixel: byte → light', acc],
-        [`R ${cs[ck]} → ${light(cs[ck])}  G ${cs[ck + 1]} → ${light(cs[ck + 1])}`, { font: mono() }], [`B ${cs[ck + 2]} → ${light(cs[ck + 2])}  (sRGB curve)`, { font: mono() }]]);
+        [`R ${cs[ck]} → ${light(cs[ck])}  G ${cs[ck + 1]} → ${light(cs[ck + 1])}`, { font: mono() }], [`B ${cs[ck + 2]} → ${light(cs[ck + 2])}`, { font: mono() }],
+        ['sRGB curve, with s = byte ÷ 255:', mut], ['light = ((s + 0.055) ÷ 1.055)^2.4', { font: mono(), size: 10.5 }], ['byte ≤ 10: light = s ÷ 12.92', { font: mono(), size: 10.5 }]]);
     };
   }
   const va = canvasView(views[0], draw(0), { label: 'Framebuffer: R, G, B numbers (0 to 255)', aria: 'The framebuffer as numbers: red, green and blue values of each pixel' });
