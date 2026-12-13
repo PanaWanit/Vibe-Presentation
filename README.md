@@ -31,13 +31,16 @@ A slide is a short Python file with a heading and a few words on the left and a 
 plain JavaScript (canvas or Three.js) with sliders, buttons and readouts. The build makes one web page with light and
 dark themes, a 16:9 stage that scales to any screen, and PDF export.
 
+## What a slide is for
+
+A slide doesn't need to hold everything you know about a topic. It is there to make your talk easier to follow: one
+picture, one idea, a few words while you speak. The explanation is yours, said out loud. Nobody masters a topic by
+reading slides, so keep them light and let the talk carry the detail.
+
 ## Write the outline yourself
 
-Slides are there to help the audience follow what you say. They don't have to explain everything; you do that out
-loud. Nobody can master a topic just by reading your slides, so don't turn them into a textbook.
-
-Please don't start with "make slides from my project". You will get a deck that looks finished and says little.
-Work like this instead:
+Please don't start by asking the agent to "make slides from" your project, paper, lecture notes or old deck. You will
+get a deck that looks finished and says little. Work like this instead:
 
 1. Write an outline by hand: what you need to say, in what order, one idea per slide.
 2. Read it back, cut and reorder. Do it again until the story holds.
