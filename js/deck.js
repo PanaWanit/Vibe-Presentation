@@ -138,6 +138,7 @@ document.addEventListener('keydown', (e) => {
     case 't': case 'T': toggleTheme(); break;
     case 'p': case 'P': closeTools(); exportPdf(); break;
     case 'f': case 'F': toggleFull(); break;
+    case 'l': case 'L': toggleLandscape(); break;
     default:
   }
 });
@@ -185,6 +186,44 @@ setInterval(() => {
 }, 1000);
 clock.addEventListener('click', () => { started = Date.now(); clock.textContent = '0:00'; });
 
+/* ---- minimum font size: some in-app browsers (Messenger, LINE) and a browser setting force small text up to a
+   minimum, which breaks the layout of a small locked stage (a phone held upright gives 1rem of about 4px). Where a
+   minimum is found, the stage is laid out at a size whose smallest text (about 0.7rem) clears it and scaled down
+   to fit the screen (css: .is-floored; core.js screenScale() keeps canvases sharp and pointers aligned). ---- */
+const SMALLEST_TEXT_REM = 0.7;
+const minFontPx = (() => {
+  const p = document.createElement('span');
+  p.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:100px/1 sans-serif';
+  p.textContent = 'MMMMMMMMMM';
+  document.body.append(p);
+  const w100 = p.getBoundingClientRect().width;
+  p.style.fontSize = '1px';
+  const w1 = p.getBoundingClientRect().width;
+  p.remove();
+  return w100 ? w1 / (w100 / 100) : 1;
+})();
+const fontFloor = minFontPx > 1.5 ? Math.ceil(minFontPx / SMALLEST_TEXT_REM) : 0;
+let stageProbe = null;
+function fitStage() {
+  if (!fontFloor) return;
+  const de = document.documentElement;
+  if (!stageProbe) {
+    stageProbe = document.createElement('div');
+    stageProbe.style.cssText = 'position:fixed;left:0;top:0;height:0;visibility:hidden;pointer-events:none;width:var(--stage-w)';
+    document.body.append(stageProbe);
+    de.style.setProperty('--font-floor', `${fontFloor}px`);
+  }
+  const stageW = stageProbe.getBoundingClientRect().width;
+  const floored = de.classList.contains('is-locked') && stageW > 0 && stageW / 100 < fontFloor;
+  const s = floored ? stageW / (100 * fontFloor) : 1;
+  const was = de.classList.contains('is-floored'), prev = parseFloat(de.style.getPropertyValue('--stage-s')) || 1;
+  de.classList.toggle('is-floored', floored);
+  if (floored) de.style.setProperty('--stage-s', String(s)); else de.style.removeProperty('--stage-s');
+  if (floored !== was || Math.abs(s - prev) > 1e-4) window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
 fromHash();
 
 /* ---- the hamburger menu (popover #deck-tools): every deck command with its icon, label and key.
@@ -196,6 +235,7 @@ const ICONS = {
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',
   full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  rotate: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M17.5 12h.01"/>',
   lock: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 9.5V9h1M17 9.5V9h-1M7 14.5v.5h1M17 14.5v.5h-1"/>',
   bar: '<path d="M4 20h16M12 4v10M8 10l4 4 4-4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
@@ -215,6 +255,7 @@ function paintTools() {
   item('deck-menu', { icon: 'list', label: 'Slide list', key: 'M' });
   item('deck-pdf', { icon: 'pdf', label: 'Export to PDF', key: 'P' });
   item('deck-full', { icon: 'full', label: 'Full screen', key: 'F', checked: Boolean(document.fullscreenElement) });
+  item('deck-landscape', { icon: 'rotate', label: 'Landscape', key: 'L', checked: landscape });
   item('deck-lock', { icon: 'lock', label: `Lock ${aw}:${ah} stage`, key: 'A', checked: root.classList.contains('is-locked') });
   item('deck-bar', { icon: 'bar', label: 'Auto-hide bar', key: 'H', checked: root.classList.contains('bar-auto') });
   item('deck-theme', { icon: 'moon', label: 'Dark theme', key: 'T', checked: root.dataset.theme === 'dark' });
@@ -227,6 +268,31 @@ function toggleTheme() {
 }
 function toggleFull() {
   if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.();
+}
+/* landscape (phones): full screen, then lock the screen sideways, for a phone whose auto-rotate is off.
+   Turning the phone works without this. Android browsers allow the lock; iPhone Safari and desktops do not,
+   so the menu item only shows on a touch screen whose browser has the lock. Leaving full screen releases it. */
+let landscape = false;
+const canLandscape = Boolean(screen.orientation?.lock) && matchMedia('(pointer: coarse)').matches;
+$('#deck-landscape')?.toggleAttribute('hidden', !canLandscape);
+async function toggleLandscape() {
+  if (!canLandscape) return;
+  if (landscape) {
+    landscape = false;
+    screen.orientation.unlock?.();
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+  } else {
+    const entered = !document.fullscreenElement;
+    try {
+      if (entered) await root.requestFullscreen();
+      await screen.orientation.lock('landscape');
+      landscape = true;
+    } catch (err) {
+      console.warn('[deck] landscape lock refused:', err?.message || err);
+      if (entered && document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    }
+  }
+  paintTools();
 }
 /* aspect lock: a fixed-shape stage that scales text, images and scenes together (css: .is-locked). No reload needed. */
 function toggleLock() {
@@ -246,12 +312,45 @@ function toggleBar() {
 $('#deck-menu')?.addEventListener('click', () => { closeTools(); menu.showModal(); });
 $('#deck-pdf')?.addEventListener('click', () => { closeTools(); exportPdf(); });
 $('#deck-full')?.addEventListener('click', () => { closeTools(); toggleFull(); });
+$('#deck-landscape')?.addEventListener('click', () => { closeTools(); toggleLandscape(); });
 $('#deck-lock')?.addEventListener('click', toggleLock);
 $('#deck-bar')?.addEventListener('click', toggleBar);
 $('#deck-theme')?.addEventListener('click', toggleTheme);
-document.addEventListener('fullscreenchange', paintTools);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) landscape = false; paintTools(); });
 tools?.addEventListener('toggle', (e) => { if (e.newState === 'open') tools.querySelector('.tools__item')?.focus(); });
 paintTools();
+
+/* ---- first visit on a touch screen: a dimmed cover with a hand that swipes, showing how to move through the deck.
+   A tap closes it; a swipe closes it and turns the slide (the document swipe handler still sees the touch).
+   Shown once per browser (localStorage 'deck-hint'). ---- */
+const HAND = '<svg class="coach__finger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path d="M10 11V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M16 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.3 15.6a1.5 1.5 0 0 1 2.2-2L10 16.5"/>'
+  + '<circle cx="11.5" cy="3" r="2.6" stroke-width="1" opacity="0.55"/></svg>';
+const TRAIL = '<svg class="coach__trail" viewBox="0 0 180 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 12H20M30 4l-10 8 10 8"/></svg>';
+function coachMarks() {
+  try { if (localStorage.getItem('deck-hint') === 'seen') return; } catch {}
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  const el = document.createElement('div');
+  el.className = 'coach';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'How to move through the slides');
+  const sideways = matchMedia('(orientation: portrait)').matches ? '<p class="coach__line">Turn your phone sideways for a bigger view.</p>' : '';
+  el.innerHTML = `<div class="coach__hand">${HAND}${TRAIL}</div>
+    <p class="coach__title">Swipe to turn the slide</p>
+    <p class="coach__line">Swipe left for the next slide, right to go back. Drag the pictures to play with them.</p>
+    ${sideways}<p class="coach__tap">Tap anywhere to start</p>`;
+  const close = () => {
+    if (!el.isConnected) return;
+    el.remove();
+    document.removeEventListener('keydown', close);
+    try { localStorage.setItem('deck-hint', 'seen'); } catch {}
+  };
+  el.addEventListener('click', close);
+  el.addEventListener('touchend', close, { passive: true });
+  document.addEventListener('keydown', close);
+  document.body.append(el);
+}
+coachMarks();
 
 /* ---- PDF export (P key or the download button): one vector page per slide step.
    The deck is laid out at a fixed 1600 px wide stage, every slide and step is shown in turn and copied into a

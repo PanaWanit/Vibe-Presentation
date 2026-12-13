@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 import deck  # noqa: E402
 
-VERSION = 52  # bump to defeat browser caches after a change
+VERSION = 54  # bump to defeat browser caches after a change
 
 # ---------------------------------------------------------------- content
 CONTENT = HERE / 'content'     # the deck's slides, read in file-name order
@@ -262,6 +262,7 @@ PAGE = f'''<!doctype html>
     <button class="tools__item" id="deck-pdf" type="button" role="menuitem"></button>
     <hr>
     <button class="tools__item" id="deck-full" type="button" role="menuitemcheckbox"></button>
+    <button class="tools__item" id="deck-landscape" type="button" role="menuitemcheckbox" hidden></button>
     <button class="tools__item" id="deck-lock" type="button" role="menuitemcheckbox"></button>
     <button class="tools__item" id="deck-bar" type="button" role="menuitemcheckbox"></button>
     <button class="tools__item" id="deck-theme" type="button" role="menuitemcheckbox"></button>

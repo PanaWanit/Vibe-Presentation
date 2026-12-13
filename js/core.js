@@ -385,7 +385,7 @@ export class SvgContext {
  */
 export function view3D(mount, { camera: camPos = [1.7, 1.1, 2.3], target = [0, 0, 0], fov = 40, autoRotate = false, zoom = true, pan = false, ortho = false, orthoSize = 1.5, light = true, label, hint = 'drag to orbit' } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(pixelRatio());
   renderer.setClearColor(0x000000, 0);
   mount.append(renderer.domElement);
   renderer.domElement.setAttribute('role', 'img');
@@ -420,7 +420,9 @@ export function view3D(mount, { camera: camPos = [1.7, 1.1, 2.3], target = [0, 0
   function resize() {
     const { width, height } = size();
     if (!width || !height) return;
+    renderer.setPixelRatio(pixelRatio());
     renderer.setSize(width, height, false);
+    controls.rotateSpeed = 1 / screenScale(); // a drag across the scaled-down view turns it as far as at full size
     const aspect = width / height;
     if (ortho) { camera.left = -orthoSize * aspect; camera.right = orthoSize * aspect; camera.top = orthoSize; camera.bottom = -orthoSize; }
     else camera.aspect = aspect;
@@ -428,6 +430,7 @@ export function view3D(mount, { camera: camPos = [1.7, 1.1, 2.3], target = [0, 0
     dirty = true; wake();
   }
   const ro = new ResizeObserver(resize); ro.observe(mount);
+  window.addEventListener('resize', resize); // the pixel ratio can change without the view changing size
   const io = new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; if (visible) { dirty = true; wake(); } }, { rootMargin: '100px' });
   io.observe(mount);
   controls.addEventListener('change', () => { dirty = true; wake(); });
@@ -465,6 +468,11 @@ export function view3D(mount, { camera: camPos = [1.7, 1.1, 2.3], target = [0, 0
  * draw(ctx, width, height) is called in CSS pixels whenever redraw() is called or the size changes.
  * Returns {canvas, ctx, redraw(), size(), onPointer(fn)} where fn({x, y, type, down}) gets CSS-pixel coordinates.
  */
+/** Screen pixels per laid-out pixel of the deck: 1, except in a browser with a minimum font size, where a small
+ * stage is laid out larger and scaled down (deck.js fitStage). */
+export const screenScale = () => parseFloat(document.documentElement.style.getPropertyValue('--stage-s')) || 1;
+/** Canvas pixels per laid-out CSS pixel: the device pixel ratio times screenScale(), capped at 2. */
+const pixelRatio = () => Math.min((window.devicePixelRatio || 1) * screenScale(), 2);
 /** Size of 1rem relative to 16px. 1 normally; with the deck's aspect ratio locked it follows the stage size. */
 export const uiScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
 /**
@@ -481,7 +489,7 @@ export function view2D(mount, draw, { label } = {}) {
   function paint() {
     queued = false;
     if (!width || !height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = pixelRatio();
     k = uiScale();
     ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
     ctx.clearRect(0, 0, width / k, height / k);
@@ -489,13 +497,15 @@ export function view2D(mount, draw, { label } = {}) {
     draw(ctx, width / k, height / k);
   }
   function redraw() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
-  const ro = new ResizeObserver(() => {
+  const fit = () => {
     width = mount.clientWidth; height = mount.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = pixelRatio();
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     redraw();
-  });
+  };
+  const ro = new ResizeObserver(fit);
   ro.observe(mount);
+  window.addEventListener('resize', fit); // the pixel ratio can change without the view changing size
   captures.set(canvas, () => {
     const w = mount.clientWidth / uiScale(), h = mount.clientHeight / uiScale();
     try {
@@ -514,10 +524,11 @@ export function view2D(mount, draw, { label } = {}) {
     onPointer(fn) {
       let down = false;
       const handle = (type) => (e) => {
-        const r = canvas.getBoundingClientRect();
+        // the canvas may be drawn scaled (screenScale()): map screen pixels back to its laid-out pixels
+        const r = canvas.getBoundingClientRect(), sx = r.width ? canvas.offsetWidth / r.width : 1, sy = r.height ? canvas.offsetHeight / r.height : 1;
         if (type === 'down') { down = true; canvas.setPointerCapture(e.pointerId); }
         if (type === 'up' || type === 'cancel') down = false;
-        fn({ x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k, type, down, event: e });
+        fn({ x: (e.clientX - r.left) * sx / k, y: (e.clientY - r.top) * sy / k, type, down, event: e });
       };
       canvas.addEventListener('pointerdown', handle('down'));
       canvas.addEventListener('pointermove', handle('move'));

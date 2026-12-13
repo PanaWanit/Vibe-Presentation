@@ -193,17 +193,20 @@ The previews below are recorded from the live templates with `uv run scripts/tem
 |---|---|
 | `→` `↓` `Space` `PageDown` | Next slide |
 | `←` `↑` `Shift`+`Space` `PageUp` | Previous slide |
-| Swipe left / right (touch) | Next / previous, same as `→` / `←` (not on sliders or scene views) |
+| Swipe left / right (touch) | Next / previous, same as `→` / `←` (not on sliders or scene views); the first visit on a touch screen shows a swipe hint |
 | `Home` / `End` | First / last slide |
 | `M` | Open or close the slide list (`Esc` also closes it) |
 | `F` | Toggle full screen |
+| `L` | Turn the deck sideways on a phone whose auto-rotate is off (full screen + landscape lock; Android browsers, not iPhone) |
 | `A` | Lock or unlock the aspect ratio |
 | `H` | Pin the bottom bar, or let it auto-hide |
 | `P` | Export to PDF |
 | `T` | Switch light / dark theme |
 
-In the bottom bar: the **☰ menu** holds every command above (slide list, export to PDF, full screen, aspect lock,
-auto-hide bar, dark theme) with its key and a check mark on the ones that are on; choices are remembered in this browser.
+In the bottom bar: the **☰ menu** holds every command above (slide list, export to PDF, full screen, landscape,
+aspect lock, auto-hide bar, dark theme) with its key and a check mark on the ones that are on; choices are remembered in
+this browser. Landscape appears only on phones whose browser can lock the screen sideways; on any phone, turning it
+sideways with auto-rotate on fills the screen too.
 The clock shows time since the first move (click it to restart), and **Back** / **Next** step through. Each slide after
 the first shows its page number bottom right.
 
