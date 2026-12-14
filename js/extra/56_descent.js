@@ -344,7 +344,7 @@ demo('opt-momentum', ({ views, controls, readouts }) => {
     const k = cur();
     let j = k; while (j > 0 && !onSlope(run.st[j])) j--;
     const s = run.st[j];
-    sAlong.set(fmt(s.v[0] / s.push[0], 2), `  1/(1−β) = ${fmt(1 / (1 - beta), 2)}${j < k ? ', end of slope' : ''}`);
+    sAlong.set(fmt(s.v[0] / s.push[0], 2), `  limit 1/(1−β) = ${fmt(1 / (1 - beta), 2)}${j < k ? ', end of slope' : ''}`);
   }
   const redraw = () => { readout(); map.redraw(); bars.redraw(); };
 

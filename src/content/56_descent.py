@@ -25,7 +25,7 @@ scene('opt-race', '4.5', 'Momentum carries you down the valley',
 scene('opt-momentum', '4.6', 'Momentum keeps a running velocity',
       step('', ul('Each move: <b>old velocity</b> plus this push',
                   'Across, pushes flip and partly cancel',
-                  'Along, they add up to 1/(1−β) times')),
+                  'Along, they build toward 1/(1−β) times')),
       panel=PANEL_MAIN_STRIP, nav='Velocity')
 
 # Adam on a bowl with curvatures 1 and 100: m (mean gradient), sqrt(v) (RMS gradient) and the step m / sqrt(v) per axis

@@ -454,6 +454,6 @@ demo('3d-compare', ({ root, views, controls, readouts }) => {
     running = true; go.textContent = 'Pause';
     raf = requestAnimationFrame(loop);
   } });
-  slider(controls, { label: 'Light size', min: 0.04, max: 0.6, step: 0.02, value: 0.22, format: (x) => fmt(SIDE(x), 2), onInput: (x) => { reset(x); } });
+  slider(controls, { label: 'Light size', min: 0.04, max: 0.6, step: 0.02, value: 0.22, format: (x) => fmt(SIDE(x), 2), onInput: (x) => { reset(x, 1); } });   // 1 pass while dragging (4 took ~100 ms a step); the warm-up adds the rest
   reset(0.22, 4);   // at mount: a usable picture at once, the warm-up adds the rest
 });

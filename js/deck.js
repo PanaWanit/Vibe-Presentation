@@ -105,7 +105,7 @@ function prev() {
 function fromHash() {
   const [id, n] = location.hash.slice(1).split('/');
   const i = slides.findIndex((s) => s.id === id);
-  show(i >= 0 ? i : 0, { push: false, at: n ? parseInt(n, 10) - 1 : 0 });
+  show(i >= 0 ? i : 0, { push: false, at: (parseInt(n, 10) || 1) - 1 }); // "#id/abc" would give a NaN step: no words shown
 }
 window.addEventListener('hashchange', fromHash);
 
@@ -412,7 +412,7 @@ async function exportPdf({ headless = false } = {}) {
   if (exporting) return;
   exporting = true;
   const root = document.documentElement;
-  const keep = { index: current, step, locked: root.classList.contains('is-locked') };
+  const keep = { index: current, step, started, locked: root.classList.contains('is-locked') };
   const aw = parseFloat(getComputedStyle(root).getPropertyValue('--aspect-w')) || 16;
   const ah = parseFloat(getComputedStyle(root).getPropertyValue('--aspect-h')) || 9;
   const pageH = Math.round((PAGE_W * ah) / aw);
@@ -453,6 +453,7 @@ async function exportPdf({ headless = false } = {}) {
     root.classList.toggle('is-locked', keep.locked);
     window.dispatchEvent(new Event('resize'));
     show(keep.index, { at: keep.step });
+    started = keep.started; // walking the slides forward for the PDF must not start the talk clock
     exporting = false;
   }
 }

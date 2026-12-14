@@ -38,7 +38,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, swipe left/right on touch
 
 ## Locked aspect ratio (scaling rules)
 
-`html.is-locked` (A key / ☰ menu; default from `LOCK_ASPECT` in `src/deck.py`, shape from `ASPECT`) turns the deck into a letterboxed stage. The root font size becomes 1% of the stage width, so **anything sized in rem scales with the stage**; the locked block at the end of `css/slides.css` re-states every px / vw / dvh token in rem (values equal at a 1600 px wide stage). Keep new work scalable:
+`html.is-locked` (A key / ☰ menu; default from `LOCK_ASPECT` in `src/deck.py`, shape from `ASPECT`) turns the deck into a letterboxed stage. The root font size becomes 1% of the stage width, so **anything sized in rem scales with the stage**; the locked block (`:root.is-locked`, mid-file) of `css/slides.css` re-states every px / vw / dvh token in rem (values equal at a 1600 px wide stage). Keep new work scalable:
 
 - In `css/extra/*.css` size text, spacing and images in `rem` or `%`, never px / vw / vh. If something must use the viewport, add an `.is-locked` override (use `var(--stage-w)` / `var(--stage-h)`).
 - Narrow-screen rules in `slides.css` are scoped with `:root:not(.is-locked)` so the locked stage keeps the desktop layout; follow that for new media queries.
@@ -46,7 +46,7 @@ Deck keys: arrows / PageUp / PageDown / Space to move, swipe left/right on touch
 - 3D scenes scale on their own (they fill their view).
 - Browsers with a minimum font size (in-app browsers such as Messenger and LINE) would force a small stage's text up and break its layout. There `fitStage()` in `js/deck.js` sets `html.is-floored`: the root font stops at `--font-floor`, the stage is laid out at `100rem` wide and scaled down by `--stage-s` with a CSS transform. Scene code therefore must not map pointers with plain `clientX - rect.left`: use `onPointer` from `view2D`, or scale by `element.offsetWidth / rect.width`. For a canvas resolution, use `screenScale()` from `js/core.js`. Test with headless Chrome and `--blink-settings=minimumFontSize=8`.
 - Page numbers (`.slide__page`) are added by the build; hidden on the first slide.
-- PDF export (P key / ☰ menu, or `src/pdf.py`): `exportPdf()` in `js/deck.js` lays the deck out on a fixed 1600 px stage, shows every slide step, clones it into `.print-deck` and prints. Keep it vector: draw diagrams as inline SVG, and in 2D scenes use only plain canvas calls (paths, rects, arcs, text, transforms, dashes, alpha) so `SvgContext` in `js/core.js` can replay `draw()` as SVG. Images, gradients or pixel access make that view fall back to a raster image (a console warning says so). 3D views are always images.
+- PDF export (P key / ☰ menu, or `src/pdf.py`): `exportPdf()` in `js/deck.js` lays the deck out on a fixed 1600 px stage, shows every slide step, clones it into `.print-deck` and prints. Keep it vector: draw diagrams as inline SVG, and in 2D scenes use only plain canvas calls (paths, rects, arcs, text, transforms, dashes, alpha, clip) so `SvgContext` in `js/core.js` can replay `draw()` as SVG. Images, gradients or pixel access make that view fall back to a raster image (a console warning says so). 3D views are always images.
 - Bottom bar: `html.bar-auto` (H key / ☰ menu; default `BAR_AUTOHIDE` in `src/deck.py`) hides the bar and sets `--bar-space: 0px`. Anything that must clear the bar uses `var(--bar-space)`, not `var(--bar-h)`.
 
 ## Slide kinds (src/api.py)

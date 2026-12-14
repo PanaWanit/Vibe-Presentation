@@ -704,7 +704,7 @@ demo('cv-segment', ({ root, views, controls, readouts }) => {
   slider(controls, { label: 'Clusters', min: 2, max: 8, step: 1, value: K, format: (v) => fmt(v, 0), onInput: (v) => { K = v; fresh(); } });
   const steps = player(controls, { label: 'Iteration', min: 0, max: 1, pace: 350, format: (v) => `${fmt(v, 0)} of ${fmtInt(lastIter)}`, show: (v) => { iter = v; update(); } });
   slider(controls, { label: 'Overlay', min: 0, max: 1, step: 0.05, value: opacity, format: (v) => `${fmt(v * 100, 0)} %`, onInput: (v) => { opacity = v; left.redraw(); } });
-  button(controls, { label: 'Re-run', onClick: () => { seed += 1; fresh(); } });
+  button(controls, { label: 'Re-run', onClick: () => { runs.clear(); seed += 1; fresh(); } });   // old seeds never come back: drop their label arrays
   update();
   loadPhoto(root).then((p) => { data = p; fresh(); });
 });

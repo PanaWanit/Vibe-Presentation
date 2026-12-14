@@ -651,7 +651,8 @@ demo('3d-pipe-edge', ({ views, controls, readouts }) => {
       // the edge's whole line, dashed, clipped to the patch
       const far = [[a[0] - ux * 9, a[1] - uy * 9], [a[0] + ux * 9, a[1] + uy * 9]];
       const strip = rightOf(rightOf(rightOf(rightOf([far[0], far[1]], box[0], box[1]), box[1], box[2]), box[2], box[3]), box[3], box[0]);
-      if (strip.length === 2) { ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--color-muted'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...S(strip[0])); ctx.lineTo(...S(strip[1])); ctx.stroke(); ctx.setLineDash([]); }
+      if (strip.length >= 2) {   // the clipped 2-point 'polygon' repeats its ends: [p, q, q, p]
+         ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--color-muted'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...S(strip[0])); ctx.lineTo(...S(strip[1])); ctx.stroke(); ctx.setLineDash([]); }
       // the distance from p to that line
       const t = ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / len2, foot = [a[0] + t * ux, a[1] + t * uy], tone = e >= 0 ? good : bad;
       if (!whole) {   // the triangle spanned by u and w: its area is |E| / 2
@@ -856,7 +857,7 @@ demo('3d-pipe-raster', ({ root, views, controls, readouts }) => {
     let html = `<p class="px-head">Pixel (${cur.i}, ${cur.j}), centre ${P(`p = (${sym('p', 'x')}, ${sym('p', 'y')}) = (${num(px)}, ${num(py)})`)}</p>`
       + `<p>Corners ${[0, 1, 2].map((k) => V(k, `v${k} = (${sym('x', k)}, ${sym('y', k)}) = (${num(tri[k][0])}, ${num(tri[k][1])})`)).join(', ')}</p>`
       + '<p>Edge function E: positive when p is on the inner side of that edge</p>' + rows
-      + `<p class="px-verdict${cur.inside ? '' : ' is-out'}">${cur.inside ? `All three ≥ 0: inside${onEdge ? ' (on an edge: top-left rule)' : ''}, make a fragment` : 'One is negative: outside, nothing happens'}</p>`;
+      + `<p class="px-verdict${cur.inside ? '' : ' is-out'}">${cur.inside ? `All three ≥ 0: inside${onEdge ? ' (on an edge: top-left rule)' : ''}, make a fragment` : cur.e.some((e) => e < 0) ? 'One is negative: outside, nothing happens' : 'E = 0 on a bottom or right edge: the top-left rule leaves it out'}</p>`;
     if (cur.inside) {
       const sum = cur.e[0] + cur.e[1] + cur.e[2], lam = (k) => V(k, fmt(cur.l[k], 3));
       html += `<p>Weights ${sym('λ', 'k')} = ${sym('E', 'k')} ÷ (${sym('E', 0)} + ${sym('E', 1)} + ${sym('E', 2)}); the sum is ${num(sum)}, twice the area</p>`

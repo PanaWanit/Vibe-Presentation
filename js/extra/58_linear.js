@@ -209,7 +209,7 @@ demo('opt-lp', ({ views, controls, readouts }) => {
   const sVis = stat(readouts, { label: 'Vertices visited' });
   const sCheck = stat(readouts, { label: 'Brute-force max agrees' });
 
-  // a line a1 x + a2 y = b, cut to the visible box (no canvas clip: it would not survive the vector export)
+  // a line a1 x + a2 y = b, cut to the visible box
   function lineInView(fr, a1, a2, b) {
     const [[x0, x1], [y0, y1]] = fr.view, out = [];
     if (Math.abs(a2) > 1e-12) for (const x of [x0, x1]) { const y = (b - a1 * x) / a2; if (y >= y0 - 1e-9 && y <= y1 + 1e-9) out.push([x, y]); }

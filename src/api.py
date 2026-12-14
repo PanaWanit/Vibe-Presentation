@@ -102,7 +102,8 @@ def image(src, cls='scene-img', alt=''):
 def data(value, cls='scene-data'):
     """Numbers computed here at build time, handed to the scene as JSON: sceneData(root) in js/core.js reads them back.
     Use it for anything worth computing once in Python (a fitted model, a table, timings from a file)."""
-    return f'<script type="application/json" class="{cls}">{json.dumps(value, separators=(",", ":"))}</script>'
+    body = json.dumps(value, separators=(",", ":")).replace('</', '<\\/')  # a "</script>" in a string would end the block
+    return f'<script type="application/json" class="{cls}">{body}</script>'
 
 
 def note(text_html, cls='panel__note'):

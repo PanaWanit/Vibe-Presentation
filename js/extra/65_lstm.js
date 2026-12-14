@@ -255,7 +255,7 @@ demo('ai-lstm', ({ root, views, controls, readouts }) => {
     raf = a < 1 ? requestAnimationFrame(frame) : 0;
   }
   function show(next, { animate = true, flyIn = false } = {}) {
-    const shown = run.turns[s].p.map((v, k) => anim.from[k] + (v - anim.from[k]) * ease(a));   // bars as drawn right now
+    const shown = run.turns[s].p.map((v, k) => anim.from[k] + (v - anim.from[k]) * ease(clamp(a / 0.45, 0, 1)));   // bars as drawn right now (same easing as draw)
     const fly = flyIn || next === s + 1;
     s = next;
     const cur = run.turns[s];

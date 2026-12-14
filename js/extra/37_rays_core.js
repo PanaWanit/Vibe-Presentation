@@ -104,10 +104,11 @@ function clear(sc, p, q) {
  * point q: albedo / pi x radiance x area x cos(surface) x cos(light) / distance^2. With q the centre and one
  * sample, this is the ray tracer's point light; with q random on the square, the path tracer's estimate.
  */
-function direct(sc, p, n, alb, q, out, rec) {
+function direct(sc, p, n, alb, q, out, rec, count) {
   const w = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], d2 = dot(w, w), d = Math.sqrt(d2);
   const cs = dot(n, w) / d, cl = w[1] / d;   // the light faces down
-  if (cs <= 0 || cl <= 0) return false;
+  if (cs <= 0 || cl <= 0) return false;   // no shadow ray: the light is behind the surface
+  if (count) count.rays++;
   const block = clear(sc, p, q);
   if (block) { seg(rec, 'blocked', p, block.p); return false; }
   seg(rec, 'shadow', p, q);
@@ -134,7 +135,7 @@ export function whitted(sc, o, d, { depth = 2, shadows = true }, rec, count = { 
   }
   const alb = sc.albedo[h.mat], out = [AMBIENT * alb[0], AMBIENT * alb[1], AMBIENT * alb[2]];
   const q = [0, LIGHT_Y, 0];
-  if (shadows) { count.rays++; direct(sc, h.p.slice(), h.n.slice(), alb, q, out, rec); }
+  if (shadows) direct(sc, h.p.slice(), h.n.slice(), alb, q, out, rec, count);
   else {   // no shadow ray: every point the light faces is lit, even behind a ball
     const w = [q[0] - h.p[0], q[1] - h.p[1], q[2] - h.p[2]], d2 = dot(w, w), dd = Math.sqrt(d2);
     const cs = dot(h.n, w) / dd, cl = w[1] / dd;
@@ -177,8 +178,7 @@ export function pathSample(sc, o, d, bounces, rng, rec, count = { rays: 0 }) {
     }
     const alb = sc.albedo[h.mat], p = h.p.slice(), n = h.n.slice();
     const q = [(2 * rng() - 1) * sc.half, LIGHT_Y, (2 * rng() - 1) * sc.half], got = [0, 0, 0];
-    count.rays++;
-    if (direct(sc, p, n, alb, q, got, rec)) for (let c = 0; c < 3; c++) L[c] += thr[c] * got[c];
+    if (direct(sc, p, n, alb, q, got, rec, count)) for (let c = 0; c < 3; c++) L[c] += thr[c] * got[c];
     if (b >= bounces) break;
     // cosine-weighted direction about n: the albedo alone carries the throughput
     for (let c = 0; c < 3; c++) thr[c] *= alb[c];

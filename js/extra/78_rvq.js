@@ -176,9 +176,9 @@ demo('sp-rvq-vq', ({ root, views, controls, readouts }) => {
     probe ??= [TOY.data.test[2 * 11], TOY.data.test[2 * 11 + 1]];
     sBits.set(fmt(bits, 0));
     sK.set(fmtInt(1 << bits));
-    if (ready()) sErr.set(fmt(db(TOY.vq[bits].mse), 1), ' dB');
+    if (ready()) sErr.set(fmt(db(TOY.vq[bits].mse), 1), ' dB'); else sErr.set('…');   // still training: no stale number
     const a = TOY.vq[bits], b = TOY.vq[bits + 1];
-    if (a && b) sStep.set(fmt(db(b.mse) - db(a.mse), 1), ' dB for twice the table');
+    if (a && b) sStep.set(fmt(db(b.mse) - db(a.mse), 1), ' dB for twice the table'); else sStep.set('…');
     map.redraw(); chart.redraw();
   }
   const steps = player(controls, { label: 'Codebook size', min: 1, max: MAX, value: bits, pace: 900, format: (v) => `${fmtInt(1 << v)} codewords = ${bitWord(v)}`, show: (v) => { bits = v; update(); } });
@@ -310,7 +310,7 @@ demo('sp-rvq-stages', ({ root, views, controls, readouts }) => {
     sBits.set(fmt(stage * KB, 0), ` = ${stage} × ${KB}`);
     sRvq.set(fmtInt(stage * K), ` = ${stage} × ${K}`);
     sOne.set(fmtInt(2 ** (stage * KB)), ' codewords');
-    if (model()) sErr.set(fmt(db(model().mse[stage - 1]), 1), ' dB');
+    if (model()) sErr.set(fmt(db(model().mse[stage - 1]), 1), ' dB'); else sErr.set('…');
     space.redraw(); zoom.redraw();
   }
   const steps = player(controls, { label: 'Stage', min: 1, max: NS, value: 1, pace: 1500, format: (v) => `${fmt(v, 0)} of ${NS}`, show: (v) => { stage = v; update(); } });

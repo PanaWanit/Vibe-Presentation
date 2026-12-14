@@ -120,7 +120,9 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def html(self, file):
-        body = file.read_text().replace('</body>', CLIENT + '\n</body>').encode()
+        # the first build may have failed before writing the page: serve a stub so the error banner and reload still work
+        page = file.read_text() if file.exists() else '<!doctype html><title>No build yet</title><body></body>'
+        body = page.replace('</body>', CLIENT + '\n</body>').encode()
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))

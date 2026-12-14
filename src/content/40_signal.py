@@ -12,7 +12,7 @@ subsection('Filter')
 
 # js/extra/40_filter.js: two tones in white noise, filtered in the frequency domain; SNR and noise removed are measured
 scene('sig-filter', '3.1', 'Cut the highs, the noise goes',
-      step('', ul('Two tones buried in noise', 'Slide the cutoff: <b>noise drops</b>', 'Band mode keeps one tone'), set={'Pass': 'Low', 'Cutoff': 30}),
+      step('', ul('Two tones buried in noise', 'Slide the cutoff: <b>noise drops</b>', 'Band mode: centre it on one tone'), set={'Pass': 'Low', 'Cutoff': 30}),
       panel=PANEL_STACK)
 
 subsection('Convolve')

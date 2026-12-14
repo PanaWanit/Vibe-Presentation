@@ -32,11 +32,12 @@ export function tex(source, { display = false } = {}) {
       if (name === 'sqrt') return `<msqrt>${atom()}</msqrt>`;
       if (name === 'sum') return '<mo>∑</mo>';
       if (name === 'mathcal') { atom(); return '<mi mathvariant="normal">𝒩</mi>'; }   // only \mathcal{N} is needed
-      if (name in TEX_UPRIGHT) return `<mi mathvariant="normal">${TEX_UPRIGHT[name]}</mi>`;
-      if (name in TEX_LETTER) return `<mi>${TEX_LETTER[name]}</mi>`;
-      if (name in TEX_SIGN) return `<mo>${TEX_SIGN[name]}</mo>`;
-      if (name in TEX_FENCE) return `<mo stretchy="false">${TEX_FENCE[name]}</mo>`;
-      if (name in TEX_SPACE) return `<mspace width="${TEX_SPACE[name]}em"></mspace>`;
+      // hasOwn, not `in`: \constructor or \toString must be unknown commands, not Object.prototype members
+      if (Object.hasOwn(TEX_UPRIGHT, name)) return `<mi mathvariant="normal">${TEX_UPRIGHT[name]}</mi>`;
+      if (Object.hasOwn(TEX_LETTER, name)) return `<mi>${TEX_LETTER[name]}</mi>`;
+      if (Object.hasOwn(TEX_SIGN, name)) return `<mo>${TEX_SIGN[name]}</mo>`;
+      if (Object.hasOwn(TEX_FENCE, name)) return `<mo stretchy="false">${TEX_FENCE[name]}</mo>`;
+      if (Object.hasOwn(TEX_SPACE, name)) return `<mspace width="${TEX_SPACE[name]}em"></mspace>`;
       if (TEX_NAME.has(name)) return `<mrow><mi mathvariant="normal">${name}</mi><mo>&#x2061;</mo></mrow>`;
       throw new Error(`tex(): unknown command ${tk}`);
     }

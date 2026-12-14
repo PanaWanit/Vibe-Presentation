@@ -1,6 +1,7 @@
 // Scene "sig-conv": y[n] = sum over k of h[k] x[n - k]. Top: the input x, the flipped kernel sitting at position n and
 // the products under the overlap. Bottom: the output built so far. Everything is derived from n alone, so any
-// "Position" is a complete state; Play only moves the slider. The y[n] readout is the sum of the bars that are drawn.
+// "Position" is a complete state; Play only moves the slider. The y[n] readout is the sum of the products; the bars
+// show them in units of the largest kernel tap, so they sit under x.
 import { demo, view2D, plot, slider, segmented, button, stat, css, heatCss, fmt, mulberry32, gaussian } from '../core.js';
 
 const M = 4;   // the kernel covers k = -M .. M

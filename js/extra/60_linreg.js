@@ -56,7 +56,7 @@ demo('ml-linreg', ({ views, controls, readouts }) => {
 
   const seg = segmented(controls, { label: 'Line', options: ['Best fit', 'By hand'], value: mode, onChange: (v) => { mode = v; update(); } });
   const slope = slider(controls, { label: 'Slope', min: -1.5, max: 2.5, step: 0.01, value: line.m, format: (v) => fmt(v, 2), onInput: (v) => { byHand(); line.m = v; update(); } });
-  const icpt = slider(controls, { label: 'Intercept', min: -4, max: 10, step: 0.05, value: line.b, format: (v) => fmt(v, 2), onInput: (v) => { byHand(); line.b = v; update(); } });
+  const icpt = slider(controls, { label: 'Intercept', min: -4, max: 10, step: 0.01, value: line.b, format: (v) => fmt(v, 2), onInput: (v) => { byHand(); line.b = v; update(); } });
   checkbox(controls, { label: 'Show squares', checked: squares, onChange: (c) => { squares = c; view.redraw(); } });
   button(controls, { label: 'New points', onClick: () => { seed += 1; pts = makePoints(seed); update(); } });
   function byHand() { if (mode !== 'By hand') { mode = 'By hand'; seg.value = mode; } }

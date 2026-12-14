@@ -293,15 +293,16 @@ export const captures = (window.__deckCaptures ??= new WeakMap());
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (v) => Math.round(v * 100) / 100;
+let clipSerial = 0;   // clipPath ids stay unique across every exported view on the page
 /**
  * A recording stand-in for CanvasRenderingContext2D that writes SVG. Covers paths, rects, arcs, text,
- * transforms, dashes and alpha: what plot() and typical scene code use. Anything else (images, gradients,
+ * transforms, dashes, alpha and clip(): what plot() and typical scene code use. Anything else (images, gradients,
  * pixel access) throws, and the caller falls back to an image of the canvas.
  */
 export class SvgContext {
   constructor(width, height) {
     this.width = width; this.height = height; this.out = [];
-    this.m = [1, 0, 0, 1, 0, 0]; this.stack = []; this.path = ''; this.dash = [];
+    this.m = [1, 0, 0, 1, 0, 0]; this.stack = []; this.path = ''; this.dash = []; this.open = 0;   // open: <g> clip groups
     this.fillStyle = '#000'; this.strokeStyle = '#000'; this.lineWidth = 1; this.globalAlpha = 1;
     this.font = '10px sans-serif'; this.textAlign = 'start'; this.textBaseline = 'alphabetic';
     this.lineJoin = 'miter'; this.lineCap = 'butt';
@@ -320,8 +321,8 @@ export class SvgContext {
     });
   }
   // state
-  save() { this.stack.push({ m: [...this.m], dash: [...this.dash], fillStyle: this.fillStyle, strokeStyle: this.strokeStyle, lineWidth: this.lineWidth, globalAlpha: this.globalAlpha, font: this.font, textAlign: this.textAlign, textBaseline: this.textBaseline, lineJoin: this.lineJoin, lineCap: this.lineCap }); }
-  restore() { const st = this.stack.pop(); if (st) Object.assign(this, st); }
+  save() { this.stack.push({ open: this.open, m: [...this.m], dash: [...this.dash], fillStyle: this.fillStyle, strokeStyle: this.strokeStyle, lineWidth: this.lineWidth, globalAlpha: this.globalAlpha, font: this.font, textAlign: this.textAlign, textBaseline: this.textBaseline, lineJoin: this.lineJoin, lineCap: this.lineCap }); }
+  restore() { const st = this.stack.pop(); if (!st) return; for (; this.open > st.open; this.open--) this.out.push('</g>'); Object.assign(this, st); }
   setTransform(a, b, c, d, e, f) { this.m = typeof a === 'object' ? [a.a, a.b, a.c, a.d, a.e, a.f] : [a, b, c, d, e, f]; }
   resetTransform() { this.m = [1, 0, 0, 1, 0, 0]; }
   transform(a, b, c, d, e, f) { const [A, B, C, D, E, F] = this.m; this.m = [A * a + C * b, B * a + D * b, A * c + C * d, B * c + D * d, A * e + C * f + E, B * e + D * f + F]; }
@@ -363,16 +364,24 @@ export class SvgContext {
   fillRect(x, y, w, h) { const p = this.path; this.beginPath(); this.rect(x, y, w, h); this.fill(); this.path = p; }
   strokeRect(x, y, w, h) { const p = this.path; this.beginPath(); this.rect(x, y, w, h); this.stroke(); this.path = p; }
   clearRect() {}
-  clip() {}
+  clip(rule) {   // later drawing goes inside a group clipped to the current path, until the matching restore()
+    if (!this.path) return;
+    const id = `svgclip-${++clipSerial}`;
+    this.out.push(`<clipPath id="${id}"><path d="${this.path}"${rule === 'evenodd' ? ' clip-rule="evenodd"' : ''}/></clipPath><g clip-path="url(#${id})">`);
+    this.open++;
+  }
   fillText(text, x, y) {
-    const [X, Y] = this._p(x, y), k = this._k();
+    // rotated or skewed: write the whole matrix on the <text>, so the glyphs turn with it (anchor and font stay in user units)
+    const turned = Math.abs(this.m[1]) > 1e-9 || Math.abs(this.m[2]) > 1e-9;
+    const [X, Y] = turned ? [num(x), num(y)] : this._p(x, y), k = turned ? 1 : this._k();
+    const tf = turned ? ` transform="matrix(${this.m.map((v) => Math.round(v * 1e4) / 1e4).join(' ')})"` : '';
     const font = this.font.replace(/(\d*\.?\d+)px/, (_, v) => `${num(v * k)}px`);
     const anchor = { center: 'middle', right: 'end', end: 'end' }[this.textAlign] || 'start';
     const base = { top: 'text-before-edge', hanging: 'hanging', middle: 'central', bottom: 'text-after-edge', ideographic: 'ideographic' }[this.textBaseline] || 'alphabetic';
-    this.out.push(`<text x="${X}" y="${Y}" text-anchor="${anchor}" dominant-baseline="${base}" style="font:${esc(font)};fill:${esc(this.fillStyle)};white-space:pre${this._alpha()}">${esc(text)}</text>`);
+    this.out.push(`<text${tf} x="${X}" y="${Y}" text-anchor="${anchor}" dominant-baseline="${base}" style="font:${esc(font)};fill:${esc(this.fillStyle)};white-space:pre${this._alpha()}">${esc(text)}</text>`);
   }
   strokeText(text, x, y) { const f = this.fillStyle; this.fillStyle = this.strokeStyle; this.fillText(text, x, y); this.fillStyle = f; }
-  toString() { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(this.width)} ${num(this.height)}" preserveAspectRatio="none">${this.out.join('')}</svg>`; }
+  toString() { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(this.width)} ${num(this.height)}" preserveAspectRatio="none">${this.out.join('')}${'</g>'.repeat(this.open)}</svg>`; }
 }
 
 /**

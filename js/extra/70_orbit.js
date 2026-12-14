@@ -8,7 +8,7 @@ demo('orbit', ({ views, controls, readouts }) => {
   let kind = 'knot', detail = 3, wired = false, mesh = null, wire = null;
 
   function rebuild() {
-    if (mesh) { v.scene.remove(mesh); mesh.geometry.dispose(); wire.geometry.dispose(); }
+    if (mesh) { v.scene.remove(mesh); mesh.geometry.dispose(); wire.geometry.dispose(); mesh.material.dispose(); wire.material.dispose(); }
     const g = demoMesh(kind, detail);
     mesh = new THREE.Mesh(g, surfaceMaterial({ token: '--heat-4', flat: true }));
     wire = wireframe(g, '--color-ink', 0.6);

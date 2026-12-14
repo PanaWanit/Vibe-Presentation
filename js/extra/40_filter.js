@@ -45,8 +45,8 @@ demo('sig-filter', ({ views, controls, readouts }) => {
     noise = Float64Array.from({ length: N }, () => SIGMA * gaussian(rnd));
     Xn = dft(noise, zero);
     noisy = clean.map((v, i) => v + noise[i]);
-    // one-sided amplitude spectrum: a sine of amplitude a reads a
-    mag = Array.from({ length: HALF + 1 }, (_, k) => (2 * Math.hypot(Xc.re[k] + Xn.re[k], Xc.im[k] + Xn.im[k])) / N);
+    // one-sided amplitude spectrum: a sine of amplitude a reads a (DC and Nyquist have no mirror bin, so no doubling)
+    mag = Array.from({ length: HALF + 1 }, (_, k) => ((k === 0 || k === HALF ? 1 : 2) * Math.hypot(Xc.re[k] + Xn.re[k], Xc.im[k] + Xn.im[k])) / N);
   }
 
   const sIn = stat(readouts, { label: 'SNR in' });

@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 import deck  # noqa: E402
 
-VERSION = 57  # bump to defeat browser caches after a change
+VERSION = 58  # bump to defeat browser caches after a change
 
 # ---------------------------------------------------------------- content
 CONTENT = HERE / 'content'     # the deck's slides, read in file-name order
@@ -96,7 +96,7 @@ def panel(s):
 out, menu, where = [], [], deck.FIRST_SECTION
 # top navigation. Sections: each divider or section(). Subsections: each subsection('Name'); a section without
 # any gets one subsection per slide (named by nav= or the slide title). Title slides belong to neither.
-strip = lambda t: re.sub(r'<[^>]+>', '', t)  # noqa: E731
+strip = lambda t: html.unescape(re.sub(r'<[^>]+>', '', t))  # noqa: E731  plain text: every use escapes it again
 sections = [dict(label=deck.FIRST_SECTION, slides=[], subs=[], explicit=False)]
 place = {}  # slide id -> (section index, subsection index or None)
 for s in S:

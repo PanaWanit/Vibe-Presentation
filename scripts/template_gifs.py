@@ -5,18 +5,20 @@
 """Record the animated previews of the templates (docs/templates.md), docs/templates/<name>.gif.
 
     uv run scripts/template_gifs.py slider twin        # just these
-    uv run scripts/template_gifs.py                    # every template that has an action in plan() below
+    uv run scripts/template_gifs.py                    # every template in ANIMATED below
 
 Each template's single-file build is opened in headless Chrome over the DevTools protocol; plan() says what to do on
 each frame (sweep a slider, scrub a player, drag on a view, press Play), and every frame is a screenshot of the slide.
 ffmpeg turns the frames into a looping GIF. Needs Google Chrome and ffmpeg. Static slides (title, text, figure,
-divider, pseudocode) keep a still PNG. A new animated template needs an entry in plan().
+divider, pseudocode) keep a still PNG. A new animated template needs an entry in plan() and in ANIMATED.
 Not run by the build: a one-off asset tool, like scripts/align_audio.py."""
 import base64, json, math, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / 'docs' / 'templates'
+sys.path.insert(0, str(REPO / 'src'))
+import deck  # noqa: E402  the single-file builds are named after deck.SLUG
 ANIMATED = ['3d', 'slider', 'signal', 'pointer', 'zoom', 'player', 'code-step', 'audio', 'synced-text', 'image',
             'data', '3d-twin', 'twin', 'stack', 'main-strip', 'main-pair']
 NAMES = sys.argv[1:] or ANIMATED
@@ -85,7 +87,10 @@ class Run:
         self.c, self.s = chrome, session
 
     def js(self, expr):
-        return self.c.call('Runtime.evaluate', self.s, expression=expr, returnByValue=True, awaitPromise=True)['result'].get('value')
+        r = self.c.call('Runtime.evaluate', self.s, expression=expr, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in r:  # a failed step must not be recorded into the GIF
+            raise SystemExit(f'page script failed: {expr[:80]}: {r["exceptionDetails"].get("exception", {}).get("description", r["exceptionDetails"])}')
+        return r['result'].get('value')
 
     def mouse(self, kind, x, y):
         self.c.call('Input.dispatchMouseEvent', self.s, type=kind, x=x, y=y, button='left', buttons=1 if kind != 'mouseReleased' else 0, clickCount=1)
@@ -113,7 +118,7 @@ def accent_points(png, rect):
 
 
 def record(name, frames_dir):
-    page = REPO / 'dist' / f'talk-templates-{name}.html'
+    page = REPO / 'dist' / f'{deck.SLUG}-templates-{name}.html'
     with tempfile.TemporaryDirectory() as prof:
         c = Chrome(page.as_uri(), prof)
         try:
@@ -199,6 +204,6 @@ for name in NAMES:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps), '-i', str(fd / 'f%03d.png'),
                     '-vf', 'scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
                     '-loop', '0', str(gif)], check=True)
-    (REPO / 'dist' / f'talk-templates-{name}.html').unlink(missing_ok=True)
+    (REPO / 'dist' / f'{deck.SLUG}-templates-{name}.html').unlink(missing_ok=True)
     shutil.rmtree(fd, ignore_errors=True)
     print(name, n, 'frames', f'{gif.stat().st_size / 1e3:.0f} kB', flush=True)

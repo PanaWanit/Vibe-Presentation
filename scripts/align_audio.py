@@ -14,7 +14,7 @@ from pathlib import Path
 
 import mlx_whisper
 
-src = Path(sys.argv[1] if len(sys.argv) > 1 else 'audio/voice.mp3')
+src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'audio' / 'voice.mp3'
 out = src.with_suffix('.words.json')
 result = mlx_whisper.transcribe(str(src), path_or_hf_repo='mlx-community/whisper-large-v3-turbo',
                                 word_timestamps=True, language='en')

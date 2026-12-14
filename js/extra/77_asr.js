@@ -601,7 +601,7 @@ demo('ai-asr-zoom', ({ root, views, controls, readouts }) => {
   });
   view.canvas.setAttribute('aria-label', 'One word of the clip: waveform, spectrogram and one band per phoneme');
 
-  const play = button(controls, { label: 'Play word', primary: true, onClick: () => P.toggle((err) => { note = `Could not play the clip: ${err.message}`; }) });
+  const play = button(controls, { label: 'Play word', primary: true, onClick: () => win && P.toggle((err) => { note = `Could not play the clip: ${err.message}`; }) });
   P.bind(play, 'Play word');
   segmented(controls, { label: 'Speed', options: ['0.5x', '1x'], value: '0.5x', onChange: (v) => P.setRate(parseFloat(v)) });
   // short window: sharp in time, a stop's burst shows; long window: sharp in frequency, the harmonics show

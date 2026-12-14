@@ -6,8 +6,8 @@ and sometimes `style.css`. Copy one into your talk with `new.py` ([details](guid
     uv run src/new.py                          # list the templates
     uv run src/new.py slider learning-rate     # copy one, with your slide id
 
-`uv run src/dev.py templates` shows them all, in the order set in `templates/gallery.py`. The previews below are
-recorded from the live templates with `uv run scripts/template_gifs.py`.
+`uv run src/dev.py templates` shows them all, in the order set in `templates/gallery.py`. The animated previews
+below are recorded from the live templates with `uv run scripts/template_gifs.py`; the static ones are still PNGs.
 
 ## Slide kinds
 
